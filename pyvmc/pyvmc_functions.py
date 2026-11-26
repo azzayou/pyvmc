@@ -1582,7 +1582,7 @@ def vector_direction(from_v1, to_v2):
 
     Warning: in case vectors doesn't have same length. it will raise IndexError.
 
-    Note: output Vector is Not normalized.
+    Note: output Vector is normalized.
 
     Examples:
 
@@ -1590,20 +1590,23 @@ def vector_direction(from_v1, to_v2):
     >>> point_v2 = (1, 1)
     >>> mid_point1 = vector_direction(point_v1, point_v2)
     >>> print(list(mid_point1))
-    [9, 9]
+    [0.7071067811865476, 0.7071067811865476]
     >>> point_v3 = (-1, 5, 9)
     >>> point_v4 = (18, 0, -10)
     >>> mid_point2 = vector_direction(point_v3, point_v4)
     >>> print(list(mid_point2))
-    [-19, 5, 19]
+    [-0.6951736466013722, 0.18294043331615056, 0.6951736466013722]
     """
     ##### check
     if len(from_v1) != len(to_v2):
         raise IndexError(EM_WRONG_LENGTH % (
             len(from_v1), len(to_v2), str(to_v2)))
     ##### end check
-    func_sub = lambda x1, x2: x1 - x2
-    return map(func_sub, from_v1, to_v2)
+    magnitude_sq = sum(map(lambda x1, x2: (x1 - x2) ** 2, from_v1, to_v2))
+    if magnitude_sq:
+        return map(lambda x1, x2: (x1 - x2) / (magnitude_sq ** 0.5),
+                   from_v1, to_v2)
+    return map(lambda x1, x2: x1 - x2, from_v1, to_v2)
 
 
 def vector_midpoint(v1, v2):
