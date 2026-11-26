@@ -1565,10 +1565,27 @@ def vector_normalize(any_vector):
     """Return a Normalized Vector.
 
     Note: if Euclidean norm (or Magnitude) of Vector Equal 0. Return as it is.
+
+    Examples:
+
+    >>> v1 = [1, 2]
+    >>> result1 = vector_normalize(v1)  # Return an iterator (map)
+    >>> print(list(result1))
+    [0.4472135954999579, 0.8944271909999159]
+    >>> v2 = (1.5, 10, -2)  # work with Any Sequence of Numbers (float or int)
+    >>> result2 = vector_normalize(v2)
+    >>> print(list(result2))
+    [0.14552137502179976, 0.9701425001453319, -0.19402850002906638]
+    >>> v3 = (0, 0, 0)
+    >>> print(vector_normalize(v3))  # return it as it is
+    (0, 0, 0)
+    >>> v4 = [0, 0]
+    >>> print(vector_normalize(v4))  # return it as it is
+    [0, 0]
     """
-    magnitude_sq = sum(map(lambda x: x ** 2, any_vector))
-    if magnitude_sq:
-        return map(lambda x: x / (magnitude_sq ** 0.5), any_vector)
+    if any(any_vector):
+        magnitude = sum(map(lambda x: x ** 2, any_vector)) ** 0.5
+        return map(lambda x: x / magnitude, any_vector)
     return any_vector
 
 
