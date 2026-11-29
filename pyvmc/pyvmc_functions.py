@@ -335,9 +335,11 @@ def merge_from_same_index(sequences, index):
 
 def sub_values(iterable):
     """Subtract all numbers inside an iterable."""
-    func_sub = lambda index, x: -x if index == 0 else x
-    return sum(map(lambda index_x: func_sub(index_x[0], index_x[1]),
-                   enumerate(iterable)))
+    iterator = iter(iterable)
+    result = next(iterator)
+    for x in iterator:
+        result -= x
+    return result
 
 
 def mul_values(iterable):
