@@ -91,7 +91,7 @@ class FixList(Sequence):
         """Create Instance of FixList."""
         self._data = list(iterable)
         self.__first_length = len(self._data)
-        """length of data in first initialization of class/type ``__init__``"""
+        """length of data in first initialization of class/type"""
 
     def __str__(self):
         return str(self._data)
