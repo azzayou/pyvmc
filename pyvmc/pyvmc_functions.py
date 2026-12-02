@@ -83,8 +83,9 @@ nan = float('nan')
 
 
 ############################ Backwork Compatibility ############################
-if sys.version_info < (3, 5):  # `math.isclose` is added in Python 3.5
-    # Info: https://docs.python.org/3/library/math.html#math.isclose
+if hasattr(math, "isclose"):
+    isclose = math.isclose
+else:
     def isclose(a, b, rel_tol=1e-09, abs_tol=0.0):
         """Determine whether two floating-point numbers are close in value.
         Return True if ``a`` is close in value to ``b``, and False otherwise.
@@ -109,48 +110,55 @@ if sys.version_info < (3, 5):  # `math.isclose` is added in Python 3.5
             return a == b  # True only if both inf or -inf
         ##
         return abs(a - b) <= max(rel_tol * max(abs(a), abs(b)), abs_tol)
+
+if hasattr(math, "erf"):
+    erf = math.erf
 else:
-    isclose = math.isclose
+    ## Info: https://en.wikipedia.org/wiki/Error_function#Bounds_and_numerical_approximations
+    __p1 = 0.406742016006509
+    __p2 = 0.0072279182302319
+    __a1 = 0.316879890481381
+    __a2 = -0.138329314150635
+    __a3 = 1.08680830347054
+    __a4 = -1.11694155120396
+    __a5 = 1.20644903073232
+    __a6 = -0.393127715207728
+    __a7 = 0.0382613542530727
 
 
-if sys.version_info < (3, 2):  # `erf`, `erfc`, `gamma` add in Python 3.2
-    # Info: https://docs.python.org/3/library/math.html#math.erf
     def erf(x):
         """Return the error function at x.
 
-        Info: added for backwork compatibility.
-
-        Info: https://www.johndcook.com/blog/python_erf
-
         Info: https://en.wikipedia.org/wiki/Error_function
+
+        Info: added for backwork compatibility.
+        And The maximum error of this approximation is about 2*(10**−9).
         """
-        # A&S 7.1.26 constants
-        a1 = 0.254829592
-        a2 = -0.284496736
-        a3 = 1.421413741
-        a4 = -1.453152027
-        a5 = 1.061405429
-        p = 0.3275911
-
-        t = 1 / (1 + p * abs(x))
-        y = ((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t * pow(e, -(x**2))
+        t = 1 / (1 + (__p1 * abs(x)) + (__p2 * x * x))
+        e_m2 = 1 / math.exp(x ** 2)
+        y = (__a1 * t + __a2 * t * t + __a3 * (t ** 3) + __a4 * (
+                t ** 4) + __a5 * (t ** 5) + __a6 * (t ** 6) + __a7 * (
+                     t ** 7)) * e_m2
         if x >= 0:
-            return 1.0 - y
-        else:
-            return y - 1.0
+            return 1 - y
+        return y - 1
 
-
-    # Info: https://docs.python.org/3/library/math.html#math.erfc
+if hasattr(math, "erfc"):
+    erfc = math.erfc
+else:
     def erfc(x):
         """Return Complementary error function at x.
 
-        Info: added for backwork compatibility.
-
         Info: https://en.wikipedia.org/wiki/Error_function#Complementary_error_function
+
+        Info: added for backwork compatibility.
+        And The maximum error of this approximation is about 2*(10**−9).
         """
         return 1 - erf(x)
 
-
+if hasattr(math, "gamma"):
+    gamma = math.gamma
+else:
     __GAMMA = [1.00000000000000000000, 0.57721566490153286061,
                -0.65587807152025388108, -0.04200263503409523553,
                0.16653861138229148950, -0.04219773455554433675,
@@ -168,25 +176,20 @@ if sys.version_info < (3, 2):  # `erf`, `erfc`, `gamma` add in Python 3.2
                -0.00000000000000000023, 0.00000000000000000002]
 
 
-    # Info: https://docs.python.org/3/library/math.html#math.gamma
     def gamma(x):
         """Return Gamma function at x.
-
-        Info: added for backwork compatibility.
 
         Info: https://rosettacode.org/wiki/Gamma_function#Python
 
         Info: https://en.wikipedia.org/wiki/Gamma_function
+
+        Info: added for backwork compatibility.
         """
-        y  = float(x) - 1.0
+        y = x - 1
         sm = __GAMMA[-1]
         for an in __GAMMA[-2::-1]:
-          sm = (sm * y) + an
-        return 1.0 / sm
-else:
-    erf = math.erf
-    erfc = math.erfc
-    gamma = math.gamma
+            sm = (sm * y) + an
+        return 1 / sm
 
 
 ############################## Important Function ##############################
