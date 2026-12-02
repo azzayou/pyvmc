@@ -30,7 +30,8 @@ RULE 3: ``Warning`` Then ``Note`` Then ``Info`` Then ``Examples``.
 
 RULE 4: make functions independent and maintainable as possible.
 
-RULE 5: check Must be between ``##### check`` and ``##### end check``.
+RULE 5: check Must be between ``##### check`` and ``##### end check``. Or
+at least visible.
 
 RULE 6: Import Python Library Only and add comment for which function used.
 """
@@ -43,12 +44,11 @@ from __future__ import division
 #### Import Python library
 import math  # for: cos, acos, sin, asin, tan, atan2, copysign, isinf, isnan,
 # ceil, floor
-import sys  # for: version_info
 
-if sys.version_info < (3, 3):
+
+try:
     from collections import Sequence, Iterable
-else:  # collections.abc is added in Python 3.3
-    # Info: https://docs.python.org/3/library/collections.abc.html
+except ImportError:
     from collections.abc import Sequence, Iterable
 
 # no class.
@@ -58,28 +58,59 @@ Numbers_Tuple = (float, int)
 AnyIndex_Tuple = (int, slice)
 EulerAnglesOrders = ["XYZ", "XZY", "YXZ", "YZX", "ZXY", "ZYX"]
 
-## ``EM`` stand for ``Error Message``
-EM_UNSUPPORTED_ORDER_EULER = ("Unsupported rotation order `%s`." + (
-        " Choose from %s." % str(EulerAnglesOrders)))
-EM_WRONG_TYPE_FOR_INDEX = "Unsupported type %s of `%s` while index `%s`"
-EM_WRONG_VECTOR_LENGTH = "Expect length of value be %i, got: %i `%s`"
-EM_WRONG_MATRIX_SIZE = "Expect size of value be (%i x %i), got: (%i x %i) `%s`"
-EM_NOT_SQUARE_MATRIX = "Expect square of matrix NxN, got: (%ix%i) `%s`"
-EM_NOT_TUPLE_INDEX = ("Expect tuple of 2 index (integers or/and slices),"
-                      " got: `%s`")
-EM_NOT_EXPECTED = "Expect %s, got: `%s`"
-EM_WRONG_LENGTH = "Expect length be %i, got: %i `%s`"
-EM_NOT_ALL_LENGTH_RIGHT = "Expect all length be %i, but some of it got: %i `%s`"
-EM_ZERO_DIVISION = "Division By Zero"
-EM_ZERO_MOD = "Modulo By Zero"
-# EM_ZERO_POW_ZERO = "Undefined Zero Power of Zero"  # not used
-
 e = 2.718281828459045
 pi = 3.141592653589793
 tau = 6.283185307179586
 epsilon = 1e-15
 inf = float('inf')
 nan = float('nan')
+
+
+## `EM` / `em` stand for ``Error Message``
+def check_is_order_euler_supported(order):
+    """Return ValueError for Unsupported Euler Angles."""
+    if order not in EulerAnglesOrders:
+        message = "Support Tait–Bryan Angles Only like one of %s, But Not `%s`."
+        raise ValueError(message % (str(EulerAnglesOrders), order))
+
+
+def check_is_index(index):
+    """Return IndexError for index isn't a Tuple of 2 integer Or/And slices."""
+    if not all(map(lambda x: isinstance(x, AnyIndex_Tuple), index)):
+        message = "Expect tuple of 2 index (integers or/and slices), got: `%s`"
+        raise IndexError(message % str(index))
+
+
+def check_is_size_matrix(expected_size, any_matrix):
+    """Return IndexError for a Matrix has Wrong Size (Rows, Columns)."""
+    size_mat = (len(any_matrix), len(any_matrix[0]))
+    if any(map(lambda expected, x: expected != x, expected_size, size_mat)):
+        string1 = "(%ix%i)" % tuple(expected_size)
+        string2 = "(%ix%i)" % size_mat
+        message = "Expect size of value be %s, got: %s `%s`"
+        raise IndexError(message % (string1, string2, str(any_matrix)))
+
+
+def check_is_length_obj(expected_length, obj):
+    """Raise IndexError If Sized object has Wrong length.
+    Sized object is object that defined __len__ method (e.g: list, Sequence).
+    """
+    if expected_length != len(obj):
+        message = "Expect length be %i, got: %i `%s`"
+        raise IndexError(message % (expected_length, len(obj), str(obj)))
+
+
+def check_is_square_matrix(any_matrix):
+    """Raise IndexError if Matrix is Not Square Size (Rows = Columns)."""
+    size_mat = (len(any_matrix), len(any_matrix[0]))
+    if size_mat[0] != size_mat[1]:
+        message = "Expect square of matrix NxN, got: (%ix%i) `%s`"
+        raise IndexError(message % (size_mat[0], size_mat[1], str(any_matrix)))
+
+
+EM_ZERO_DIVISION = ZeroDivisionError("Division By Zero")
+EM_ZERO_MOD = ZeroDivisionError("Modulo By Zero")
+# EM_ZERO_POW_ZERO = ZeroDivisionError("Undefined Zero Power of Zero")# not used
 
 
 ############################ Backwork Compatibility ############################
@@ -356,7 +387,8 @@ def mul_values(iterable):
 def int_from_str_or_bytes(str_or_bytes, base):
     """Convert string/bytes to integer.
 
-    Warning: ``str_or_bytes`` if it's Unicode string. it will raise ValueError.
+    Warning: ``str_or_bytes`` if it's Unicode string (e.g: "\xff", "\xef").
+    it will raise ValueError.
 
     Examples:
 
@@ -394,14 +426,13 @@ def int_from_str_or_bytes(str_or_bytes, base):
     if str_or_bytes.isalnum():  # for str/bytes like: "0xff", "ff", "0o70"
         return int(str_or_bytes, base=base)
     else:  # hex code like: "\x0f" or b"\x0f"
-        if sys.version_info <= (2, 7):
-            # In Python 2 (both of `bytes` and `str` are same class/type)
+        try:  # In Python 2 (both of `bytes` and `str` are same class/type)
             return int(str_or_bytes.encode("hex"), base=base)
-        else:
+        except (AttributeError, LookupError):
             if isinstance(str_or_bytes, str):  # TODO find way to get hex code
-                message = ("bytes of hex code" + (
-                        " Or str/bytes of number base %i" % base))
-                raise ValueError(EM_NOT_EXPECTED % (message, str_or_bytes))
+                message = ("Expect bytes of hex code Or str/bytes of number "
+                           "base %i, got: `%s`")
+                raise ValueError(message % (base, str_or_bytes))
             else:  # hex code bytes like: b"\x0f"
                 hex_code = "%02x" % str_or_bytes[0]
                 return int(hex_code, base=base)
@@ -412,7 +443,7 @@ def is_same_sign(a, b, *c):
     """Return True if all values of ``a`` and ``b`` etc... have same sign.
      Otherwise, Return False.
 
-    Note: Zero (0) is neither a positive nor a negative number.
+    Note: Zero (0) isn't neither a positive nor a negative number.
 
     Info: have same sign means both are negative Or positive.
 
@@ -451,18 +482,19 @@ def is_same_sign(a, b, *c):
     False
     """
     if c:
-        is_pos = all(map(lambda x: x > 0, c))
-        is_neg = all(map(lambda x: x < 0, c))
-        is_eq = all(map(lambda x: (a == b == x), c))
-    else:
-        is_pos = is_neg = is_eq = True
-    ##
-    if a == b and is_eq:  # in case of zero Or all has same value
-        return True
-    elif ((a > 0) and (b > 0) and is_pos) or (a < 0 and b < 0 and is_neg):
-        return True
-    else:
+        # in case of zero Or all has same value
+        if all(map(lambda x: (a == b == x), c)):
+            return True
+        elif (all(map(lambda x: (a > 0) and (b > 0) and (x > 0), c)) or all(
+                map(lambda x: (a < 0) and (b < 0) and (x < 0), c))):
+            return True
         return False
+    ##
+    if a == b:  # in case of zero Or all has same value
+        return True
+    elif ((a > 0) and (b > 0)) or (a < 0 and b < 0):
+        return True
+    return False
 
 
 def is_sequence(obj):
@@ -484,10 +516,8 @@ def is_has_only(iterable, expect_value, use_is=False):
     | are expected values.
     """
     if use_is:
-        func_check = lambda item: item is expect_value
-    else:
-        func_check = lambda item: item == expect_value
-    return all(map(func_check, iterable))
+        return all(map(lambda item: item is expect_value, iterable))
+    return all(map(lambda item: item == expect_value, iterable))
 
 
 def is_contain_only(iterable, expect_types, use_issubclass=False):
@@ -501,10 +531,9 @@ def is_contain_only(iterable, expect_types, use_issubclass=False):
     | values at least instance one of the expected types.
     """
     if use_issubclass:
-        func_check = lambda item: issubclass(type(item), expect_types)
-    else:
-        func_check = lambda item: isinstance(item, expect_types)
-    return all(map(func_check, iterable))
+        return all(
+            map(lambda item: issubclass(type(item), expect_types), iterable))
+    return all(map(lambda item: isinstance(item, expect_types), iterable))
 
 
 def is_number(obj, not_nan=False, not_inf=False):
@@ -584,8 +613,8 @@ def is_all_numbers(iterable, not_nan=False, not_inf=False):
     >>> print(is_all_numbers(all_numbers, not_inf=True))
     False
     """
-    func_check = lambda obj: is_number(obj, not_nan=not_nan, not_inf=not_inf)
-    return all(map(func_check, iterable))
+    return all(map(lambda obj: is_number(obj, not_nan=not_nan, not_inf=not_inf),
+                   iterable))
 
 
 def is_all_same_length(sequence_of_sized, specific_length=None):
@@ -598,10 +627,9 @@ def is_all_same_length(sequence_of_sized, specific_length=None):
     | ``specific_length``.
     """
     if specific_length is None:
-        func_check_length = lambda obj: len(obj) == len(sequence_of_sized[0])
-    else:
-        func_check_length = lambda obj: len(obj) == specific_length
-    return all(map(func_check_length, sequence_of_sized))
+        return all(map(lambda obj: len(obj) == len(sequence_of_sized[0]),
+                       sequence_of_sized))
+    return all(map(lambda obj: len(obj) == specific_length, sequence_of_sized))
 
 
 def is_vector(obj, specific_length=None):
@@ -740,8 +768,8 @@ def vector_add_vectors(*any_vectors):
     >>> v3_add = (-1, 7)
     >>> v4_add = (-26, 0)
     >>> v5_add = (50, -1)
-    >>> result = vector_add_vectors(v1_add, v2_add, v3_add, v4_add, v5_add)
-    >>> print(list(result))
+    >>> result1 = vector_add_vectors(v1_add, v2_add, v3_add, v4_add, v5_add)
+    >>> print(list(result1))
     [26, 3]
     >>> try:
     ...     no_result = vector_add_vectors((1, 2), (1, 2, 3))
@@ -749,15 +777,13 @@ def vector_add_vectors(*any_vectors):
     ...     print("Those Vectors Don't Have Same Length >:C")
     Those Vectors Don't Have Same Length >:C
     """
-    max_length = len(any_vectors[0])
-    ##### check
-    for length, vector in map(lambda v: (len(v), v), any_vectors):
-        if max_length != length:
-            raise IndexError(EM_NOT_ALL_LENGTH_RIGHT % (
-                max_length, length, str(vector)))
-    ##### end check
-    return map(lambda index: sum(map(lambda v: v[index], any_vectors)),
-               range(max_length))
+    length = len(any_vectors[0])
+    result = list(any_vectors[0])
+    for vector in any_vectors[1:]:
+        check_is_length_obj(length, vector)
+        for index in range(length):
+            result[index] += vector[index]
+    return iter(result)
 
 
 def vector_add_values(any_vector, values):
@@ -800,16 +826,13 @@ def vector_sub_vectors(*any_vectors):
     ...     print("Those Vectors Don't Have Same Length.")
     Those Vectors Don't Have Same Length.
     """
-    max_length = len(any_vectors[0])
-    ##### check
-    for length, vector in map(lambda v: (len(v), v), any_vectors):
-        if max_length != length:
-            raise IndexError(
-                EM_NOT_ALL_LENGTH_RIGHT % (max_length, length, str(vector)))
-    ##### end check
-    func_sub = lambda index: any_vectors[0][index] - sum(
-        map(lambda v: v[index], any_vectors[1:]))
-    return map(func_sub, range(max_length))
+    length = len(any_vectors[0])
+    result = list(any_vectors[0])
+    for vector in any_vectors[1:]:
+        check_is_length_obj(length, vector)
+        for index in range(length):
+            result[index] -= vector[index]
+    return iter(result)
 
 
 def vector_sub_values(any_vector, values, reverse=False):
@@ -838,9 +861,10 @@ def vector_sub_values(any_vector, values, reverse=False):
     """
     if reverse:
         if isinstance(values, Iterable):
-            func_sub = lambda index, x: -x if index != 0 else x
-            value = sum(map(lambda index_x: func_sub(index_x[0], index_x[1]),
-                            enumerate(values)))
+            iterator = iter(values)
+            value = next(iterator)
+            for n in iterator:
+                value -= n
             return map(lambda x: value - x, any_vector)
         return map(lambda x: values - x, any_vector)
     else:
@@ -870,22 +894,13 @@ def vector_mul_vectors(*any_vectors):
     ...     print("Those Vectors Don't Have Same Length.")
     Those Vectors Don't Have Same Length.
     """
-    max_length = len(any_vectors[0])
-    ##### check
-    for length, vector in map(lambda v: (len(v), v), any_vectors):
-        if max_length != length:
-            raise IndexError(EM_NOT_ALL_LENGTH_RIGHT % (
-                max_length, length, str(vector)))
-
-    ##### end check
-    def multi_vs(index):
-        """Return result of Multiplication values from vectors in same index."""
-        result = 1
-        for v in any_vectors:
-            result *= v[index]
-        return result
-
-    return map(multi_vs, range(max_length))
+    length = len(any_vectors[0])
+    result = list(any_vectors[0])
+    for vector in any_vectors[1:]:
+        check_is_length_obj(length, vector)
+        for index in range(length):
+            result[index] *= vector[index]
+    return iter(result)
 
 
 def vector_mul_values(any_vector, values):
@@ -937,13 +952,11 @@ def vector_truediv_vector(v1, v2):
     Those Vectors Don't Have Same Length.
     """
     ##### check
-    if len(v1) != len(v2):
-        raise IndexError(EM_WRONG_LENGTH % (len(v1), len(v2), str(v2)))
-    if any(map(lambda i: i == 0, v2)):
-        raise ZeroDivisionError(EM_ZERO_DIVISION)
+    check_is_length_obj(len(v1), v2)
+    if not all(v2):
+        raise EM_ZERO_DIVISION
     ##### end check
-    func_truediv = lambda x1, x2: x1 / x2
-    return map(func_truediv, v1, v2)
+    return map(lambda x1, x2: x1 / x2, v1, v2)
 
 
 def vector_truediv_value(any_vector, value, reverse=False):
@@ -966,14 +979,14 @@ def vector_truediv_value(any_vector, value, reverse=False):
     """
     if reverse:
         ##### check
-        if any(map(lambda i: i == 0, any_vector)):
-            raise ZeroDivisionError(EM_ZERO_DIVISION)
+        if not all(any_vector):
+            raise EM_ZERO_DIVISION
         ##### end check
         return map(lambda x: value / x, any_vector)
     else:
         ##### check
         if value == 0:
-            raise ZeroDivisionError(EM_ZERO_DIVISION)
+            raise EM_ZERO_DIVISION
         ##### end check
         return map(lambda x: x / value, any_vector)
 
@@ -1004,13 +1017,11 @@ def vector_floordiv_vector(v1, v2):
     Those Vectors Don't Have Same Length. Please Stop do this:C
     """
     ##### check
-    if len(v1) != len(v2):
-        raise IndexError(EM_WRONG_LENGTH % (len(v1), len(v2), str(v2)))
-    if any(map(lambda i: i == 0, v2)):
-        raise ZeroDivisionError(EM_ZERO_DIVISION)
+    check_is_length_obj(len(v1), v2)
+    if not all(v2):
+        raise EM_ZERO_DIVISION
     ##### end check
-    func_floordiv = lambda x1, x2: x1 // x2
-    return map(func_floordiv, v1, v2)
+    return map(lambda x1, x2: x1 // x2, v1, v2)
 
 
 def vector_floordiv_value(any_vector, value, reverse=False):
@@ -1033,14 +1044,14 @@ def vector_floordiv_value(any_vector, value, reverse=False):
     """
     if reverse:
         ##### check
-        if any(map(lambda i: i == 0, any_vector)):
-            raise ZeroDivisionError(EM_ZERO_DIVISION)
+        if not all(any_vector):
+            raise EM_ZERO_DIVISION
         ##### end check
         return map(lambda x: value // x, any_vector)
     else:
         ##### check
         if value == 0:
-            raise ZeroDivisionError(EM_ZERO_DIVISION)
+            raise EM_ZERO_DIVISION
         ##### end check
         return map(lambda x: x // value, any_vector)
 
@@ -1069,13 +1080,11 @@ def vector_mod_vector(v1, v2):
     NO ZERO MOD >:C.
     """
     ##### check
-    if len(v1) != len(v2):
-        raise IndexError(EM_WRONG_LENGTH % (len(v1), len(v2), str(v2)))
-    if any(map(lambda i: i == 0, v2)):
-        raise ZeroDivisionError(EM_ZERO_MOD)
+    check_is_length_obj(len(v1), v2)
+    if not all(v2):
+        raise EM_ZERO_MOD
     ##### end check
-    func_mod = lambda x1, x2: x1 % x2
-    return map(func_mod, v1, v2)
+    return map(lambda x1, x2: x1 % x2, v1, v2)
 
 
 def vector_mod_value(any_vector, value, reverse=False):
@@ -1098,14 +1107,14 @@ def vector_mod_value(any_vector, value, reverse=False):
     """
     if reverse:
         ##### check
-        if any(map(lambda i: i == 0, any_vector)):
-            raise ZeroDivisionError(EM_ZERO_MOD)
+        if not all(any_vector):
+            raise EM_ZERO_MOD
         ##### end check
         return map(lambda x: value % x, any_vector)
     else:
         ##### check
         if value == 0:
-            raise ZeroDivisionError(EM_ZERO_MOD)
+            raise EM_ZERO_MOD
         ##### end check
         return map(lambda x: x % value, any_vector)
 
@@ -1130,12 +1139,8 @@ def vector_pow_vector(v1, v2, mod=None):
     ...     print("Those Vectors Don't Have Same Length.")
     Those Vectors Don't Have Same Length.
     """
-    ##### check
-    if len(v1) != len(v2):
-        raise IndexError(EM_WRONG_LENGTH % (len(v1), len(v2), str(v2)))
-    ##### end check
-    func_pow = lambda x1, x2: pow(x1, x2, mod=mod)
-    return map(func_pow, v1, v2)
+    check_is_length_obj(len(v1), v2)
+    return map(lambda x1, x2: pow(x1, x2, mod=mod), v1, v2)
 
 
 def vector_pow_value(any_vector, value, mod=None, reverse=False):
@@ -1181,10 +1186,7 @@ def vector_divmod_vector(v1, v2):
     ...     print("Those Vectors Don't Have Same Length.")
     Those Vectors Don't Have Same Length.
     """
-    ##### check
-    if len(v1) != len(v2):
-        raise IndexError(EM_WRONG_LENGTH % (len(v1), len(v2), str(v2)))
-    ##### end check
+    check_is_length_obj(len(v1), v2)
     return map(divmod, v1, v2)
 
 
@@ -1217,10 +1219,7 @@ def is_vector_lt_vector(v1, v2):
     """Return True if All values in First Vector Lest Than Second Vector.
      Otherwise, Return False.
     """
-    ##### check
-    if len(v1) != len(v2):
-        raise IndexError(EM_WRONG_LENGTH % (len(v1), len(v2), str(v2)))
-    ##### end check
+    check_is_length_obj(len(v1), v2)
     return all(map(lambda x1, x2: x1 < x2, v1, v2))
 
 
@@ -1230,10 +1229,7 @@ def is_vector_le_vector(v1, v2):
 
     Warning: in case vector doesn't have same length. it will raise IndexError.
     """
-    ##### check
-    if len(v1) != len(v2):
-        raise IndexError(EM_WRONG_LENGTH % (len(v1), len(v2), str(v2)))
-    ##### end check
+    check_is_length_obj(len(v1), v2)
     return all(map(lambda x1, x2: x1 <= x2, v1, v2))
 
 
@@ -1243,10 +1239,7 @@ def is_vector_eq_vector(v1, v2):
 
     Warning: in case vector doesn't have same length. it will raise IndexError.
     """
-    ##### check
-    if len(v1) != len(v2):
-        raise IndexError(EM_WRONG_LENGTH % (len(v1), len(v2), str(v2)))
-    ##### end check
+    check_is_length_obj(len(v1), v2)
     return all(map(lambda x1, x2: x1 == x2, v1, v2))
 
 
@@ -1256,10 +1249,7 @@ def is_vector_ne_vector(v1, v2):
 
     Warning: in case vector doesn't have same length. it will raise IndexError.
     """
-    ##### check
-    if len(v1) != len(v2):
-        raise IndexError(EM_WRONG_LENGTH % (len(v1), len(v2), str(v2)))
-    ##### end check
+    check_is_length_obj(len(v1), v2)
     return all(map(lambda x1, x2: x1 != x2, v1, v2))
 
 
@@ -1269,10 +1259,7 @@ def is_vector_gt_vector(v1, v2):
 
     Warning: in case vector doesn't have same length. it will raise IndexError.
     """
-    ##### check
-    if len(v1) != len(v2):
-        raise IndexError(EM_WRONG_LENGTH % (len(v1), len(v2), str(v2)))
-    ##### end check
+    check_is_length_obj(len(v1), v2)
     return all(map(lambda x1, x2: x1 > x2, v1, v2))
 
 
@@ -1282,10 +1269,7 @@ def is_vector_ge_vector(v1, v2):
 
     Warning: in case vector doesn't have same length. it will raise IndexError.
     """
-    ##### check
-    if len(v1) != len(v2):
-        raise IndexError(EM_WRONG_LENGTH % (len(v1), len(v2), str(v2)))
-    ##### end check
+    check_is_length_obj(len(v1), v2)
     return all(map(lambda x1, x2: x1 >= x2, v1, v2))
 
 
@@ -1382,21 +1366,19 @@ def is_vector_close_vector(v1, v2, rel_tol=1e-09, abs_tol=0.0):
 
     Warning: in case vector doesn't have same length. it will raise IndexError.
     """
-    ##### check
-    if len(v1) != len(v2):
-        raise IndexError(EM_WRONG_LENGTH % (len(v1), len(v2), str(v2)))
-    ##### end check
-    func_isclose = lambda x1, x2: isclose(x1, x2, rel_tol=rel_tol,
-                                          abs_tol=abs_tol)
-    return all(map(func_isclose, v1, v2))
+    check_is_length_obj(len(v1), v2)
+    return all(
+        map(lambda x1, x2: isclose(x1, x2, rel_tol=rel_tol, abs_tol=abs_tol),
+            v1, v2))
 
 
 def is_vector_close_value(any_vector, value, rel_tol=1e-09, abs_tol=0.0):
     """Return True if All value of vector are Close To specific Number.
      Otherwise, Return False.
     """
-    func_isclose = lambda x: isclose(x, value, rel_tol=rel_tol, abs_tol=abs_tol)
-    return all(map(func_isclose, any_vector))
+    return all(
+        map(lambda x: isclose(x, value, rel_tol=rel_tol, abs_tol=abs_tol),
+            any_vector))
 
 
 def is_vector_close_zero(any_vector):
@@ -1415,10 +1397,10 @@ def is_vector_nan_or_inf(any_vector, is_any=False):
     | * if it's True. function will check for ANY value of Vector.
     | * if it's False. function will check for ALL value of Vector.
     """
-    check = map(lambda x: math.isnan(x) or math.isinf(x), any_vector)
+    is_nan_or_inf = lambda x: math.isnan(x) or math.isinf(x)
     if is_any:
-        return any(check)
-    return all(check)
+        return any(map(is_nan_or_inf, any_vector))
+    return all(map(is_nan_or_inf, any_vector))
 
 
 is_vector_inf_or_nan = is_vector_nan_or_inf  # :D
@@ -1432,10 +1414,9 @@ def is_vector_nan(any_vector, is_any=False):
     | * if it's True. function will check for ANY value of Vector.
     | * if it's False. function will check for ALL value of Vector.
     """
-    check = map(math.isnan, any_vector)
     if is_any:
-        return any(check)
-    return all(check)
+        return any(map(math.isnan, any_vector))
+    return all(map(math.isnan, any_vector))
 
 
 def is_vector_inf(any_vector, is_any=False):
@@ -1446,15 +1427,16 @@ def is_vector_inf(any_vector, is_any=False):
     | * if it's True. function will check for ANY value of Vector.
     | * if it's False. function will check for ALL value of Vector.
     """
-    check = map(math.isinf, any_vector)
     if is_any:
-        return any(check)
-    return all(check)
+        return any(map(math.isinf, any_vector))
+    return all(map(math.isinf, any_vector))
 
 
 ######################### Specific Operation Functions #########################
 def dot_product_vectors(*any_vectors):
     """Return Dot Product between Vectors (Must have same length).
+
+    Warning: in case vector doesn't have same length. it will raise IndexError.
 
     Examples:
 
@@ -1467,16 +1449,13 @@ def dot_product_vectors(*any_vectors):
     >>> print(dot_product_vectors(v1, v2))
     7.0
     """
-
-    def multi_vs(index):
-        """Return result of Multiplication values from vectors in same index."""
-        result = 1
-        for v in any_vectors:
-            result *= v[index]
-        return result
-
-    max_length = max(map(len, any_vectors))
-    return sum(map(multi_vs, range(max_length)))
+    length = len(any_vectors[0])
+    mul_vectors = list(any_vectors[0])
+    for vector in any_vectors[1:]:
+        check_is_length_obj(length, vector)
+        for index in range(length):
+            mul_vectors[index] *= vector[index]
+    return sum(mul_vectors)
 
 
 def distance_vectors_sq(from_v1, to_v2):
@@ -1495,17 +1474,14 @@ def distance_vectors_sq(from_v1, to_v2):
     >>> print(distance_vectors_sq(v1_dist, v2_dist))
     651
     """
-    ##### check
-    if len(from_v1) != len(to_v2):
-        raise IndexError(
-            EM_WRONG_LENGTH % (len(from_v1), len(to_v2), str(to_v2)))
-    ##### end check
-    func_distance_sq = lambda x1, x2: (x1 - x2) ** 2
-    return sum(map(func_distance_sq, from_v1, to_v2))
+    check_is_length_obj(len(from_v1), to_v2)
+    return sum(map(lambda x1, x2: (x1 - x2) ** 2, from_v1, to_v2))
 
 
 def distance_vectors(from_v1, to_v2):
     """Give distance Between 2 Vectors (Must have same length).
+
+    Warning: in case Vectors don't have same length. it will raise IndexError.
 
     Examples:
 
@@ -1518,13 +1494,8 @@ def distance_vectors(from_v1, to_v2):
     >>> print(distance_vectors(v1_dist, v2_dist))
     25.514701644346147
     """
-    ##### check
-    if len(from_v1) != len(to_v2):
-        raise IndexError(
-            EM_WRONG_LENGTH % (len(from_v1), len(to_v2), str(to_v2)))
-    ##### end check
-    func_distance_sq = lambda x1, x2: (x1 - x2) ** 2
-    return sum(map(func_distance_sq, from_v1, to_v2)) ** 0.5
+    check_is_length_obj(len(from_v1), to_v2)
+    return sum(map(lambda x1, x2: (x1 - x2) ** 2, from_v1, to_v2)) ** 0.5
 
 
 def magnitude_vector_sq(any_vector):
@@ -1619,15 +1590,11 @@ def vector_direction(from_v1, to_v2):
     >>> print(list(mid_point2))
     [-0.6951736466013722, 0.18294043331615056, 0.6951736466013722]
     """
-    ##### check
-    if len(from_v1) != len(to_v2):
-        raise IndexError(EM_WRONG_LENGTH % (
-            len(from_v1), len(to_v2), str(to_v2)))
-    ##### end check
+    check_is_length_obj(len(from_v1), to_v2)
     magnitude_sq = sum(map(lambda x1, x2: (x1 - x2) ** 2, from_v1, to_v2))
     if magnitude_sq:
-        return map(lambda x1, x2: (x1 - x2) / (magnitude_sq ** 0.5),
-                   from_v1, to_v2)
+        return map(lambda x1, x2: (x1 - x2) / (magnitude_sq ** 0.5), from_v1,
+                   to_v2)
     return map(lambda x1, x2: x1 - x2, from_v1, to_v2)
 
 
@@ -1649,12 +1616,8 @@ def vector_midpoint(v1, v2):
     >>> print(list(mid_point2))
     [8.5, 6.0, -0.5]
     """
-    ##### check
-    if len(v1) != len(v2):
-        raise IndexError(EM_WRONG_LENGTH % (len(v1), len(v2), str(v2)))
-    ##### end check
-    func_add_div2 = lambda x1, x2: (x1 + x2) / 2
-    return map(func_add_div2, v1, v2)
+    check_is_length_obj(len(v1), v2)
+    return map(lambda x1, x2: (x1 + x2) / 2, v1, v2)
 
 
 def vector_round(any_vector, ndigits=None):
@@ -1738,7 +1701,7 @@ def cross_product_v2(v1, v2):
     ##### check
     if not (len(v1) == len(v2) == 2):
         got = "v1=%s, v2=%s" % (str(v1), str(v2))
-        raise IndexError(EM_NOT_EXPECTED % ("`v1` And `v2` be Vector2", got))
+        raise IndexError("Expect `v1` And `v2` be Vector2, got: `%s`" % got)
     ##### end check
     return 0, 0, (v1[0] * v2[1]) - (v1[1] * v2[0])
 
@@ -1780,18 +1743,18 @@ def angle_v2(v1, v2, center=None):
     length = 2
     if center is None:
         center = [0, 0]
-    ####
+    ##### check
     if not (len(center) == len(v1) == len(v2) == length):
-        message = "`center` And `v1` And `v2` be Vector2"
+        message = "Expect `center` And `v1` And `v2` be Vector2, got `%s`"
         got = "v1=%s, v2=%s, center=%s" % (str(v1), str(v2), str(center))
-        raise IndexError(EM_NOT_EXPECTED % (message, got))
+        raise IndexError(message % got)
     check1 = [center[i] == v1[i] for i in range(length)]
     check2 = [center[i] == v2[i] for i in range(length)]
     if all(check1) or all(check2):
-        message = "`center` Not Equal To `v1` or `v2`"
+        message = "Expect `center` Not Equal To `v1` or `v2`, got: `%s`"
         got = "v1=%s, v2=%s, center=%s" % (str(v1), str(v2), str(center))
-        raise ValueError(EM_NOT_EXPECTED % (message, got))
-    ##
+        raise ValueError(message % got)
+    ##### end check
     v1 = [v1[i] - center[i] for i in range(length)]
     v2 = [v2[i] - center[i] for i in range(length)]
     dot_product = sum([(v1[i] * v2[i]) for i in range(length)])
@@ -1820,7 +1783,7 @@ def cross_product_v3(v1, v2):
     ##### check
     if not (len(v1) == len(v2) == 3):
         got = "v1=%s, v2=%s" % (str(v1), str(v2))
-        raise IndexError(EM_NOT_EXPECTED % ("`v1` And `v2` be Vector3", got))
+        raise IndexError("Expect `v1` And `v2` be Vector3, got: `%s`" % got)
     ##### end check
     return ((v1[1] * v2[2]) - (v1[2] * v2[1]),
             (v1[2] * v2[0]) - (v1[0] * v2[2]),
@@ -1870,15 +1833,15 @@ def angle_v3(v1, v2, center=None):
         center = [0, 0, 0]
     ##### check
     if not (len(center) == len(v1) == len(v2) == length):
-        message = "`center` And `v1` And `v2` be Vector3"
+        message = "Expect `center` And `v1` And `v2` be Vector3, got: `%s`"
         got = "v1=%s, v2=%s, center=%s" % (str(v1), str(v2), str(center))
-        raise IndexError(EM_NOT_EXPECTED % (message, got))
+        raise IndexError(message % got)
     check1 = [center[i] == v1[i] for i in range(length)]
     check2 = [center[i] == v2[i] for i in range(length)]
     if all(check1) or all(check2):
-        message = "`center` Not Equal To `v1` or `v2`"
+        message = "Expect `center` Not Equal To `v1` or `v2`, got: `%s`"
         got = "v1=%s, v2=%s, center=%s" % (str(v1), str(v2), str(center))
-        raise ValueError(EM_NOT_EXPECTED % (message, got))
+        raise ValueError(message % got)
     ##### end check
     v1 = [v1[i] - center[i] for i in range(length)]
     v2 = [v2[i] - center[i] for i in range(length)]
@@ -1906,11 +1869,9 @@ def axis_angle_from_quaternion(quaternion):
         w = quaternion[3] / magnitude
     angle = 2 * math.acos(w)
     num = (1 - w ** 2) ** 0.5
-    ##
     if num:
         return tuple(map(lambda x: x / num, axis)), angle
-    else:
-        return axis, angle
+    return axis, angle
 
 
 def axis_angle_from_matrix_3x3(any_matrix_3x3):
@@ -1945,15 +1906,12 @@ def axis_angle_from_matrix_3x3(any_matrix_3x3):
         ##
         axis = ((a0_2 + a2_0) / s, (a1_2 + a2_1) / s, 0.25 * s)
         w = (a1_0 - a0_1) / s
-    ##
     w = max(-1, max(w, 1))
     angle = 2 * math.acos(w)
     num = (1 - w ** 2) ** 0.5
-    ##
-    if isclose(num, 0, abs_tol=epsilon):
-        return axis, angle
-    else:
-        return tuple(vector_truediv_value(axis, num)), angle
+    if num:
+        return tuple(map(lambda x: x / num, axis)), angle
+    return axis, angle
 
 
 def axis_angle_from_euler(yaw, pitch, roll, order):
@@ -1969,13 +1927,9 @@ def axis_angle_from_euler(yaw, pitch, roll, order):
      or it will raise ValueError.
     """
     order = order.upper()
-    ##### check
-    if order not in EulerAnglesOrders:
-        raise ValueError(EM_UNSUPPORTED_ORDER_EULER % order)
-    ##### end check
+    check_is_order_euler_supported(order)
     ## Doubles conversion: Euler Angles -> Quaternion -> Axis angle
     yaw, pitch, roll = (yaw % tau) / 2, (pitch % tau) / 2, (roll % tau) / 2
-    ##
     qx = lambda a: (math.sin(a), 0, 0, math.cos(a))
     qy = lambda b: (0, math.sin(b), 0, math.cos(b))
     qz = lambda c: (0, 0, math.sin(c), math.cos(c))
@@ -1994,16 +1948,13 @@ def axis_angle_from_euler(yaw, pitch, roll, order):
         x, y, z, w = quaternion_mul_quaternions(qz(yaw), qx(pitch), qy(roll))
     else:  # order == "ZYX"
         x, y, z, w = quaternion_mul_quaternions(qz(yaw), qy(pitch), qx(roll))
-    ##
     axis = (x, y, z)
     w = max(-1, min(w, 1))
     angle = 2 * math.acos(w)
     num = (1 - w ** 2) ** 0.5
-    ##
-    if isclose(num, 0, abs_tol=epsilon):
-        return axis, angle
-    else:
-        return tuple(vector_truediv_value(axis, num)), angle
+    if num:
+        return tuple(map(lambda x1: x1 / num, axis)), angle
+    return axis, angle
 
 
 def euler_from_matrix_3x3(any_matrix_3x3, order):
@@ -2021,10 +1972,7 @@ def euler_from_matrix_3x3(any_matrix_3x3, order):
      and ``pitch`` is between [-pi/2, pi/2].
     """
     order = order.upper()
-    ##### check
-    if order not in EulerAnglesOrders:
-        raise ValueError(EM_UNSUPPORTED_ORDER_EULER % order)
-    ##### end check
+    check_is_order_euler_supported(order)
     a0_0, a0_1, a0_2 = any_matrix_3x3[0]
     a1_0, a1_1, a1_2 = any_matrix_3x3[1]
     a2_0, a2_1, a2_2 = any_matrix_3x3[2]
@@ -2124,16 +2072,12 @@ def euler_from_axis_angle(axis, angle, order):
     Note: in the output both of ``yaw`` and ``roll`` are between [-pi, pi],
      and ``pitch`` is between [-pi/2, pi/2].
     """
-    ##### check
     order = order.upper()
-    if order not in EulerAnglesOrders:
-        raise ValueError(EM_UNSUPPORTED_ORDER_EULER % order)
-    ##### end check
+    check_is_order_euler_supported(order)
     ## Doubles conversion: Axis angle -> Quaternion -> Euler Angles
     angle = ((angle % tau) / 2)
     sin_angle = math.sin(angle)
     w = math.cos(angle)
-    ##
     axis = tuple(vector_normalize(axis))
     x, y, z = (axis[0] * sin_angle, axis[1] * sin_angle, axis[2] * sin_angle)
     x_2, y_2, z_2, w_2 = x ** 2, y ** 2, z ** 2, w ** 2
@@ -2187,12 +2131,8 @@ def euler_from_euler(yaw, pitch, roll, input_order, output_order):
     """
     input_order = input_order.upper()
     output_order = output_order.upper()
-    ##### check
-    if input_order not in EulerAnglesOrders:
-        raise ValueError(EM_UNSUPPORTED_ORDER_EULER % input_order)
-    if output_order not in EulerAnglesOrders:
-        raise ValueError(EM_UNSUPPORTED_ORDER_EULER % output_order)
-    ##### end check
+    check_is_order_euler_supported(input_order)
+    check_is_order_euler_supported(output_order)
     ## Doubles conversion: Euler Angles -> Matrix 3x3 -> Euler Angles
     c_y, s_y = math.cos(yaw), math.sin(yaw)
     c_p, s_p = math.cos(pitch), math.sin(pitch)
@@ -2335,7 +2275,7 @@ def quaternion_from_axis_angle(axis, angle):
     """
     angle = (angle % tau) / 2
     sin_angle = math.sin(angle)
-    magnitude_sq = sum(map(lambda x: x ** 2, axis))
+    magnitude_sq = sum(map(lambda x1: x1 ** 2, axis))
     if magnitude_sq:
         x, y, z = [(v / (magnitude_sq ** 0.5)) * sin_angle for v in axis]
     else:
@@ -2356,12 +2296,8 @@ def quaternion_from_euler(yaw, pitch, roll, order):
      or it will raise ValueError.
     """
     order = order.upper()
-    ##### check
-    if order not in EulerAnglesOrders:
-        raise ValueError(EM_UNSUPPORTED_ORDER_EULER % order)
-    ##### end check
+    check_is_order_euler_supported(order)
     yaw, pitch, roll = (yaw % tau) / 2, (pitch % tau) / 2, (roll % tau) / 2
-    ##
     qx = lambda angle: (math.sin(angle), 0, 0, math.cos(angle))
     qy = lambda angle: (0, math.sin(angle), 0, math.cos(angle))
     qz = lambda angle: (0, 0, math.sin(angle), math.cos(angle))
@@ -2451,11 +2387,7 @@ def matrix_getitem(any_matrix, index):
     [[2, 3], [6, 7], [10, 11]]
     """
     if isinstance(index, tuple):
-        ##### check
-        func_is_index = lambda x: isinstance(x, AnyIndex_Tuple)
-        if (not all(map(func_is_index, index))) or len(index) != 2:
-            raise TypeError(EM_NOT_TUPLE_INDEX % index)
-        ##### end check
+        check_is_index(index)
         index1, index2 = index
         if isinstance(index1, int):
             if isinstance(index2, int):
@@ -2468,10 +2400,9 @@ def matrix_getitem(any_matrix, index):
                     return item
         else:  # first index are slice
             return map(lambda v: v[index2], any_matrix[index1])
-    elif isinstance(index, int):
-        return map(lambda i: i, any_matrix[index])
-    else:  # index is slice
-        return map(lambda v: [i for i in v], any_matrix[index])
+    elif isinstance(index, slice):
+        return map(lambda v: [x for x in v], any_matrix[index])  # deepcopy
+    return iter(any_matrix[index])
 
 
 def _matrix_setitem_from_index(any_matrix, index, new_value):
@@ -2534,25 +2465,20 @@ def _matrix_setitem_from_index(any_matrix, index, new_value):
         elif isinstance(new_value, Sequence):
             length_value = len(new_value)
             if is_contain_only(new_value, Numbers_Tuple):  # Vector
-                ##### check
-                if num_columns != length_value:
-                    raise ValueError(EM_WRONG_VECTOR_LENGTH % (
-                        num_columns, length_value, str(new_value)))
-                ##### end check
+                check_is_length_obj(num_columns, new_value)
                 return return_matrix(is_in_case,
                                      lambda _, column: new_value[column])
             else:  # Matrix
                 columns_value = len(new_value[0])
                 is_1_row = (length_value == 1 and columns_value == num_columns)
-                is_1_column = (
-                        length_value == num_columns and columns_value == 1)
+                is_1_column = (length_value == num_columns and columns_value ==1)
                 ##### check
                 if xor(is_1_row, is_1_column):
-                    message = ("size of new value be either (1x%i) or (%ix1),"
-                               % (num_columns, num_columns))
+                    message = ("Expect size of new value be either (1x%i)"
+                               " or (%ix1), got: %s")
                     got = "(%ix%i) `%s`" % (
                         length_value, columns_value, str(new_value))
-                    raise ValueError(EM_NOT_EXPECTED % (message, got))
+                    raise ValueError(message % (num_columns, num_columns, got))
                 ##### end check
                 if is_1_row:
                     return return_matrix(is_in_case,
@@ -2560,38 +2486,25 @@ def _matrix_setitem_from_index(any_matrix, index, new_value):
                 else:  # case 2
                     return return_matrix(is_in_case,
                                          lambda _, column: new_value[column][0])
-        else:
-            raise TypeError(EM_WRONG_TYPE_FOR_INDEX % (
-                type(new_value), str(new_value), index))
+        raise TypeError("Unsupported type %s of `%s` while index `%s`" % (
+            type(new_value), new_value, index))
     else:  # index is slice
         range_items = range(num_rows)[index]
         is_in_case = lambda row: row in range_items
         if isinstance(new_value, Numbers_Tuple):
             return return_matrix(is_in_case, lambda *args: new_value)
         elif isinstance(new_value, Sequence):
-            length_value = len(new_value)
             if is_contain_only(new_value, Numbers_Tuple):  # Vector
-                ##### check
-                if num_columns != length_value:
-                    raise ValueError(EM_WRONG_VECTOR_LENGTH % (
-                        num_columns, length_value, str(new_value)))
-                ##### end check
+                check_is_length_obj(num_columns, new_value)
                 return return_matrix(is_in_case,
                                      lambda _, column: new_value[column])
             else:  # Matrix
-                columns_value = len(new_value[0])
                 num_items = len(range_items)
-                ##### check
-                if num_items != length_value or num_columns != columns_value:
-                    raise ValueError(EM_WRONG_MATRIX_SIZE % (
-                        num_items, num_columns, length_value, columns_value,
-                        str(new_value)))
-                ##### end check
+                check_is_size_matrix((num_items, num_columns), new_value)
                 return return_matrix(is_in_case,
                                      lambda row, column: new_value[row][column])
-        else:
-            raise TypeError(EM_WRONG_TYPE_FOR_INDEX % (
-                type(new_value), str(new_value), index))
+        raise TypeError("Unsupported type %s of `%s` while index `%s`" % (
+            type(new_value), new_value, index))
 
 
 def _matrix_setitem_from_tuple(any_matrix, tuple_index, new_value):
@@ -2658,20 +2571,15 @@ def _matrix_setitem_from_tuple(any_matrix, tuple_index, new_value):
      `row` is from ``range_rows`` and `column` is from ``range_columns``.
      and return Number (float or integer)
     """
-    ##### check
-    is_index = lambda x: isinstance(x, AnyIndex_Tuple)
-    if (not all(map(is_index, tuple_index))) or len(tuple_index) != 2:
-        raise TypeError(EM_NOT_TUPLE_INDEX % tuple_index)
-    ##### end check
+    check_is_index(tuple_index)
     index1, index2 = tuple_index
     if isinstance(index1, int):
         if isinstance(index2, int):
             is_in_case = lambda row, column: row == index1 and column == index2
             if isinstance(new_value, Numbers_Tuple):
                 return make_matrix(is_in_case, lambda *args: new_value)
-            else:
-                raise TypeError(EM_WRONG_TYPE_FOR_INDEX % (
-                    type(new_value), str(new_value), str(tuple_index)))
+            raise TypeError("Unsupported type %s of `%s` while index `%s`" % (
+                type(new_value), new_value, tuple_index))
         else:  # second index are slice
             item_range = range(num_columns)[index2]
             length_lst_items = len(item_range)
@@ -2680,93 +2588,57 @@ def _matrix_setitem_from_tuple(any_matrix, tuple_index, new_value):
             if isinstance(new_value, Numbers_Tuple):
                 return make_matrix(is_in_case, lambda *args: new_value)
             elif isinstance(new_value, Sequence):
-                length_value = len(new_value)
                 if is_contain_only(new_value, Numbers_Tuple):  # Vector
-                    ##### check
-                    if length_lst_items != length_value:
-                        raise ValueError(EM_WRONG_VECTOR_LENGTH % (
-                            length_lst_items, length_value, str(new_value)))
-                    ##### end check
+                    check_is_length_obj(length_lst_items, new_value)
                     return make_matrix(is_in_case, lambda _, column: new_value[
                         item_range.index(column)])
                 else:  # Matrix
-                    columns_value = len(new_value[0])
-                    ##### end check
-                    if (length_lst_items != 1
-                            or columns_value != length_lst_items):
-                        raise ValueError(EM_WRONG_MATRIX_SIZE % (
-                            1, length_lst_items, length_value, columns_value,
-                            str(new_value)))
-                    ##### end check
+                    check_is_size_matrix((1, length_lst_items), new_value)
                     return make_matrix(is_in_case,
                                        lambda _, column: new_value[0][
                                            item_range.index(column)])
-            else:
-                raise TypeError(EM_WRONG_TYPE_FOR_INDEX % (
-                    type(new_value), str(new_value), str(tuple_index)))
+            raise TypeError("Unsupported type %s of `%s` while index `%s`" % (
+                type(new_value), new_value, tuple_index))
     else:  # first index are slice
         lst_items_range = range(num_rows)[index1]
         length_lst_items = len(lst_items_range)
         if isinstance(index2, int):
-            is_in_case = lambda row, column: ((row in lst_items_range)
-                                              and (column == index2))
+            is_in_case = lambda row, column: (
+                    (row in lst_items_range) and (column == index2))
             if isinstance(new_value, Numbers_Tuple):
                 return make_matrix(is_in_case, lambda *args: new_value)
             elif isinstance(new_value, Sequence):
-                length_value = len(new_value)
                 if is_contain_only(new_value, Numbers_Tuple):  # Vector
-                    ##### check
-                    if length_lst_items != length_value:
-                        raise ValueError(EM_WRONG_VECTOR_LENGTH % (
-                            length_value, length_lst_items, str(new_value)))
-                    ##### end check
+                    check_is_length_obj(length_lst_items, new_value)
                     return make_matrix(is_in_case, lambda row, _: new_value[
                         lst_items_range.index(row)])
                 else:  # Matrix
-                    columns_value = len(new_value[0])
-                    ##### check
-                    if length_lst_items != length_value or columns_value != 1:
-                        raise ValueError(EM_WRONG_MATRIX_SIZE % (
-                            length_lst_items, 1, length_value, columns_value,
-                            str(new_value)))
-                    ##### end check
-                    return make_matrix(is_in_case, lambda row, _:
-                    new_value[lst_items_range.index(row)][0])
-            else:
-                raise TypeError(EM_WRONG_TYPE_FOR_INDEX % (
-                    type(new_value), str(new_value), str(tuple_index)))
+                    check_is_size_matrix((length_lst_items, 1), new_value)
+                    return make_matrix(
+                        is_in_case, lambda row, _: new_value[
+                            lst_items_range.index(row)][0])
+            raise TypeError("Unsupported type %s of `%s` while index `%s`" % (
+                type(new_value), new_value, tuple_index))
         else:  # second index are slice
             item_range = range(num_columns)[index2]
             length_items = len(item_range)
-            is_in_case = lambda row, column: ((row in lst_items_range)
-                                              and (column in item_range))
+            is_in_case = lambda row, column: (
+                    (row in lst_items_range) and (column in item_range))
             if isinstance(new_value, Numbers_Tuple):
                 return make_matrix(is_in_case, lambda *args: new_value)
             elif isinstance(new_value, Sequence):
-                length_value = len(new_value)
                 if is_contain_only(new_value, Numbers_Tuple):  # Vector
-                    ##### check
-                    if length_items != length_value:
-                        raise ValueError(EM_WRONG_VECTOR_LENGTH % (
-                            length_value, length_items, str(new_value)))
-                    ##### end check
+                    check_is_length_obj(length_items, new_value)
                     return make_matrix(is_in_case, lambda _, column: new_value[
                         item_range.index(column)])
                 else:  # Matrix
-                    columns_value = len(new_value[0])
-                    ##### check
-                    if (length_lst_items != length_value
-                            or length_items != columns_value):
-                        raise ValueError(EM_WRONG_MATRIX_SIZE % (
-                            length_lst_items, length_items, length_value,
-                            columns_value, str(new_value)))
-                    ##### end check
+                    check_is_size_matrix((length_lst_items, length_items),
+                                         new_value)
                     return make_matrix(is_in_case, lambda row, column:
                     new_value[lst_items_range.index(row)][
                         item_range.index(column)])
-            else:
-                raise TypeError(EM_WRONG_TYPE_FOR_INDEX % (
-                    type(new_value), str(new_value), str(tuple_index)))
+            raise TypeError("Unsupported type %s of `%s` while index `%s`" % (
+                type(new_value), new_value, tuple_index))
 
 
 def matrix_setitem(any_matrix, index, new_value):
@@ -2855,6 +2727,12 @@ def string_matrix(any_matrix):
     >>> print(string_matrix(matrix1))
     [[1, 2, 3],
      [4, 5, 6]]
+    >>> matrix2 = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
+    >>> print(string_matrix(matrix2))
+    [[1, 0, 0, 0],
+     [0, 1, 0, 0],
+     [0, 0, 1, 0],
+     [0, 0, 0, 1]]
     """
     return str(any_matrix).replace("],", "],\n")
 
@@ -2868,6 +2746,9 @@ def string_format_matrix(any_matrix, format_spec):
     >>> print(string_format_matrix(matrix1, ".2f"))
     [[1.00, 2.00, 3.00],
      [4.00, 5.00, 6.00]]
+    >>> print(string_format_matrix(matrix1, "3d"))
+    [[  1,   2,   3],
+     [  4,   5,   6]]
     """
     values_format = [format(c, format_spec) for row in any_matrix for c in row]
     columns = [("%s, " % v if i % len(any_matrix[0]) else "%s],\n [" % v) for
@@ -2887,6 +2768,15 @@ def trace_matrix(any_matrix):
      (like: a0_0 + a1_1 + a2_2 + ...)
 
     Info: https://en.wikipedia.org/wiki/Trace_(linear_algebra)
+
+    Examples:
+
+    >>> m1 = [[1, 2, 3], [4, 5, 6]]
+    >>> print(trace_matrix(m1))
+    6
+    >>> m2 = [[-1, 0], [0.5, 1.5]]
+    >>> print(trace_matrix(m2))
+    0.5
     """
     min_length = min(len(any_matrix), len(any_matrix[0]))
     return sum(map(lambda index: any_matrix[index][index], range(min_length)))
@@ -2895,7 +2785,7 @@ def trace_matrix(any_matrix):
 def determinant_matrix(any_matrix):
     """Return determinant of any square Matrix NxN (Rows x Columns).
 
-    Warning: if Matrix is NOT a Square Matrix NxN. it will raise ValueError.
+    Warning: if Matrix is NOT a Square Matrix NxN. it will raise IndexError.
 
     Info: Using Cofactor expansion formula (recursive).
 
@@ -2903,22 +2793,17 @@ def determinant_matrix(any_matrix):
     """
     num_rows = len(any_matrix)
     num_columns = len(any_matrix[0])
-    ##### check
-    if num_rows != num_columns:
-        raise ValueError(
-            EM_NOT_SQUARE_MATRIX % (num_rows, num_columns, str(any_matrix)))
-    ##### end check
+    check_is_square_matrix(any_matrix)
     if num_rows == 1:
         return any_matrix[0][0]
     elif num_rows == 2:
-        return ((any_matrix[0][0] * any_matrix[1][1])
-                - (any_matrix[0][1] * any_matrix[1][0]))
-    else:
-        c_func = lambda j: pow(-1, j) * determinant_matrix(
-            [merge_iterables(v[:j], v[j + 1:]) for v in any_matrix[1:]])
-        ## remove first row and column j
-        return sum(map(lambda column: any_matrix[0][column] * c_func(column),
-                       range(num_columns)))
+        return ((any_matrix[0][0] * any_matrix[1][1]) - (
+                any_matrix[0][1] * any_matrix[1][0]))
+    c_func = lambda j: pow(-1, j) * determinant_matrix(
+        [merge_iterables(v[:j], v[j + 1:]) for v in any_matrix[1:]])
+    ## remove first row and column j
+    return sum(map(lambda column: any_matrix[0][column] * c_func(column),
+                   range(num_columns)))
 
 
 def matrix_from_vector(vector, size):
@@ -2945,12 +2830,7 @@ def matrix_from_vector(vector, size):
     [[0, 1, 0, -4, 0, 1, 2, 3], [1, 2, 7, 10, 9, 7, -1, 0]]
     """
     num_rows, num_columns = size
-    ##### check
-    expect_length = num_rows * num_columns
-    if len(vector) != expect_length:
-        raise IndexError(EM_WRONG_VECTOR_LENGTH % (
-            expect_length, len(vector), str(vector)))
-    ##### end check
+    check_is_length_obj(num_rows * num_columns, vector)
     return map(lambda i: vector[i:i + num_columns],
                range(0, num_rows * num_columns, num_columns))
 
@@ -2977,7 +2857,7 @@ def matrix_identity(n):
     """
     ##### check
     if n <= 0 or not isinstance(n, int):
-        raise ValueError(EM_NOT_EXPECTED % ("a Positive integer (>0)", n))
+        raise ValueError("Expect a Positive integer (>0), got: `%s`" % n)
     ##### end check
     return map(lambda i: [int(i == j) for j in range(n)], range(n))
 
@@ -2985,17 +2865,13 @@ def matrix_identity(n):
 def matrix_adjugate(any_matrix):
     """Return adjugate of any square Matrix NxN (Rows x Columns).
 
-    Warning: if Matrix is NOT a Square Matrix NxN. it will raise ValueError.
+    Warning: if Matrix is NOT a Square Matrix NxN. it will raise IndexError.
 
     Info: https://en.wikipedia.org/wiki/Adjugate_matrix
     """
     num_rows = len(any_matrix)
     num_columns = len(any_matrix[0])
-    ##### check
-    if num_rows != num_columns:
-        raise ValueError(
-            EM_NOT_SQUARE_MATRIX % (num_rows, num_columns, str(any_matrix)))
-    ##### end check
+    check_is_square_matrix(any_matrix)
     c_func = lambda i, j: pow(-1, i + j) * determinant_matrix(
         [merge_iterables(v[:j], v[j + 1:]) for v in
          merge_iterables(any_matrix[:i], any_matrix[i + 1:])])
@@ -3030,22 +2906,18 @@ def matrix_inv(any_matrix):
     """Return inverse of any square Matrix NxN (Rows x Columns).
 
     Warning: if matrix is singular (don't have inverse) that is in case its
-     determinant Equal To 0. it will raise ValueError.
+    determinant Equal To 0. it will raise ValueError.
+    raise IndexError in case Matrix is NOT a Square Matrix NxN.
     """
-    num_rows = len(any_matrix)
-    num_columns = len(any_matrix[0])
     det = determinant_matrix(any_matrix)
     ##### check
-    if num_rows != num_columns:
-        raise ValueError(
-            EM_NOT_SQUARE_MATRIX % (num_rows, num_columns, str(any_matrix)))
+    check_is_square_matrix(any_matrix)
     if det == 0:
         raise ValueError(("Matrix is singular (det = 0), no inverse exists"
                           " of `%s`") % str(any_matrix))
     ##### end check
-    matrix_adj = list(matrix_adjugate(any_matrix))
-    return map(lambda row: [matrix_adj[row][column] / det
-                            for column in range(num_columns)], range(num_rows))
+    return map(lambda row: [(column / det) for column in row],
+               matrix_adjugate(any_matrix))
 
 
 def matrix_round(any_matrix, ndigits=None):
@@ -3074,13 +2946,10 @@ def matrix_negative(any_matrix):
     >>> print(list(matrix_negative(m1)))
     [[-3, -8], [-4, -6]]
     >>> m2 = [[2, -1, 4], [0, 13, -1]]
-    >>> print(list(matrix_negative(m2)))  #Note: -0 is same as 0
+    >>> print(list(matrix_negative(m2)))  # Note: -0 is same as 0
     [[-2, 1, -4], [0, -13, 1]]
     """
-    num_rows = len(any_matrix)
-    num_columns = len(any_matrix[0])
-    return map(lambda row: [-any_matrix[row][column]
-                            for column in range(num_columns)], range(num_rows))
+    return map(lambda row: [-column for column in row], any_matrix)
 
 
 def matrix_abs(any_matrix):
@@ -3126,8 +2995,9 @@ def matrix_add_matrices(*any_matrices):
     num_rows = len(any_matrices[0])
     num_columns = len(any_matrices[0][0])
     func_add = lambda r, c: sum(map(lambda matrix: matrix[r][c], any_matrices))
-    return map(lambda row: [func_add(row, column)
-                            for column in range(num_columns)], range(num_rows))
+    return map(
+        lambda row: [func_add(row, column) for column in range(num_columns)],
+        range(num_rows))
 
 
 def matrix_sub_matrices(*any_matrices):
@@ -3153,8 +3023,9 @@ def matrix_sub_matrices(*any_matrices):
     num_columns = len(any_matrices[0][0])
     func_sub = lambda r, c: any_matrices[0][r][c] - sum(
         map(lambda matrix: matrix[r][c], any_matrices[1:]))
-    return map(lambda row: [func_sub(row, column)
-                            for column in range(num_columns)], range(num_rows))
+    return map(
+        lambda row: [func_sub(row, column) for column in range(num_columns)],
+        range(num_rows))
 
 
 def matrix_mul_matrix(matrix1, matrix2):
@@ -3181,8 +3052,9 @@ def matrix_mul_matrix(matrix1, matrix2):
     max_length = max(len(matrix1), len(matrix2[0]))
     get_column = lambda index: [row[index] for row in matrix2]
     func_dot_product = lambda v1, v2: sum(map(lambda x1, x2: (x1 * x2), v1, v2))
-    return map(lambda row: [func_dot_product(matrix1[row], get_column(column))
-                            for column in range(max_length)], range(max_length))
+    return map(
+        lambda row: [func_dot_product(matrix1[row], get_column(column)) for
+                     column in range(max_length)], range(max_length))
 
 
 def matrix_mul_vector(any_vector, any_matrix):
@@ -3269,12 +3141,10 @@ def matrix_3x3_from_x_rotation(angle, transpose=False):
     cos_angle = math.cos(angle)
     sin_angle = math.sin(angle)
     if transpose:
-        return [[1, 0, 0],
-                [0, cos_angle, sin_angle],
+        return [[1, 0, 0], [0, cos_angle, sin_angle],
                 [0, -sin_angle, cos_angle]]
     else:
-        return [[1, 0, 0],
-                [0, cos_angle, -sin_angle],
+        return [[1, 0, 0], [0, cos_angle, -sin_angle],
                 [0, sin_angle, cos_angle]]
 
 
@@ -3297,12 +3167,10 @@ def matrix_3x3_from_y_rotation(angle, transpose=False):
     cos_angle = math.cos(angle)
     sin_angle = math.sin(angle)
     if transpose:
-        return [[cos_angle, 0, -sin_angle],
-                [0, 1, 0],
+        return [[cos_angle, 0, -sin_angle], [0, 1, 0],
                 [sin_angle, 0, cos_angle]]
     else:
-        return [[cos_angle, 0, sin_angle],
-                [0, 1, 0],
+        return [[cos_angle, 0, sin_angle], [0, 1, 0],
                 [-sin_angle, 0, cos_angle]]
 
 
@@ -3325,12 +3193,10 @@ def matrix_3x3_from_z_rotation(angle, transpose=False):
     cos_angle = math.cos(angle)
     sin_angle = math.sin(angle)
     if transpose:
-        return [[cos_angle, sin_angle, 0],
-                [-sin_angle, cos_angle, 0],
+        return [[cos_angle, sin_angle, 0], [-sin_angle, cos_angle, 0],
                 [0, 0, 1]]
     else:
-        return [[cos_angle, -sin_angle, 0],
-                [sin_angle, cos_angle, 0],
+        return [[cos_angle, -sin_angle, 0], [sin_angle, cos_angle, 0],
                 [0, 0, 1]]
 
 
@@ -3347,9 +3213,7 @@ def matrix_3x3_from_euler(yaw, pitch, roll, order):
      or it will raise ValueError.
     """
     order = order.upper()
-    if order not in EulerAnglesOrders:
-        raise ValueError(EM_UNSUPPORTED_ORDER_EULER % order)
-    ##
+    check_is_order_euler_supported(order)
     gimbal_lock = isclose(pitch % pi / 2, 0, abs_tol=epsilon)
     pitch = pitch if not gimbal_lock else math.copysign(pi / 2, pitch)
     c_y, s_y = math.cos(yaw), math.sin(yaw)
@@ -3357,9 +3221,9 @@ def matrix_3x3_from_euler(yaw, pitch, roll, order):
     c_r, s_r = math.cos(roll), math.sin(roll)
     ## Start X
     if order == "XYZ":
-        return [[c_p * c_r, -c_p * s_r, s_p],
-                [(c_y * s_r) + (s_y * s_p * c_r),
-                 (c_y * c_r) - (s_y * s_p * s_r), -s_y * c_p],
+        return [[c_p * c_r, -c_p * s_r, s_p], [(c_y * s_r) + (s_y * s_p * c_r),
+                                               (c_y * c_r) - (s_y * s_p * s_r),
+                                               -s_y * c_p],
                 [(s_y * s_r) - (c_y * s_p * c_r),
                  (s_y * c_r) + (c_y * s_p * s_r), c_y * c_p]]
     elif order == "XZY":
@@ -3370,31 +3234,27 @@ def matrix_3x3_from_euler(yaw, pitch, roll, order):
                  (s_y * s_p * s_r) + (c_y * c_r)]]
     ## Start Y
     elif order == "YXZ":
-        return [[(s_y * s_p * s_r) + (c_y * c_r),
-                 (s_y * s_p * c_r) - (c_y * s_r), s_y * c_p],
-                [c_p * s_r, c_p * c_r, -s_p],
-                [(c_y * s_p * s_r) - (s_y * c_r),
-                 (c_y * s_p * c_r) + (s_y * s_r), c_y * c_p]]
+        return [
+            [(s_y * s_p * s_r) + (c_y * c_r), (s_y * s_p * c_r) - (c_y * s_r),
+             s_y * c_p], [c_p * s_r, c_p * c_r, -s_p],
+            [(c_y * s_p * s_r) - (s_y * c_r), (c_y * s_p * c_r) + (s_y * s_r),
+             c_y * c_p]]
     elif order == "YZX":
         return [[c_y * c_p, (s_y * s_r) - (c_y * s_p * c_r),
-                 (s_y * c_r) + (c_y * s_p * s_r)],
-                [s_p, c_p * c_r, -c_p * s_r],
-                [-s_y * c_p,
-                 (c_y * s_r) + (s_y * s_p * c_r),
+                 (s_y * c_r) + (c_y * s_p * s_r)], [s_p, c_p * c_r, -c_p * s_r],
+                [-s_y * c_p, (c_y * s_r) + (s_y * s_p * c_r),
                  (c_y * c_r) - (s_y * s_p * s_r)]]
     ## Start Z
     elif order == "ZYX":
         return [[c_y * c_p, (c_y * s_p * s_r) - (s_y * c_r),
                  (c_y * s_p * c_r) + (s_y * s_r)],
                 [c_y * c_p, (s_y * s_p * s_r) + (c_y * c_r),
-                 (s_y * s_p * c_r) - (c_y * s_r)],
-                [-s_p, c_p * s_r, c_p * c_r]]
+                 (s_y * s_p * c_r) - (c_y * s_r)], [-s_p, c_p * s_r, c_p * c_r]]
     else:  # ZXY
         return [[(c_y * c_r) - (s_y * s_p * s_r), -s_y * c_p,
                  (c_y * s_r) + (s_y * s_p * c_r)],
                 [(s_y * c_r) + (c_y * s_p * s_r), c_y * c_p,
-                 (s_y * s_p) - (c_y * s_p * c_r)],
-                [-s_y * c_p, s_p, c_p * c_r]]
+                 (s_y * s_p) - (c_y * s_p * c_r)], [-s_y * c_p, s_p, c_p * c_r]]
 
 
 def matrix_3x3_from_axis_angle(axis, angle):
@@ -3442,9 +3302,7 @@ def matrix_3x3_from_scale(scale_v3):
     """Creates an identity Matrix with the scale (x, y, z) set.
      Return A Matrix (3x3) as List with the scale set to the specified vector3.
     """
-    return [[scale_v3[0], 0, 0],
-            [0, scale_v3[1], 0],
-            [0, 0, scale_v3[2]]]
+    return [[scale_v3[0], 0, 0], [0, scale_v3[1], 0], [0, 0, scale_v3[2]]]
 
 
 def matrix_3x3_from_direction_scale(direction_v3, scale):
@@ -3518,15 +3376,9 @@ def matrix_4x4_perspective_projection_bounds(left, right, bottom, top, near,
     e_ = -(far + near) / (far - near)  # adding `_` for `e` math variable
     f = -(2 * far * near) / (far - near)
     if transpose:
-        return [[a, 0, c, 0],
-                [0, b, d, 0],
-                [0, 0, e_, f],
-                [0, 0, -1, 0]]
+        return [[a, 0, c, 0], [0, b, d, 0], [0, 0, e_, f], [0, 0, -1, 0]]
     else:
-        return [[a, 0, 0, 0],
-                [0, b, 0, 0],
-                [c, d, e_, -1],
-                [0, 0, f, 0]]
+        return [[a, 0, 0, 0], [0, b, 0, 0], [c, d, e_, -1], [0, 0, f, 0]]
 
 
 def matrix_4x4_perspective_projection(angle, aspect, near, far,
@@ -3554,10 +3406,10 @@ def matrix_4x4_perspective_projection(angle, aspect, near, far,
     """
     if (aspect <= 0) or (near <= 0) or (far <= 0):
         got = "aspect=%f, near=%f, far=%f" % (aspect, near, far)
-        raise ValueError(EM_NOT_EXPECTED % ("Values be Positive >0", got))
+        raise ValueError("Expect Values be Positive >0, got: `%s`" % got)
     if near >= far:
         got = "near=%f, far=%f" % (near, far)
-        raise ValueError(EM_NOT_EXPECTED % ("`near` be Less Than `far`", got))
+        raise ValueError("Expect `near` be Less Than `far`, got: `%s`" % got)
     ##
     y_max = near * math.tan((angle % tau) / 2)
     x_max = y_max * aspect
@@ -3583,14 +3435,10 @@ def matrix_4x4_from_translation(translation, transpose=False):
     |  [0, 0, 0, 1]]
     """
     if transpose:
-        return [[1, 0, 0, translation[0]],
-                [0, 1, 0, translation[1]],
-                [0, 0, 1, translation[2]],
-                [0, 0, 0, 1]]
+        return [[1, 0, 0, translation[0]], [0, 1, 0, translation[1]],
+                [0, 0, 1, translation[2]], [0, 0, 0, 1]]
     else:
-        return [[1, 0, 0, 0],
-                [0, 1, 0, 0],
-                [0, 0, 1, 0],
+        return [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0],
                 [translation[0], translation[1], translation[2], 1]]
 
 
@@ -3644,12 +3492,13 @@ def is_collision_line_circle_2d(start_line, end_line, circle_center, radius):
 
     Info: https://www.jeffreythompson.org/collision-detection/line-circle
     """
-    line_v = [end_line[i] - start_line[i] for i in range(2)]
-    magnitude_sq = sum(map(lambda x: x ** 2, line_v))
+    length = 2
+    line_v = [end_line[i] - start_line[i] for i in range(length)]
+    magnitude_sq = sum([line_v[i] ** 2 for i in range(length)])
     if magnitude_sq:
         point_v = [circle_center[i] - start_line[i] for i in range(2)]
-        func_mul = lambda x1, x2: x1 * x2
-        t = max(0, min(1, sum(map(func_mul, line_v, point_v)) / magnitude_sq))
+        t = sum([line_v[i] * point_v[i] for i in range(length)]) / magnitude_sq
+        t = max(0, min(t, 1))
         closest_point = [start_line[i] + (t * line_v[i]) for i in range(2)]
     else:  # it's point not line
         closest_point = start_line
@@ -3689,11 +3538,11 @@ def is_collision_line_rect_2d(start_line, end_line, rect_topleft, rect_width,
     left_side, right_side = rect_topleft[0], rect_topleft[0] + rect_width
     down_side, up_side = rect_topleft[1] + rect_height, rect_topleft[1]
     ## First check if any point of line in rectangle
-    if (left_side <= start_line[0] <= right_side
-            and up_side <= start_line[1] <= down_side):
+    if (left_side <= start_line[0] <= right_side and up_side <= start_line[
+        1] <= down_side):
         return True
-    if (left_side <= end_line[0] <= right_side
-            and up_side <= end_line[1] <= down_side):
+    if (left_side <= end_line[0] <= right_side and up_side <= end_line[
+        1] <= down_side):
         return True
     ## Now check if any lines collide
     rect_topright, rect_bottomleft, rect_bottomright = [
@@ -3746,8 +3595,8 @@ def is_collision_rect_rect_2d(rect_topleft1, rect_width1, rect_height1,
                              rect_topleft1[0] + rect_width1)
     down_side, up_side = (rect_topleft1[1] + rect_height1 - rect_height2,
                           rect_topleft1[1])
-    return (left_side <= rect_topleft2[0] <= right_side
-            and down_side <= rect_topleft2[1] <= up_side)
+    return (left_side <= rect_topleft2[0] <= right_side and down_side <=
+            rect_topleft2[1] <= up_side)
 
 
 def is_collision_point_triangle_2d(point, p1_triangle, p2_triangle,

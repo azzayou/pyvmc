@@ -126,12 +126,6 @@ class FixList(Sequence):
         return self.__class__(copy.deepcopy(self._data, memo=memo))
 
     ########## Methods
-    def strict_length(self, expect_length):
-        """Raise ValueError if length of data don't match with expect length."""
-        if len(self) != expect_length:
-            message = EM_WRONG_LENGTH % (expect_length, len(self), str(self))
-            raise ValueError(message)
-
     def change_data(self, new_data, offset_index=0, strict=False):
         """change values of data from an iterable.
 
@@ -140,9 +134,9 @@ class FixList(Sequence):
 
         Note: ``strict`` (by default is False)
         | * if it's False. if the length of ``new_data`` Must be Less Than Or
-        | Equal To length of data. Or it will raise ValueError.
+        | Equal To length of data. Or it will raise IndexError.
         | * if it's True. if the length of ``new_data`` Must be Equal To length
-        | of data. Or it will raise ValueError.
+        | of data. Or it will raise IndexError.
         """
         new_length = 0
         for index, new_value in enumerate(new_data):
@@ -150,9 +144,8 @@ class FixList(Sequence):
             self._data[index + offset_index] = new_value
         ##### check
         if strict and new_length != self.__first_length:
-            message = EM_WRONG_LENGTH % (self.__first_length, new_length,
-                                         str(new_data))
-            raise ValueError(message)
+            message = "Expect data length be %i, got: %i"
+            raise IndexError(message % (self.__first_length, new_length))
         ##### end check
 
     def copy(self):
@@ -225,10 +218,10 @@ class Color(FixList):
     >>> color1.rgb_normalize
     (0.7843137254901961, 0.6078431372549019, 0.00392156862745098)
     >>> try:
-    ...     Color((300, 10, 2, 255))
+    ...     Color((300, 1, 2, 3))
     ... except ValueError as error:
     ...     print(error)
-    Expect color value be in range [0, 255], got: `[r=300, g=10, b=2, a=255]`
+    Expect all values be integer between [0, 255], got: `[r=300, g=1, b=2, a=3]`
     """
     COLOR_SPECIAL_STR = "[r=%s, g=%s, b=%s, a=%s]"
     COLOR_SPECIAL_REPR = "[Red=%s, Green=%s, Blue=%s, Alpha=%s]"
@@ -236,18 +229,20 @@ class Color(FixList):
     def __init__(self, red_green_blue_alpha=None, *args, **kwargs):
         """Create Instance of Color.
 
-        Warning: red_green_blue_alpha Must be tuple/Sequence of 4 integer
-         between [0, 255]. Or it will raise ValueError.
+        Warning: red_green_blue_alpha Must be Iterable of 4 integer
+        between [0, 255]. Or it will raise ValueError.
+        raise IndexError in case length of iterable is Not Equal To 4.
         """
         specific_length = 4
         if red_green_blue_alpha:
             super(Color, self).__init__(red_green_blue_alpha)
             ##### check
-            self.strict_length(specific_length)
-            if any(map(lambda x: not (0 <= x <= 255), red_green_blue_alpha)):
-                message = EM_NOT_EXPECTED % (
-                    "color value be integer between [0, 255]", str(self))
-                raise ValueError(message)
+            check_is_length_obj(specific_length, self)
+            is_valid = lambda x: isinstance(x, int) and (0 <= x <= 255)
+            if not all(map(is_valid, self)):
+                message = ("Expect all values be integer between [0, 255],"
+                           " got: `%s`")
+                raise ValueError(message % str(self))
             ##### end check
         else:
             super(Color, self).__init__(vector_zero(specific_length))
@@ -434,15 +429,15 @@ class Color(FixList):
                 valid_length <= len(str_or_bytes) <= 10))
         ##### check
         if is_str and not is_valid:
-            message = (
-                    "either 8 or 9 (start with \"#\") or 10 (start with \"0x\")"
-                    + (" string of number base %i" % base))
-            raise ValueError(EM_NOT_EXPECTED % (message, str_or_bytes))
+            message = ("Expect either 8 or 9 (start with \"#\")"
+                       " Or 10 (start with \"0x\") string of number base %i,"
+                       " got: %s")
+            raise ValueError(message % (base, str_or_bytes))
         if is_bytes and not is_valid:
-            message = ("either 4 bytes of hex code"
+            message = ("Expect either 4 bytes of hex code"
                        " Or 8 or 9 (start with \"#\") or 10 (start with \"0x\")"
-                       + (" bytes of number base %i" % base))
-            raise ValueError(EM_NOT_EXPECTED % (message, str_or_bytes))
+                       " bytes of number base %i, got: %s")
+            raise ValueError(message % (base, str_or_bytes))
         ##### end check
         the_0x = "0x" if is_str else b"0x"
         hashtag = "#" if is_str else b"#"
@@ -1077,18 +1072,16 @@ class Vector2(Vector):
         """Create Instance of Vector2.
 
         Warning: ``any_vector2`` Must be Iterable of 2 Numbers (float or
-         integer). Or it will raise ValueError.
+         integer). Or it will raise IndexError.
 
         Note: ``any_vector2`` (by default None)
-        | * if it's None or not specified Create Empty Vector2 (full of zero)
+        | * if it's None or not specified Create Empty Vector2 (full of zero).
         | * if it's specified Create Vector2 from it.
         """
         specific_length = 2
         if any_vector2:
             super(Vector2, self).__init__(any_vector2)
-            #### check
-            self.strict_length(specific_length)
-            #### end check
+            check_is_length_obj(specific_length, self)
         else:
             super(Vector2, self).__init__(vector_zero(specific_length))
 
@@ -1209,18 +1202,16 @@ class Vector3(Vector):
         """Create Instance of Vector3.
 
         Warning: ``any_vector3`` Must be Iterable of 3 Numbers (float or
-         integer). Or it will raise ValueError.
+         integer). Or it will raise IndexError.
 
         Note: ``any_vector3`` (by default None)
-        | * if it's None or not specified Create Empty Vector3 (full of zero)
+        | * if it's None or not specified Create Empty Vector3 (full of zero).
         | * if it's specified Create Vector3 from it.
         """
         specific_length = 3
         if any_vector3:
             super(Vector3, self).__init__(any_vector3)
-            #### check
-            self.strict_length(specific_length)
-            #### end check
+            check_is_length_obj(specific_length, self)
         else:
             super(Vector3, self).__init__(vector_zero(specific_length))
 
@@ -1329,7 +1320,7 @@ class Euler(Vector):
         """Create Instance of Euler.
 
         Warning: ``yaw_pitch_roll`` Must be Iterable of 3 Numbers (float or
-         integer) all in radians. Or it will raise ValueError.
+         integer) all in radians. Or it will raise IndexError.
 
         Warning: ``order`` must be string for order axis rotation for
          Euler Angles (a.k.a. Tait–Bryan angles) either uppercase or lowercase
@@ -1339,16 +1330,11 @@ class Euler(Vector):
         specific_length = 3
         if yaw_pitch_roll:
             super(Euler, self).__init__(yaw_pitch_roll)
-            #### check
-            self.strict_length(specific_length)
-            #### end check
+            check_is_length_obj(specific_length, self)
         else:
             super(Euler, self).__init__(vector_zero(specific_length))
         order = order.upper()
-        #### check
-        if order not in EulerAnglesOrders:
-            raise ValueError(EM_UNSUPPORTED_ORDER_EULER % order)
-        #### end check
+        check_is_order_euler_supported(order)
         self.__order = order
 
     def __str__(self):
@@ -1529,7 +1515,7 @@ class Vector4(Vector):
         """Create Instance of Vector4.
 
         Warning: ``any_vector4`` Must be Iterable of 4 Numbers (float or
-         integer). Or it will raise ValueError.
+         integer). Or it will raise IndexError.
 
         Note: ``any_vector4`` (by default None)
         | * if it's None or not specified Create Empty Vector4 (full of zero)
@@ -1538,9 +1524,7 @@ class Vector4(Vector):
         specific_length = 4
         if any_vector4:
             super(Vector4, self).__init__(any_vector4)
-            #### check
-            self.strict_length(specific_length)
-            #### end check
+            check_is_length_obj(specific_length, self)
         else:
             super(Vector4, self).__init__(vector_zero(specific_length))
 
@@ -1733,8 +1717,8 @@ class Matrix(FixList):
                 return Vector(item)
             else:
                 return Matrix(item)
-        raise IndexError(EM_NOT_EXPECTED % (
-            "index (int or slice) or tuple of 2 index", index))
+        raise IndexError("Expect index (int or slice) or tuple of 2 index,"
+                        " got: %s" % index)
 
     def __setitem__(self, index, new_value):
         self.change_data(matrix_setitem(self._data, index, new_value))
@@ -1952,15 +1936,6 @@ class Matrix(FixList):
         return self.__class__(matrix_inv(self))
 
     ########## Methods
-    def strict_size(self, expect_size):
-        """Raise ValueError if Matrix size don't match with expect size."""
-        expect_num_row, expect_num_column = expect_size
-        if (self.num_rows != expect_num_row
-                or self.num_columns != expect_num_column):
-            raise ValueError(EM_WRONG_MATRIX_SIZE % (
-                expect_num_row, expect_num_column, self.num_rows,
-                self.num_columns, self._data))
-
     def to_vector(self):
         """Return Vector after Convert Matrix to Vector."""
         return Vector(vector_from_matrix(self))
@@ -1997,9 +1972,9 @@ class Matrix(FixList):
 
     @classmethod
     def identity(cls, n):
-        """Return identity of Matrix NxN (square of n).
+        """Return identity of Matrix NxN (square of ``n``).
 
-        Warning: n Must be an integer (>0), or it will raise ValueError.
+        Warning: ``n`` Must be an integer (>0), or it will raise ValueError.
         """
         if n == 4:
             return Matrix_4x4(matrix_identity(n))
@@ -2042,7 +2017,7 @@ class Matrix_2x2(Matrix):
         """Create Instance of Matrix_2x2.
 
         Warning: size of ``any_matrix_2x2`` Must be (2x2).
-         Or it will raise ValueError.
+         Or it will raise IndexError.
 
         Note: ``any_matrix_2x2`` (by default None)
         | * if it's None or not specified Create Empty Matrix 2x2 (full of zero)
@@ -2051,9 +2026,7 @@ class Matrix_2x2(Matrix):
         specific_size = (2, 2)
         if any_matrix_2x2:
             super(Matrix_2x2, self).__init__(any_matrix_2x2)
-            ##### check
-            self.strict_size(specific_size)
-            ##### end check
+            check_is_size_matrix(specific_size, self)
         else:
             super(Matrix_2x2, self).__init__(
                 matrix_zero(specific_size))
@@ -2071,7 +2044,7 @@ class Matrix_3x3(Matrix):
         """Create Instance of Matrix_3x3.
 
         Warning: size of ``any_matrix_3x3`` Must be (3x3).
-         Or it will raise ValueError.
+         Or it will raise IndexError.
 
         Note: ``any_matrix_3x3`` (by default None)
         | * if it's None or not specified Create Empty Matrix 3x3 (full of zero)
@@ -2080,9 +2053,7 @@ class Matrix_3x3(Matrix):
         specific_size = (3, 3)
         if any_matrix_3x3:
             super(Matrix_3x3, self).__init__(any_matrix_3x3)
-            ##### check
-            self.strict_size(specific_size)
-            ##### end check
+            check_is_size_matrix(specific_size, self)
         else:
             super(Matrix_3x3, self).__init__(
                 matrix_zero(specific_size))
@@ -2195,7 +2166,7 @@ class Matrix_4x4(Matrix):
         """Create Instance of Matrix_4x4.
 
         Warning: size of ``any_matrix_4x4`` Must be (4x4).
-         Or it will raise ValueError.
+        Or it will raise IndexError.
 
         Note: ``any_matrix_4x4`` (by default None)
         | * if it's None or not specified Create Empty Matrix 4x4 (full of zero)
@@ -2204,9 +2175,7 @@ class Matrix_4x4(Matrix):
         specific_size = (4, 4)
         if any_matrix_4x4:
             super(Matrix_4x4, self).__init__(any_matrix_4x4)
-            ##### check
-            self.strict_size(specific_size)
-            ##### end check
+            check_is_size_matrix(specific_size, self)
         else:
             super(Matrix_4x4, self).__init__(
                 matrix_zero(specific_size))
