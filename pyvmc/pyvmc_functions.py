@@ -483,18 +483,14 @@ def is_same_sign(a, b, *c):
     """
     if c:
         # in case of zero Or all has same value
-        if all(map(lambda x: (a == b == x), c)):
-            return True
-        elif (all(map(lambda x: (a > 0) and (b > 0) and (x > 0), c)) or all(
-                map(lambda x: (a < 0) and (b < 0) and (x < 0), c))):
-            return True
-        return False
-    ##
-    if a == b:  # in case of zero Or all has same value
-        return True
-    elif ((a > 0) and (b > 0)) or (a < 0 and b < 0):
-        return True
-    return False
+        is_all_eq = all(map(lambda x: (a == b == x), c))
+        is_all_pos = all(map(lambda x: (a > 0) and (b > 0) and (x > 0), c))
+        is_all_neg = all(map(lambda x: (a < 0) and (b < 0) and (x < 0), c))
+    else:
+        is_all_eq = (a == b) # in case of zero Or all has same value
+        is_all_pos = (a > 0 and b > 0)
+        is_all_neg = (a < 0 and b < 0)
+    return is_all_eq or is_all_pos or is_all_neg
 
 
 def is_sequence(obj):
