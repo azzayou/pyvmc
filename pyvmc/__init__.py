@@ -2010,16 +2010,10 @@ class Matrix(FixList):
         return Matrix(matrix_identity(n))
 
     def identity_it(self):
-        """identity the Square Matrix NxN (Rows x Columns).
-
-        Warning: Matrix size Must be NxN (rows x columns) Or it will raise
-         ValueError.
-        """
-        ##### check
-        if not self.is_size_square:
-            raise ValueError(EM_NOT_SQUARE_MATRIX % self.size)
-        ##### end check
-        self.change_data(matrix_identity(self.num_rows))
+        """identity the Square Matrix NxM (Rows x Columns)."""
+        self.change_data(
+            map(lambda i: [int(i == j) for j in range(self.num_columns)],
+                range(self.num_rows)))
 
     def adjugate_it(self):
         """adjugate The square Matrix NxN (Rows x Columns).
