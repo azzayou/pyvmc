@@ -358,8 +358,8 @@ def sum_map(func, *iterables):
 
 
 def merge_iterables(*iterables):
-    """Return Merged iterables in order as a List."""
-    return [x for iterable in iterables for x in iterable]
+    """Return Merged iterables in order."""
+    return iter([x for iterable in iterables for x in iterable])
 
 
 def merge_from_same_index(sequences, index):
