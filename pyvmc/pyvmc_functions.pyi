@@ -102,7 +102,7 @@ inf: Final[float]
 nan: Final[float]
 
 
-## `EM` / `em` stand for ``Error Message``
+############################### Check Functions ################################
 def check_is_order_euler_supported(unsupported_order: str) -> None: ...
 
 
@@ -119,6 +119,7 @@ def check_is_length_obj(expected_length: int, obj: Sized) -> None: ...
 def check_is_square_matrix(any_matrix: _AnyMatrix) -> None: ...
 
 
+## `EM` / `em` stand for ``Error Message``
 EM_ZERO_DIVISION: Final[ZeroDivisionError]
 EM_ZERO_MOD: Final[ZeroDivisionError]
 # EM_ZERO_POW_ZERO: Final[ZeroDivisionError]  # not used
@@ -188,7 +189,7 @@ def sum_map(func: Callable[[...], _Addable_T], *iterables: Iterable[_Addable_T]
             ) -> _Addable_T: ...
 
 
-def merge_iterables(*iterables: Iterable[_T]) -> List[_T]: ...
+def merge_iterables(*iterables: Iterable[_T]) -> Iterable[_T]: ...
 
 
 def merge_from_same_index(sequences: Iterable[Sequence[_T_co]], index: int
@@ -410,14 +411,27 @@ def vector_direction(from_v1: _AnyVector, to_v2: _AnyVector) -> _Vector: ...
 def vector_midpoint(v1: _AnyVector, v2: _AnyVector) -> _Vector: ...
 
 
-def vector_round(any_vector: _AnyVector, ndigits: Optional[int] = None
+def vector_clamp_values(any_vector: _Vector,
+                        min_value: _Comparable_T, max_value: _Comparable_T
+                        ) -> _Vector: ...
+
+
+def vector_clamp_vectors(any_vector: _AnyVector,
+                         min_vector: Sequence[_Comparable_T],
+                         max_vector: Sequence[_Comparable_T]) -> _Vector: ...
+
+
+def vector_round(any_vector: _Vector, ndigits: Optional[int] = None
                  ) -> _Vector: ...
 
 
-def vector_ceil(any_vector: _AnyVector) -> _Vector: ...
+def vector_ceil(any_vector: _Vector) -> _Vector: ...
 
 
-def vector_floor(any_vector: _AnyVector) -> _Vector: ...
+def vector_floor(any_vector: _Vector) -> _Vector: ...
+
+
+def vector_trunc(any_vector: _Vector) -> _Vector: ...
 
 
 def vector_negative(any_vector: _Vector) -> _Vector: ...
@@ -558,6 +572,22 @@ def matrix_transpose(any_matrix: _AnyMatrix) -> _Matrix: ...
 def matrix_inv(any_matrix: _AnyMatrix) -> _Matrix: ...
 
 
+def matrix_clamp_values(any_matrix: _AnyMatrix,
+                        min_value: _Comparable_T, max_value: _Comparable_T
+                        ) -> _Matrix: ...
+
+
+def matrix_clamp_vectors(any_matrix: _AnyMatrix,
+                         min_vector: Sequence[_Comparable_T],
+                         max_vector: Sequence[_Comparable_T]) -> _Matrix: ...
+
+
+def matrix_clamp_matrices(any_matrix: _AnyMatrix,
+                          min_matrix: Sequence[Sequence[_Comparable_T]],
+                          max_matrix: Sequence[Sequence[_Comparable_T]]
+                          ) -> _Matrix: ...
+
+
 def matrix_round(any_matrix: _AnyMatrix, ndigits: Optional[int] = None
                  ) -> _Matrix: ...
 
@@ -566,6 +596,9 @@ def matrix_ceil(any_matrix: _AnyMatrix) -> _Matrix: ...
 
 
 def matrix_floor(any_matrix: _AnyMatrix) -> _Matrix: ...
+
+
+def matrix_trunc(any_matrix: _AnyMatrix) -> _Matrix: ...
 
 
 def matrix_negative(any_matrix: _AnyMatrix) -> _Matrix: ...

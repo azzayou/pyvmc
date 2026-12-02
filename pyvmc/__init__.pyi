@@ -3,7 +3,7 @@
 
 #### Import Python Library
 from collections.abc import Iterator
-from typing import (Any, Final, TypeVar, Literal, Optional, Union,
+from typing import (Any, Final, TypeVar, Literal, Optional, Union, Protocol,
                     overload, final)
 import copy
 import re
@@ -83,6 +83,17 @@ _MatrixSelf = TypeVar("_MatrixSelf", bound="Matrix")
 ######################################## GenericType
 _T = TypeVar("_T")
 _T_co = TypeVar("_T_co", covariant=True)
+_T_contra = TypeVar("_T_contra", contravariant=True)
+
+class _SupportsComparison(Protocol[_T_contra]):
+    def __lt__(self, other: _T_contra, /) -> bool: ...
+    def __le__(self, other: _T_contra, /) -> bool: ...
+    def __eq__(self, other: _T_contra, /) -> bool: ...
+    def __ne__(self, other: _T_contra, /) -> bool: ...
+    def __gt__(self, other: _T_contra, /) -> bool: ...
+    def __ge__(self, other: _T_contra, /) -> bool: ...
+
+_Comparable_T = TypeVar("_Comparable_T", bound=_SupportsComparison)
 
 ########################################
 __author__: Final[str]
@@ -313,6 +324,8 @@ class Vector(FixList):
 
     def method_floor(self) -> _VectorSelf: ...
 
+    def method_trunc(self) -> _VectorSelf: ...
+
     def __add__(self, other) -> _VectorSelf: ...
 
     __radd__ = method_add
@@ -348,6 +361,7 @@ class Vector(FixList):
     __round__ = method_round
     __ceil__ = method_ceil
     __floor__ = method_floor
+    __trunc__ = method_trunc
 
     def __lt__(self, other) -> bool: ...
 
@@ -391,9 +405,21 @@ class Vector(FixList):
 
     def to_matrix(self, size: _2Int) -> Matrix: ...
 
-    def normalize_it(self) -> None: ...
-
     def midpoint_between(self, vector: _Vector) -> _VectorSelf: ...
+
+    def clamp_values(self, min_value: _Comparable_T, max_value: _Comparable_T
+                     ) -> _VectorSelf: ...
+
+    def clamp_vectors(self, min_vector: Sequence[_Comparable_T],
+                      max_vector: Sequence[_Comparable_T]) -> _VectorSelf: ...
+
+    def clamp_values_it(self, min_value: _Comparable_T, max_value: _Comparable_T
+                        ) -> None: ...
+
+    def clamp_vectors_it(self, min_vector: Sequence[_Comparable_T],
+                         max_vector: Sequence[_Comparable_T]) -> None: ...
+
+    def normalize_it(self) -> None: ...
 
     ## those just are alias for functions
     def dot_product(self, *vectors: _Vector) -> _Numbers: ...
@@ -706,6 +732,8 @@ class Matrix(FixList):
 
     def method_floor(self) -> _MatrixSelf: ...
 
+    def method_trunc(self) -> _MatrixSelf: ...
+
     def __add__(self, other) -> _MatrixSelf: ...
 
     __radd__ = method_add
@@ -726,6 +754,7 @@ class Matrix(FixList):
     __round__ = method_round
     __ceil__ = method_ceil
     __floor__ = method_floor
+    __trunc__ = method_trunc
 
     ########## Property
     @property
@@ -778,6 +807,26 @@ class Matrix(FixList):
     @overload
     @classmethod
     def identity(cls, n: int) -> Matrix: ...
+
+    def clamp_values(self, min_value: _Comparable_T, max_value: _Comparable_T
+                     ) -> _MatrixSelf: ...
+
+    def clamp_vectors(self, min_vector: Sequence[_Comparable_T],
+                      max_vector: Sequence[_Comparable_T]) -> _MatrixSelf: ...
+
+    def clamp_matrices(self, min_matrix: Sequence[Sequence[_Comparable_T]],
+                       max_matrix: Sequence[Sequence[_Comparable_T]]
+                       ) -> _MatrixSelf: ...
+
+    def clamp_values_it(self, min_value: _Comparable_T, max_value: _Comparable_T
+                        ) -> None: ...
+
+    def clamp_vectors_it(self, min_vector: Sequence[_Comparable_T],
+                         max_vector: Sequence[_Comparable_T]) -> None: ...
+
+    def clamp_matrices_it(self, min_matrix: Sequence[Sequence[_Comparable_T]],
+                          max_matrix: Sequence[Sequence[_Comparable_T]]
+                          ) -> None: ...
 
     def identity_it(self) -> None: ...
 

@@ -43,7 +43,7 @@ from __future__ import division
 
 #### Import Python library
 import math  # for: cos, acos, sin, asin, tan, atan2, copysign, isinf, isnan,
-# ceil, floor
+# ceil, floor, trunc
 
 
 try:
@@ -66,7 +66,7 @@ inf = float('inf')
 nan = float('nan')
 
 
-## `EM` / `em` stand for ``Error Message``
+############################### Check Functions ################################
 def check_is_order_euler_supported(order):
     """Return ValueError for Unsupported Euler Angles."""
     if order not in EulerAnglesOrders:
@@ -107,7 +107,7 @@ def check_is_square_matrix(any_matrix):
         message = "Expect square of matrix NxN, got: (%ix%i) `%s`"
         raise IndexError(message % (size_mat[0], size_mat[1], str(any_matrix)))
 
-
+## `EM` / `em` stand for ``Error Message``
 EM_ZERO_DIVISION = ZeroDivisionError("Division By Zero")
 EM_ZERO_MOD = ZeroDivisionError("Modulo By Zero")
 # EM_ZERO_POW_ZERO = ZeroDivisionError("Undefined Zero Power of Zero")# not used
@@ -1562,7 +1562,7 @@ def vector_normalize(any_vector):
 
 
 def is_vector_normalized(any_vector):
-    """Return True if vector is normalized, otherwise False."""
+    """Return True if vector is normalized, Otherwise Return False."""
     return isclose(sum(map(lambda x: x ** 2, any_vector)), 1)
 
 
@@ -1616,6 +1616,22 @@ def vector_midpoint(v1, v2):
     return map(lambda x1, x2: (x1 + x2) / 2, v1, v2)
 
 
+def vector_clamp_values(any_vector, min_value, max_value):
+    """Return Vector after Clamp all Numbers (float or integer)."""
+    return map(lambda x: max(min_value, min(x, max_value)), any_vector)
+
+
+def vector_clamp_vectors(any_vector, min_vector, max_vector):
+    """Return Vector after Clamp all Numbers (float or integer) with vectors.
+
+    Warning: in case vectors doesn't have same length. it will raise IndexError.
+    """
+    check_is_length_obj(len(any_vector), min_vector)
+    check_is_length_obj(len(any_vector), max_vector)
+    return map(lambda x, min_x, max_x: max(min_x, min(x, max_x)),
+               any_vector, min_vector, max_vector)
+
+
 def vector_round(any_vector, ndigits=None):
     """Return Vector after round all Numbers (float or integer)."""
     return map(lambda x: round(x, ndigits=ndigits), any_vector)
@@ -1630,10 +1646,13 @@ def vector_floor(any_vector):
     """Return Vector after floor all Numbers (float or integer)."""
     return map(math.floor, any_vector)
 
+def vector_trunc(any_vector):
+    """Return Vector after trunc all Numbers (float or integer)."""
+    return map(math.trunc, any_vector)
+
 
 def vector_negative(any_vector):
-    """Return Vector after change the sign of all Numbers (float or integer).
-    """
+    """Return Vector after change all sign of Numbers (float or integer)."""
     return map(lambda x: -x, any_vector)
 
 
@@ -2441,8 +2460,8 @@ def _matrix_setitem_from_index(any_matrix, index, new_value):
     num_rows = len(any_matrix)
     num_columns = len(any_matrix[0])
     ##
-    return_matrix = lambda special_case, special_result: map(lambda r: [
-        (special_result(r, c) if special_case(r) else any_matrix[r][c]) for c in
+    return_matrix = lambda special_case, special_replace: map(lambda r: [
+        (special_replace(r, c) if special_case(r) else any_matrix[r][c]) for c in
         range(num_columns)], range(num_rows))
     """return matrix for result.
 
@@ -2459,34 +2478,34 @@ def _matrix_setitem_from_index(any_matrix, index, new_value):
         if isinstance(new_value, Numbers_Tuple):
             return return_matrix(is_in_case, lambda *args: new_value)
         elif isinstance(new_value, Sequence):
-            length_value = len(new_value)
             if is_contain_only(new_value, Numbers_Tuple):  # Vector
                 check_is_length_obj(num_columns, new_value)
                 return return_matrix(is_in_case,
                                      lambda _, column: new_value[column])
             else:  # Matrix
+                length_value = len(new_value)
                 columns_value = len(new_value[0])
                 is_1_row = (length_value == 1 and columns_value == num_columns)
-                is_1_column = (length_value == num_columns and columns_value ==1)
+                is_1_col = (length_value == num_columns and columns_value == 1)
                 ##### check
-                if xor(is_1_row, is_1_column):
-                    message = ("Expect size of new value be either (1x%i)"
-                               " or (%ix1), got: %s")
-                    got = "(%ix%i) `%s`" % (
-                        length_value, columns_value, str(new_value))
-                    raise ValueError(message % (num_columns, num_columns, got))
+                if is_1_row or is_1_col:
+                    valid_sizes = "(1x%i) or (%ix1)" % ((num_columns,) * 2)
+                    got = "(%ix%i) `%s`" % (length_value, columns_value,
+                                            str(new_value))
+                    raise ValueError("Expect size of new value be either %s,"
+                                     " got: %s" % (valid_sizes, got))
                 ##### end check
                 if is_1_row:
                     return return_matrix(is_in_case,
                                          lambda _, column: new_value[0][column])
-                else:  # case 2
+                else:  # 1 column
                     return return_matrix(is_in_case,
                                          lambda _, column: new_value[column][0])
         raise TypeError("Unsupported type %s of `%s` while index `%s`" % (
             type(new_value), new_value, index))
     else:  # index is slice
-        range_items = range(num_rows)[index]
-        is_in_case = lambda row: row in range_items
+        range_rows = range(num_rows)[index]
+        is_in_case = lambda row: row in range_rows
         if isinstance(new_value, Numbers_Tuple):
             return return_matrix(is_in_case, lambda *args: new_value)
         elif isinstance(new_value, Sequence):
@@ -2495,8 +2514,7 @@ def _matrix_setitem_from_index(any_matrix, index, new_value):
                 return return_matrix(is_in_case,
                                      lambda _, column: new_value[column])
             else:  # Matrix
-                num_items = len(range_items)
-                check_is_size_matrix((num_items, num_columns), new_value)
+                check_is_size_matrix((len(range_rows), num_columns), new_value)
                 return return_matrix(is_in_case,
                                      lambda row, column: new_value[row][column])
         raise TypeError("Unsupported type %s of `%s` while index `%s`" % (
@@ -2553,8 +2571,8 @@ def _matrix_setitem_from_tuple(any_matrix, tuple_index, new_value):
     num_rows = len(any_matrix)
     num_columns = len(any_matrix[0])
     ##
-    make_matrix = lambda special_case, special_result: map(lambda r: [
-        (any_matrix[r][c] if not special_case(r, c) else special_result(r, c))
+    make_matrix = lambda special_case, special_replace: map(lambda r: [
+        (any_matrix[r][c] if not special_case(r, c) else special_replace(r, c))
         for c in range(num_columns)], range(num_rows))
     """make matrix for result.
 
@@ -2577,62 +2595,58 @@ def _matrix_setitem_from_tuple(any_matrix, tuple_index, new_value):
             raise TypeError("Unsupported type %s of `%s` while index `%s`" % (
                 type(new_value), new_value, tuple_index))
         else:  # second index are slice
-            item_range = range(num_columns)[index2]
-            length_lst_items = len(item_range)
+            range_columns = range(num_columns)[index2]
             is_in_case = lambda row, column: row == index1 and (
-                    column in item_range)
+                    column in range_columns)
             if isinstance(new_value, Numbers_Tuple):
                 return make_matrix(is_in_case, lambda *args: new_value)
             elif isinstance(new_value, Sequence):
                 if is_contain_only(new_value, Numbers_Tuple):  # Vector
-                    check_is_length_obj(length_lst_items, new_value)
+                    check_is_length_obj(len(range_columns), new_value)
                     return make_matrix(is_in_case, lambda _, column: new_value[
-                        item_range.index(column)])
+                        range_columns.index(column)])
                 else:  # Matrix
-                    check_is_size_matrix((1, length_lst_items), new_value)
+                    check_is_size_matrix((1, len(range_columns)), new_value)
                     return make_matrix(is_in_case,
                                        lambda _, column: new_value[0][
-                                           item_range.index(column)])
+                                           range_columns.index(column)])
             raise TypeError("Unsupported type %s of `%s` while index `%s`" % (
                 type(new_value), new_value, tuple_index))
     else:  # first index are slice
-        lst_items_range = range(num_rows)[index1]
-        length_lst_items = len(lst_items_range)
+        range_rows = range(num_rows)[index1]
         if isinstance(index2, int):
-            is_in_case = lambda row, column: (
-                    (row in lst_items_range) and (column == index2))
+            is_in_case = lambda row, column: (row in range_rows) and (
+                    column == index2)
             if isinstance(new_value, Numbers_Tuple):
                 return make_matrix(is_in_case, lambda *args: new_value)
             elif isinstance(new_value, Sequence):
                 if is_contain_only(new_value, Numbers_Tuple):  # Vector
-                    check_is_length_obj(length_lst_items, new_value)
+                    check_is_length_obj(len(range_rows), new_value)
                     return make_matrix(is_in_case, lambda row, _: new_value[
-                        lst_items_range.index(row)])
+                        range_rows.index(row)])
                 else:  # Matrix
-                    check_is_size_matrix((length_lst_items, 1), new_value)
-                    return make_matrix(
-                        is_in_case, lambda row, _: new_value[
-                            lst_items_range.index(row)][0])
+                    check_is_size_matrix((len(range_rows), 1), new_value)
+                    return make_matrix(is_in_case,
+                        lambda row, _: new_value[range_rows.index(row)][0])
             raise TypeError("Unsupported type %s of `%s` while index `%s`" % (
                 type(new_value), new_value, tuple_index))
         else:  # second index are slice
-            item_range = range(num_columns)[index2]
-            length_items = len(item_range)
-            is_in_case = lambda row, column: (
-                    (row in lst_items_range) and (column in item_range))
+            range_columns = range(num_columns)[index2]
+            is_in_case = lambda row, column: (row in range_rows) and (
+                    column in range_columns)
             if isinstance(new_value, Numbers_Tuple):
                 return make_matrix(is_in_case, lambda *args: new_value)
             elif isinstance(new_value, Sequence):
                 if is_contain_only(new_value, Numbers_Tuple):  # Vector
-                    check_is_length_obj(length_items, new_value)
+                    check_is_length_obj(len(range_columns), new_value)
                     return make_matrix(is_in_case, lambda _, column: new_value[
-                        item_range.index(column)])
+                        range_columns.index(column)])
                 else:  # Matrix
-                    check_is_size_matrix((length_lst_items, length_items),
+                    check_is_size_matrix((len(range_rows), len(range_columns)),
                                          new_value)
                     return make_matrix(is_in_case, lambda row, column:
-                    new_value[lst_items_range.index(row)][
-                        item_range.index(column)])
+                    new_value[range_rows.index(row)][
+                        range_columns.index(column)])
             raise TypeError("Unsupported type %s of `%s` while index `%s`" % (
                 type(new_value), new_value, tuple_index))
 
@@ -2916,6 +2930,38 @@ def matrix_inv(any_matrix):
                matrix_adjugate(any_matrix))
 
 
+def matrix_clamp_values(any_matrix, min_value, max_value):
+    """Return Matrix after Clamp all Numbers (float or integer)."""
+    return map(lambda row: [max(min_value, min(c, max_value)) for c in row],
+               any_matrix)
+
+
+def matrix_clamp_vectors(any_matrix, min_vector, max_vector):
+    """Return Matrix after Clamp all Numbers (float or integer) with vectors.
+
+    Warning: in case length vectors is Not Equal To number column of Matrix.
+    it will raise IndexError.
+    """
+    check_is_length_obj(len(any_matrix[0]), min_vector)
+    check_is_length_obj(len(any_matrix[0]), max_vector)
+    return map(lambda row: list(map(lambda c, min_c, max_c: max(min_c, min(c, max_c)),
+                                    row, min_vector, max_vector)), any_matrix)
+
+
+def matrix_clamp_matrices(any_matrix, min_matrix, max_matrix):
+    """Return Matrix after Clamp all Numbers (float or integer) with vectors.
+
+    Warning: in case length vectors is Not Equal To number column of Matrix.
+    it will raise IndexError.
+    """
+    size_mat = (len(any_matrix), len(any_matrix[0]))
+    check_is_size_matrix(size_mat, min_matrix)
+    check_is_size_matrix(size_mat, max_matrix)
+    return map(lambda row, min_row, max_row: list(
+        map(lambda c, min_c, max_c: max(min_c, min(c, max_c)),
+            row, min_row, max_row)), any_matrix, min_matrix, max_matrix)
+
+
 def matrix_round(any_matrix, ndigits=None):
     """Return Matrix after round all Numbers (float or integer)."""
     return map(lambda row: [round(c, ndigits=ndigits) for c in row], any_matrix)
@@ -2929,6 +2975,11 @@ def matrix_ceil(any_matrix):
 def matrix_floor(any_matrix):
     """Return Matrix after floor all Numbers (float or integer)."""
     return map(lambda row: [math.floor(c) for c in row], any_matrix)
+
+
+def matrix_trunc(any_matrix):
+    """Return Matrix after trunc all Numbers (float or integer)."""
+    return map(lambda row: [math.trunc(c) for c in row], any_matrix)
 
 
 def matrix_negative(any_matrix):

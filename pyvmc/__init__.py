@@ -613,6 +613,10 @@ class Vector(FixList):
     >>> r_floor = floor(V)
     >>> print(r_floor, type(r_floor).__name__)
     [1, 2, -4] Vector
+    >>> from math import trunc
+    >>> r_trunc = trunc(V)
+    >>> print(r_trunc, type(r_trunc).__name__)
+    [1, 2, -4] Vector
     >>> r_pow = pow(V, -1)
     >>> print(r_pow, type(r_pow).__name__)
     [1.0, 0.3846153846153846, -0.3225806451612903] Vector
@@ -794,6 +798,10 @@ class Vector(FixList):
         """Return Vector after floor all Numbers (float or integer)."""
         return self.__class__(vector_floor(self))
 
+    def method_trunc(self):
+        """Return Vector after trunc all Numbers (float or integer)."""
+        return self.__class__(vector_trunc(self))
+
     def __add__(self, other):
         try:
             return self.method_add(other)
@@ -866,6 +874,7 @@ class Vector(FixList):
     __round__ = method_round
     __ceil__ = method_ceil
     __floor__ = method_floor
+    __trunc__ = method_trunc
 
     def __lt__(self, other):
         if is_number(other):
@@ -978,10 +987,6 @@ class Vector(FixList):
         """Convert Vector to Matrix of size specified. Then Return it."""
         return Matrix(matrix_from_vector(self, size))
 
-    def normalize_it(self):
-        """Normalizing Vector."""
-        self.change_data(vector_normalize(self))
-
     def midpoint_between(self, vector):
         """Return Midpoint between 2 Vectors (Must have same length).
 
@@ -989,6 +994,36 @@ class Vector(FixList):
          it will raise IndexError.
         """
         return self.__class__(vector_midpoint(self, vector))
+
+    def clamp_values(self, min_value, max_value):
+        """Return Vector after Clamp all Numbers (float or integer)."""
+        return self.__class__(vector_clamp_values(self, min_value, max_value))
+
+    def clamp_vectors(self, min_vector, max_vector):
+        """Return Vector after Clamp all Numbers (float or integer)
+        with vectors.
+
+        Warning: in case vectors doesn't have same length.
+        it will raise IndexError.
+        """
+        return self.__class__(vector_clamp_vectors(self, min_vector,max_vector))
+
+    def clamp_values_it(self, min_value, max_value):
+        """Clamp Vector."""
+        self.change_data(vector_clamp_values(self, min_value, max_value))
+
+    def clamp_vectors_it(self, min_vector, max_vector):
+        """Return Vector after Clamp all Numbers (float or integer)
+        with vectors.
+
+        Warning: in case vectors doesn't have same length.
+        it will raise IndexError.
+        """
+        self.change_data(vector_clamp_vectors(self, min_vector, max_vector))
+
+    def normalize_it(self):
+        """Normalizing Vector."""
+        self.change_data(vector_normalize(self))
 
     ## those just are alias for functions
     dot_product = dot_product_vectors
@@ -1826,6 +1861,10 @@ class Matrix(FixList):
         """Return Matrix after floor all Numbers (float or integer)."""
         return self.__class__(matrix_floor(self))
 
+    def method_trunc(self):
+        """Return Matrix after trunc all Numbers (float or integer)."""
+        return self.__class__(matrix_trunc(self))
+
     def __add__(self, other):
         try:
             return self.method_add(other)
@@ -1863,6 +1902,7 @@ class Matrix(FixList):
     __round__ = method_round
     __ceil__ = method_ceil
     __floor__ = method_floor
+    __trunc__ = method_trunc
 
     ########## Property
     @property
@@ -1983,6 +2023,31 @@ class Matrix(FixList):
         elif n == 2:
             return Matrix_2x2(matrix_identity(n))
         return Matrix(matrix_identity(n))
+
+    def clamp_values(self, min_value, max_value):
+        """Return Matrix after Clamp all Numbers (float or integer)."""
+        return self.__class__(matrix_clamp_values(self, min_value, max_value))
+
+    def clamp_vectors(self, min_vector, max_vector):
+        """Return Matrix after Clamp all Numbers (float or integer)
+        with vectors.
+
+        Warning: in case length vectors is Not Equal To number column of Matrix.
+        it will raise IndexError.
+        """
+        return self.__class__(matrix_clamp_vectors(self, min_vector, max_vector))
+
+    def clamp_matrices(self, min_matrix, max_matrix):
+        return self.__class__(matrix_clamp_matrices(self, min_matrix, max_matrix))
+
+    def clamp_values_it(self, min_value, max_value):
+        self.change_data(matrix_clamp_values(self, min_value, max_value))
+
+    def clamp_vectors_it(self, min_vector, max_vector):
+        self.change_data(matrix_clamp_vectors(self, min_vector, max_vector))
+
+    def clamp_matrices_it(self, min_matrix, max_matrix):
+        self.change_data(matrix_clamp_matrices(self, min_matrix, max_matrix))
 
     def identity_it(self):
         """identity the Square Matrix NxM (Rows x Columns)."""
