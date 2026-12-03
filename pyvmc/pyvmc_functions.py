@@ -17,23 +17,6 @@ Or in other Word Sequence of Vectors.
 Info: ``yaw`` and ``pitch`` and ``roll`` is equivalent
 to ``Heading`` and ``Attitude`` and ``Bank`` also equivalent
 to ``α`` (φ) and ``β`` (θ) and ``γ`` (ψ) . (it's just different name :D).
-
-RULE 0: All functions Must be documented (expect if it's self-explain).
-
-RULE 1: All functions Must be in the `.pyi` file with type annotation support
-Python 3.8+ for NOW. And the Functions itself Must support Python 2.7+ for NOW.
-
-RULE 2: for function must start will name (or any similar names) of type/class
-that will Return. (e.g. is_dummy_integer(dummy: Any) -> bool: ...).
-
-RULE 3: ``Warning`` Then ``Note`` Then ``Info`` Then ``Examples``.
-
-RULE 4: make functions independent and maintainable as possible.
-
-RULE 5: check Must be between ``##### check`` and ``##### end check``. Or
-at least visible.
-
-RULE 6: Import Python Library Only and add comment for which function used.
 """
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
