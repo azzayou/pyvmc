@@ -579,9 +579,9 @@ def is_number(obj, not_nan=False, not_inf=False):
     >>> is_number(Inf, not_nan=True, not_inf=True)
     False
     """
-    is_if_nan = not_nan and math.isnan(obj)
-    is_if_inf = not_inf and math.isinf(obj)
-    return isinstance(obj, Numbers_Tuple) and not (is_if_nan or is_if_inf)
+    is_nan = not_nan and math.isnan(obj)
+    is_inf = not_inf and math.isinf(obj)
+    return isinstance(obj, Numbers_Tuple) and not (is_nan or is_inf)
 
 
 def is_all_numbers(iterable, not_nan=False, not_inf=False):
