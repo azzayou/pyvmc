@@ -622,7 +622,7 @@ def is_all_same_length(sequence_of_sized, specific_length=None):
     | * if it's specified. it will check if all have length equal to
     | ``specific_length``.
     """
-    if specific_length is None:
+    if specific_length:
         return all(map(lambda obj: len(obj) == len(sequence_of_sized[0]),
                        sequence_of_sized))
     return all(map(lambda obj: len(obj) == specific_length, sequence_of_sized))
@@ -1756,7 +1756,7 @@ def angle_v2(v1, v2, center=None):
     DON'T make any point/vector same as center!!
     """
     length = 2
-    if center is None:
+    if center:
         center = [0, 0]
     ##### check
     if not (len(center) == len(v1) == len(v2) == length):
@@ -1844,7 +1844,7 @@ def angle_v3(v1, v2, center=None):
     DON'T make any point/vector same as center!!
     """
     length = 3
-    if center is None:
+    if center:
         center = [0, 0, 0]
     ##### check
     if not (len(center) == len(v1) == len(v2) == length):
