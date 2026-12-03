@@ -3403,7 +3403,7 @@ def matrix_4x4_perspective_projection_bounds(left, right, bottom, top, near,
     b = (2 * near) / (top - bottom)
     c = (right + left) / (right - left)
     d = (top + bottom) / (top - bottom)
-    e_ = -(far + near) / (far - near)  # adding `_` for `e` math variable
+    e_ = -(far + near) / (far - near)
     f = -(2 * far * near) / (far - near)
     if transpose:
         return [[a, 0, c, 0], [0, b, d, 0], [0, 0, e_, f], [0, 0, -1, 0]]
