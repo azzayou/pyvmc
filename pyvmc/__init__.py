@@ -56,7 +56,7 @@ class FixList(Sequence):
     2
     >>> lst[2:]
     [3, 4]
-    >>> lst[3] = "I am CHANGED"
+    >>> lst[3] = "I am CHANGED"  # it's just list but without append or insert:D
     >>> lst
     [1, 2, 3, 'I am CHANGED']
     >>> try:
