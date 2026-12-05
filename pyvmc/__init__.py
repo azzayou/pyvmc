@@ -69,7 +69,7 @@ class FixList(Sequence):
     >>> lst.change_data(("a", "b", "c"))  # change multiple at once
     >>> lst
     ['a', 'b', 'c', 'I am CHANGED']
-    >>> lst.change_data((2, 3, 4), offset_index=1)  # change multiple at once
+    >>> lst.change_data((2, 3, 4), offset_index=1)
     >>> lst
     ['a', 2, 3, 4]
     >>> try:
