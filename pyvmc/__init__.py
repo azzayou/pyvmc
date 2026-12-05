@@ -110,8 +110,8 @@ class FixList(Sequence):
 
     def __delitem__(self, key):
         """WARNING: NOT IMPLEMENTED."""
-        message = "Can't Delete item from FixList Or any subclasses like: `%s`."
-        raise NotImplementedError(message % self.__class__.__name__)
+        raise NotImplementedError("Delete item from %s is Not Implemented."
+                                  % self.__class__.__name__)
 
     def __iter__(self):
         return iter(self._data)
