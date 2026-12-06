@@ -361,10 +361,15 @@ def sub_values(iterable):
 
 
 def mul_values(iterable):
-    """Multiply all numbers inside an iterable."""
-    result = 1
-    for number in iterable:
-        result *= number
+    """Multiply all numbers inside an iterable.
+
+    Warning: in case if ``iterable`` is empty. function will Return None.
+    """
+    result = None
+    for n in iterable:
+        if result is None:  # initialize
+            result = 1
+        result *= n
     return result
 
 
