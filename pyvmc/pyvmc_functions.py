@@ -422,7 +422,7 @@ def is_same_sign(a, b, *c):
     """Return True if all values of ``a`` and ``b`` etc... have same sign.
      Otherwise, Return False.
 
-    Note: Zero (0) isn't neither a positive nor a negative number.
+    Note: Zero (0) is neither a positive nor a negative number.
 
     Info: have same sign means both are negative Or positive.
 
