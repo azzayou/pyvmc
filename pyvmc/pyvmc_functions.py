@@ -347,10 +347,15 @@ def merge_from_same_index(sequences, index):
 
 
 def sub_values(iterable):
-    """Subtract all numbers inside an iterable."""
-    iterator = iter(iterable)
-    result = next(iterator)
-    for x in iterator:
+    """Subtract all numbers inside an iterable.
+
+    Warning: in case if ``iterable`` is empty. function will Return None.
+    """
+    result = None
+    for x in iterable:
+        if result is None:  # initialize
+            result = x
+            continue
         result -= x
     return result
 
