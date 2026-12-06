@@ -270,8 +270,8 @@ def remap(value, from_range, to_range):
     ...     print(error)
     Invalid range `[100, -100]`
     """
-    x_min, x_max = from_range[0], from_range[1]
-    y_min, y_max = to_range[0], to_range[1]
+    x_min, x_max = from_range
+    y_min, y_max = to_range
     ##### check
     if x_min > x_max:
         raise ValueError("Invalid range `%s`" % from_range)
