@@ -2992,6 +2992,11 @@ def matrix_abs(any_matrix):
 
 def matrix_zero(size):
     """Return Matrix full of 0 of giving size (Row x Columns)."""
+    ##### check
+    if any([n <= 0 or not isinstance(n, int) for n in size]) or len(size) != 2:
+        raise ValueError("Expect size be Sequence of 2 Positive integer (>0),"
+                         " got: %s" % size)
+    ##### end check
     return map(lambda _: [0] * size[1], range(size[0]))
 
 
