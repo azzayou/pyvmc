@@ -6,6 +6,7 @@ import sys
 from collections.abc import Callable, Sequence, Iterable, Sized
 from typing import (Any, Optional, Literal, Union, Final, TypeVar, Protocol,
                     Tuple, List)
+from types import FunctionType
 
 sys = sys  # this because are imported in `.py`
 Sequence = Sequence  # this because are imported in `.py`
@@ -118,8 +119,17 @@ EM_ZERO_MOD: Final[ZeroDivisionError]
 
 
 ############################ Backwork Compatibility ############################
+def _math_backwork(func: FunctionType) -> FunctionType: ...
+
+
 def isclose(a: _Numbers, b: _Numbers,
     rel_tol: _Numbers = 1e-09, abs_tol: _Numbers = 0.0) -> bool: ...
+
+
+def isfinite(x: _Numbers) -> bool: ...
+
+
+def ulp(x: _Numbers) -> _Numbers: ...
 
 
 def erf(x: _Numbers) -> _Numbers: ...

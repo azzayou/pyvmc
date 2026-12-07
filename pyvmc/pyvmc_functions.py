@@ -97,110 +97,148 @@ EM_ZERO_MOD = ZeroDivisionError("Modulo By Zero")
 
 
 ############################ Backwork Compatibility ############################
-if hasattr(math, "isclose"):
-    isclose = math.isclose
-else:
-    def isclose(a, b, rel_tol=1e-09, abs_tol=0.0):
-        """Determine whether two floating-point numbers are close in value.
-        Return True if ``a`` is close in value to ``b``, and False otherwise.
+def _math_backwork(func):
+    """Decorator for math functions are NOT existed in all python version.
+    make function use the defined function ONLY if math function is Not exist.
 
-        ``rel_tol`` : maximum difference for being considered "close",
-        relative to the magnitude of the input values.
+    Warning: name for function is decorated with must have name same
+    as math function.
+    """
+    if hasattr(math, func.__name__):
+        return getattr(math, func.__name__)
+    return func
 
-        ``abs_tol`` : maximum difference for being considered "close",
-        regardless of the magnitude of the input values.
 
-        For the values to be considered close, the difference between them
-        must be smaller than at least one of the tolerances.
-        -inf, inf and NaN behave similarly to the IEEE 754 Standard.
-        That is, NaN is not close to anything, even itself.
-        inf and -inf are only close to themselves.
+@_math_backwork
+def isclose(a, b, rel_tol=1e-09, abs_tol=0.0):
+    """Determine whether two floating-point numbers are close in value.
+    Return True if ``a`` is close in value to ``b``, and False otherwise.
 
-        Info: added for backwork compatibility and for PEP 485.
-        """
-        if math.isnan(a) or math.isnan(b):
-            return False
-        if math.isinf(a) and math.isinf(b):
-            return a == b  # True only if both inf or -inf
-        ##
-        return abs(a - b) <= max(rel_tol * max(abs(a), abs(b)), abs_tol)
+    ``rel_tol`` : maximum difference for being considered "close",
+    relative to the magnitude of the input values.
 
-if hasattr(math, "erf"):
-    erf = math.erf
-else:
+    ``abs_tol`` : maximum difference for being considered "close",
+    regardless of the magnitude of the input values.
+
+    For the values to be considered close, the difference between them
+    must be smaller than at least one of the tolerances.
+    -inf, inf and NaN behave similarly to the IEEE 754 Standard.
+    That is, NaN is not close to anything, even itself.
+    inf and -inf are only close to themselves.
+
+    Info: added for backwork compatibility and for PEP 485.
+    """
+    if math.isnan(a) or math.isnan(b):
+        return False
+    if math.isinf(a) and math.isinf(b):
+        return a == b  # True only if both inf or -inf
+    return abs(a - b) <= max(rel_tol * max(abs(a), abs(b)), abs_tol)
+
+
+@_math_backwork
+def isfinite(x):
+    """Return True if x is neither an infinity nor a NaN, otherwise False.
+
+    Info: added for backwork compatibility.
+    """
+    return not (math.isinf(x) or math.isinf(x))
+
+
+@_math_backwork
+def ulp(x):
+    """Return the value of the least significant bit of the float x.
+
+    info: ULP stands for “Unit in the Last Place”.
+
+    Info: added for backwork compatibility.
+    """
+    x = abs(x)
+    if math.isnan(x) or math.isinf(x):
+        return x
+    ##
+    import sys  # for: float_info
+    exp = 1
+    if x >= 1:
+        while (x >= 2) and (exp < sys.float_info.max_exp):
+            x /= 2; exp += 1
+    else:
+        while (x < 1) and (exp > sys.float_info.min_exp):
+            x *= 2; exp -= 1
+    return pow(2, exp - sys.float_info.mant_dig)
+
+
+@_math_backwork
+def erf(x):
+    """Return the error function at x.
+
+    Info: https://en.wikipedia.org/wiki/Error_function
+
+    Info: added for backwork compatibility.
+    And The maximum error of this approximation is about 2*(10**−9).
+    """
     ## Info: https://en.wikipedia.org/wiki/Error_function#Bounds_and_numerical_approximations
-    __p1 = 0.406742016006509
-    __p2 = 0.0072279182302319
-    __a1 = 0.316879890481381
-    __a2 = -0.138329314150635
-    __a3 = 1.08680830347054
-    __a4 = -1.11694155120396
-    __a5 = 1.20644903073232
-    __a6 = -0.393127715207728
-    __a7 = 0.0382613542530727
+    p1 = 0.406742016006509
+    p2 = 0.0072279182302319
+    a1 = 0.316879890481381
+    a2 = -0.138329314150635
+    a3 = 1.08680830347054
+    a4 = -1.11694155120396
+    a5 = 1.20644903073232
+    a6 = -0.393127715207728
+    a7 = 0.0382613542530727
+
+    t = 1 / (1 + (p1 * abs(x)) + (p2 * x * x))
+    e_m2 = 1 / math.exp(x ** 2)
+    y = (a1 * t + a2 * t * t + a3 * (t ** 3) + a4 * (
+            t ** 4) + a5 * (t ** 5) + a6 * (t ** 6) + a7 * (
+                 t ** 7)) * e_m2
+    if x >= 0:
+        return 1 - y
+    return y - 1
 
 
-    def erf(x):
-        """Return the error function at x.
+@_math_backwork
+def erfc(x):
+    """Return Complementary error function at x.
 
-        Info: https://en.wikipedia.org/wiki/Error_function
+    Info: https://en.wikipedia.org/wiki/Error_function#Complementary_error_function
 
-        Info: added for backwork compatibility.
-        And The maximum error of this approximation is about 2*(10**−9).
-        """
-        t = 1 / (1 + (__p1 * abs(x)) + (__p2 * x * x))
-        e_m2 = 1 / math.exp(x ** 2)
-        y = (__a1 * t + __a2 * t * t + __a3 * (t ** 3) + __a4 * (
-                t ** 4) + __a5 * (t ** 5) + __a6 * (t ** 6) + __a7 * (
-                     t ** 7)) * e_m2
-        if x >= 0:
-            return 1 - y
-        return y - 1
+    Info: added for backwork compatibility.
+    And The maximum error of this approximation is about 2*(10**−9).
+    """
+    return 1 - erf(x)
 
-if hasattr(math, "erfc"):
-    erfc = math.erfc
-else:
-    def erfc(x):
-        """Return Complementary error function at x.
 
-        Info: https://en.wikipedia.org/wiki/Error_function#Complementary_error_function
+@_math_backwork
+def gamma(x):
+    """Return Gamma function at x.
 
-        Info: added for backwork compatibility.
-        And The maximum error of this approximation is about 2*(10**−9).
-        """
-        return 1 - erf(x)
+    Info: https://en.wikipedia.org/wiki/Gamma_function
 
-if hasattr(math, "gamma"):
-    gamma = math.gamma
-else:
-    def gamma(x):
-        """Return Gamma function at x.
+    Info: added for backwork compatibility.
+    """
+    if float(x).is_integer():
+        if x <= 0:
+            raise ValueError("Expect a Noninteger or Positive integer (>0),"
+                              " got: %s" % x)
+        factorial_result = 1
+        for n in range(1, int(x)):
+            factorial_result *= n
+        return factorial_result
+    ## Info: https://rosettacode.org/wiki/Gamma_function#C
+    A = 13  # using `13` instead because it gives more accurate result.
+    c_space = [0] * A
+    k_factor = 1.0
+    c_space[0] = math.sqrt((2 * math.pi))
+    for k in range(1, A):
+        c_space[k] = math.exp(A - k) * pow(A - k, k - 0.5) / k_factor
+        k_factor *= -k
+    result = c_space[0]
+    for i in range(1, A):
+        result += c_space[i] / (x + i)
+    result *= math.exp(-(x + A)) * pow(x + A, x + 0.5) / x
+    return result
 
-        Info: https://en.wikipedia.org/wiki/Gamma_function
-
-        Info: added for backwork compatibility.
-        """
-        if float(x).is_integer():
-            if x <= 0:
-                raise ValueError("Expect a Noninteger or Positive integer (>0),"
-                                  " got: %s" % x)
-            factorial_result = 1
-            for n in range(1, int(x)):
-                factorial_result *= n
-            return factorial_result
-        ## Info: https://rosettacode.org/wiki/Gamma_function#C
-        A = 13  # using `13` instead because it gives more accurate result.
-        c_space = [0] * A
-        k_factor = 1.0
-        c_space[0] = math.sqrt((2 * math.pi))
-        for k in range(1, A):
-            c_space[k] = math.exp(A - k) * pow(A - k, k - 0.5) / k_factor
-            k_factor *= -k
-        result = c_space[0]
-        for i in range(1, A):
-            result += c_space[i] / (x + i)
-        result *= math.exp(-(x + A)) * pow(x + A, x + 0.5) / x
-        return result
 
 ############################## Important Function ##############################
 def xor(a, b):
