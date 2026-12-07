@@ -285,57 +285,6 @@ def remap(value, from_range, to_range):
     return y_min + ((y_max - y_min) * x_ratio * (value - x_min))
 
 
-def all_map(func, *iterables):
-    """Make an iterator that computes the function using arguments from an
-     iterable. Return True if All elements of the iterable (result after
-     computes) are true (or if the iterable is empty). otherwise False.
-    """
-    return all(map(func, *iterables))
-
-
-def any_map(func, *iterables):
-    """Make an iterator that computes the function using arguments from an
-     iterable. Return True if Any elements of the iterable (result after
-     computes) are true. otherwise False (or if the iterable is empty).
-    """
-    return any(map(func, *iterables))
-
-
-def list_map(func, *iterables):
-    """Make a List that computes the function using arguments from an
-     iterable.
-    """
-    return list(map(func, *iterables))
-
-
-def tuple_map(func, *iterables):
-    """Make a Tuple that computes the function using arguments from an
-     iterable.
-    """
-    return tuple(map(func, *iterables))
-
-
-def max_map(func, *iterables):
-    """Return Maximal Value of an iterator that computes the function using
-     arguments from an iterable.
-    """
-    return max(map(func, *iterables))
-
-
-def min_map(func, *iterables):
-    """Return Minimal Value of an iterator that computes the function using
-     arguments from an iterable.
-    """
-    return min(map(func, *iterables))
-
-
-def sum_map(func, *iterables):
-    """Return Sum of iterator that computes the function using arguments from
-     an iterable.
-    """
-    return sum(map(func, *iterables))
-
-
 def merge_iterables(*iterables):
     """Return Merged iterables in order."""
     return iter([x for iterable in iterables for x in iterable])
