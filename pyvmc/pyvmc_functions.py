@@ -599,19 +599,15 @@ def is_all_numbers(iterable, not_nan=False, not_inf=False):
                    iterable))
 
 
-def is_all_same_length(sequence_of_sized, specific_length=None):
-    """Return True if all Sized object have same length (Or Equal to specific
-     length if specified). Otherwise, Return False.
-
-    Note: ``specific_length`` (by default None)
-    | * if it's None Or not specified. it will check if all have same length.
-    | * if it's specified. it will check if all have length equal to
-    | ``specific_length``.
+def is_all_same_length(iterable, specific_length=None):
+    """Return True if all Sized object have same length Or Equal To
+    ``specific_length`` if specified. Otherwise, Return False.
     """
     if specific_length:
-        return all(map(lambda obj: len(obj) == len(sequence_of_sized[0]),
-                       sequence_of_sized))
-    return all(map(lambda obj: len(obj) == specific_length, sequence_of_sized))
+        return all(map(lambda obj: specific_length == len(obj), iterable))
+    iterator = iter(iterable)
+    length = len(next(iterator))
+    return all(map(lambda obj: length == len(obj), iterator))
 
 
 def is_vector(obj, specific_length=None):
