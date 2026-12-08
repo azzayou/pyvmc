@@ -53,25 +53,23 @@ nan = float('nan')
 def check_is_order_euler_supported(order):
     """Return ValueError for Unsupported Euler Angles."""
     if order not in EulerAnglesOrders:
-        message = "Support Tait–Bryan Angles Only like one of %s, But Not `%s`."
-        raise ValueError(message % (str(EulerAnglesOrders), order))
+        raise ValueError("Support Tait–Bryan Angles Only like one of %s,"
+                         " But Not %s." % (str(EulerAnglesOrders), order))
 
 
 def check_is_index(index):
     """Return IndexError for index isn't a Tuple of 2 integer Or/And slices."""
-    if not all(map(lambda x: isinstance(x, AnyIndex_Tuple), index)):
-        message = "Expect tuple of 2 index (integers or/and slices), got: `%s`"
-        raise IndexError(message % str(index))
+    if any(map(lambda x: not isinstance(x, AnyIndex_Tuple), index)):
+        raise IndexError("Expect tuple of 2 index (integers or/and slices),"
+                         " got: %s" % str(index))
 
 
 def check_is_size_matrix(expected_size, any_matrix):
     """Return IndexError for a Matrix has Wrong Size (Rows, Columns)."""
     size_mat = (len(any_matrix), len(any_matrix[0]))
     if any(map(lambda expected, x: expected != x, expected_size, size_mat)):
-        string1 = "(%ix%i)" % tuple(expected_size)
-        string2 = "(%ix%i)" % size_mat
-        message = "Expect size of value be %s, got: %s `%s`"
-        raise IndexError(message % (string1, string2, str(any_matrix)))
+        raise IndexError("Expect size of value be %s, got: %s" % (
+            "(%ix%i)" % tuple(expected_size), "(%ix%i)" % size_mat))
 
 
 def check_is_length_obj(expected_length, obj):
@@ -79,16 +77,15 @@ def check_is_length_obj(expected_length, obj):
     Sized object is object that defined __len__ method (e.g: list, Sequence).
     """
     if expected_length != len(obj):
-        message = "Expect length be %i, got: %i `%s`"
-        raise IndexError(message % (expected_length, len(obj), str(obj)))
+        message = "Expect length be %i, got: %i"
+        raise IndexError(message % (expected_length, len(obj)))
 
 
 def check_is_square_matrix(any_matrix):
     """Raise IndexError if Matrix is Not Square Size (Rows = Columns)."""
     size_mat = (len(any_matrix), len(any_matrix[0]))
     if size_mat[0] != size_mat[1]:
-        message = "Expect square of matrix NxN, got: (%ix%i) `%s`"
-        raise IndexError(message % (size_mat[0], size_mat[1], str(any_matrix)))
+        raise IndexError("Expect square of matrix NxN, got: (%ix%i)" % size_mat)
 
 
 ## `EM` / `em` stand for ``Error Message``
