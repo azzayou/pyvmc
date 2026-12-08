@@ -1,3 +1,5 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
 """
 Function for most Operation and Comparison between Vectors.
 also for most Operation for Matrices and some collision detection.
@@ -18,8 +20,6 @@ Info: ``yaw`` and ``pitch`` and ``roll`` is equivalent
 to ``Heading`` and ``Attitude`` and ``Bank`` also equivalent
 to ``α`` (φ) and ``β`` (θ) and ``γ`` (ψ) . (it's just different name :D).
 """
-#!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 #### Enable Feature Python
 from __future__ import division

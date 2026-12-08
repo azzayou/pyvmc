@@ -1,12 +1,15 @@
-"""
-this package contain:
-| * Functions for most operation and comparison and collision detection.
-| * Math functions.
-| * Classes of All Vectors, Matrix and Colors having all of those functions
-| as methods.
-"""
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
+"""
+this package contain:
+
+* Functions for most operation and comparison and collision detection.
+
+* Math functions.
+
+* Classes of All Vectors, Matrix and Colors having all of those functions
+as methods.
+"""
 
 #### Enable Feature Python
 from __future__ import division
@@ -33,11 +36,11 @@ MATRIX_START_LETTER_ATTRIB = "a"
 MATRIX_PATTERN_ATTRIB = r"%s\d+_\d+" % MATRIX_START_LETTER_ATTRIB
 
 ## ``EM`` stand for ``Error Message``
-EM_UNSUPPORTED_TYPE_OPERATION = "Unsupported %s operation `%s` with `%s`"
-EM_NO_ATTRIBUTE = "`%s` object has no attribute `%s`"
+EM_UNSUPPORTED_TYPE_OPERATION = "Unsupported %s operation %s with %s"
+EM_NO_ATTRIBUTE = "%s object has no attribute %s"
 EM_WRONG_MATRIX_PATTERN_ATTRIB = (
-        ("Matrix pattern should be like `%s`," % MATRIX_PATTERN_ATTRIB)
-        + " got: `%s`")
+        ("Matrix pattern should be like %s," % MATRIX_PATTERN_ATTRIB)
+        + " got: %s")
 
 
 class FixList(Sequence):
