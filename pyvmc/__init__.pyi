@@ -69,16 +69,15 @@ _FixListSelf = TypeVar("_FixListSelf", bound="FixList")
 _ColorSelf = TypeVar("_ColorSelf", bound="Color")
 
 _VectorSelf = TypeVar("_VectorSelf", bound="Vector")
-
 _Vector2Self = TypeVar("_Vector2Self", bound="Vector2")
-
 _Vector3Self = TypeVar("_Vector3Self", bound="Vector3")
-
 _EulerSelf = TypeVar("_EulerSelf", bound="Euler")
-
 _Vector4Self = TypeVar("_Vector4Self", bound="Vector4")
 
 _MatrixSelf = TypeVar("_MatrixSelf", bound="Matrix")
+_Matrix2x2Self = TypeVar("_Matrix2x2Self", bound="Matrix_2x2")
+_Matrix3x3Self = TypeVar("_Matrix3x3Self", bound="Matrix_3x3")
+_Matrix4x4Self = TypeVar("_Matrix4x4Self", bound="Matrix_4x4")
 
 ######################################## GenericType
 _T = TypeVar("_T")
@@ -116,7 +115,7 @@ class FixList(Sequence[_T_co]):
 
     def __init__(self, iterable: Iterable[_T_co], *args, **kwargs) -> None:
         self._data: List[_T_co]
-        self.__first_length: int
+        self.__length: int
 
     def __str__(self) -> str: ...
 
@@ -653,10 +652,10 @@ class Vector4(Vector):
     ########## Properties
     @classmethod
     @property
-    def identity(cls) -> Vector4: ...
+    def identity(cls) -> _Vector4Self: ...
 
     @property
-    def opposite(self) -> Vector4: ...
+    def opposite(self) -> _Vector4Self: ...
 
     ########## Methods
     def identity_it(self) -> None: ...
@@ -785,6 +784,10 @@ class Matrix(FixList):
     def inv(self) -> _MatrixSelf: ...
 
     ########## Methods
+    def change_data_matrix(self, new_matrix: _Matrix,
+                           offset_row: int = 0, offset_column: int = 0,
+                           strict: bool = False) -> None: ...
+
     def to_vector(self) -> Vector: ...
 
     def to_matrix(self) -> Matrix: ...
@@ -839,6 +842,15 @@ class Matrix_2x2(Matrix):
 
     def __init__(self, any_matrix_2x2: Optional[Iterable[_AnyVector2]] = None,
                  *args, **kwargs) -> None: ...
+    @classmethod
+    def from_scale(cls, scale_v2) -> _Matrix2x2Self: ...
+
+    @classmethod
+    def from_direction_scale(cls, direction_v2, scale) -> _Matrix2x2Self: ...
+
+    def scale_it(self, scale_v2)-> None: ...
+
+    def direction_scale_it(self, direction_v2, scale) -> None: ...
 
 
 class Matrix_3x3(Matrix):
@@ -847,19 +859,19 @@ class Matrix_3x3(Matrix):
                  *args: Any, **kwargs: Any) -> None: ...
 
     ########## Methods
-    def from_x_rotation(self, angle: _Numbers, transpose: bool = False) -> None:
+    def x_rotation_it(self, angle: _Numbers, transpose: bool = False) -> None:
         ...
 
-    def from_y_rotation(self, angle: _Numbers, transpose: bool = False) -> None:
+    def y_rotation(self, angle: _Numbers, transpose: bool = False) -> None:
         ...
 
-    def from_z_rotation(self, angle: _Numbers, transpose: bool = False) -> None:
+    def z_rotation(self, angle: _Numbers, transpose: bool = False) -> None:
         ...
 
-    def from_euler(self, yaw: _Numbers, pitch: _Numbers, roll: _Numbers,
+    def euler(self, yaw: _Numbers, pitch: _Numbers, roll: _Numbers,
                    order: _EulerAnglesOrders) -> None: ...
 
-    def from_axis_angle(self, axis: _Vector3, angle: _Numbers) -> None: ...
+    def axis_angle(self, axis: _Vector3, angle: _Numbers) -> None: ...
 
     def from_quaternion(self, quaternion: _Vector4) -> None: ...
 
@@ -875,21 +887,49 @@ class Matrix_4x4(Matrix):
                  *args: Any, **kwargs: Any) -> None: ...
 
     ########## Methods
-    def create_look_at(self,
-                       eye: _Vector3, target: _Vector3, up: _Vector3,
-                       transpose: bool = False
-                       ) -> None: ...
+    @classmethod
+    def look_at(cls,eye: _Vector3, target: _Vector3, up: _Vector3,
+                transpose: bool = False) -> _Matrix4x4Self: ...
 
-    def perspective_projection_bounds(self,
-                                      left: _Numbers, right: _Numbers,
+    @classmethod
+    def orthogonal_projection_bounds(cls, left: _Numbers, right: _Numbers,
+                                        bottom: _Numbers, top: _Numbers,
+                                        near: _Numbers, far: _Numbers,
+                                        transpose: bool = False
+                                        ) -> _Matrix4x4Self: ...
+
+    @classmethod
+    def perspective_projection_bounds(cls, left: _Numbers, right: _Numbers,
                                       bottom: _Numbers, top: _Numbers,
                                       near: _Numbers, far: _Numbers,
-                                      transpose: bool = False) -> None: ...
+                                      transpose: bool = False
+                                      ) -> _Matrix4x4Self: ...
 
-    def perspective_projection(self,
-                               angle: _Numbers, aspect: _Numbers,
+    @classmethod
+    def perspective_projection(cls, angle: _Numbers, aspect: _Numbers,
                                near: _Numbers, far: _Numbers,
-                               transpose: bool = False) -> None: ...
+                               transpose: bool = False) -> _Matrix4x4Self: ...
 
-    def from_translation(self, vector3: _Vector3, transpose: bool = False
-                         ) -> None: ...
+    @classmethod
+    def from_translation(cls, translation_v3: _Vector3, transpose: bool = False
+                         ) -> _Matrix4x4Self: ...
+
+    def look_at_it(self,eye: _Vector3, target: _Vector3, up: _Vector3,
+                   transpose: bool = False) -> None: ...
+
+    def orthogonal_projection_bounds_it(self, left: _Numbers, right: _Numbers,
+                                        bottom: _Numbers, top: _Numbers,
+                                        near: _Numbers, far: _Numbers,
+                                        transpose: bool = False) -> None: ...
+
+    def perspective_projection_bounds_it(self, left: _Numbers, right: _Numbers,
+                                         bottom: _Numbers, top: _Numbers,
+                                         near: _Numbers, far: _Numbers,
+                                         transpose: bool = False) -> None: ...
+
+    def perspective_projection_it(self,angle: _Numbers, aspect: _Numbers,
+                                  near: _Numbers, far: _Numbers,
+                                  transpose: bool = False) -> None: ...
+
+    def from_translation_it(self, translation_v3: _Vector3, transpose: bool = False
+                            ) -> None: ...
