@@ -223,7 +223,7 @@ def is_has_only(iterable: Iterable[Any], expect_value: Any, use_is: bool = False
 
 
 def is_contain_only(iterable: Iterable[Any], expect_types: Union[type, Tuple],
-    use_issubclass: bool = False) -> bool: ...
+                    use_issubclass: bool = False) -> bool: ...
 
 
 def is_number(obj: Any, not_nan: bool = False, not_inf: bool = False
@@ -231,7 +231,7 @@ def is_number(obj: Any, not_nan: bool = False, not_inf: bool = False
 
 
 def is_all_numbers(iterable: Iterable[Any],
-    not_nan: bool = False, not_inf: bool = False) -> bool: ...
+                   not_nan: bool = False, not_inf: bool = False) -> bool: ...
 
 
 def is_all_same_length(iterable: Iterable[Sized],
@@ -242,7 +242,7 @@ def is_vector(obj: Any, specific_length: Optional[int] = None) -> bool: ...
 
 
 def is_matrix(obj: Any, specific_rows: Optional[int] = None,
-    specific_columns: Optional[int] = None) -> bool: ...
+              specific_columns: Optional[int] = None) -> bool: ...
 
 
 ########################## Simple Operation Functions ##########################
@@ -422,8 +422,8 @@ def vector_clamp_values(any_vector: _IterableNumbers,
 
 
 def vector_clamp_vectors(any_vector: _AnyVector,
-                         min_vector: Sequence[_Comparable_T],
-                         max_vector: Sequence[_Comparable_T]) -> _IterableNumbers: ...
+                         min_vector: _AnyVector, max_vector: _AnyVector
+                         ) -> _IterableNumbers: ...
 
 
 def vector_round(any_vector: _IterableNumbers, ndigits: Optional[int] = None
@@ -547,7 +547,7 @@ def matrix_setitem(any_matrix: _AnyMatrix,
     new_value: Union[_Numbers, _AnyVector, _AnyMatrix]) -> _IterableListNumbers: ...
 
 
-def string_matrix(any_matrix: _AnyMatrix) -> str: ...
+def string_matrix(str_matrix: str) -> str: ...
 
 
 def string_format_matrix(any_matrix: _AnyMatrix, format_spec: str) -> str: ...
@@ -583,13 +583,12 @@ def matrix_clamp_values(any_matrix: _AnyMatrix,
 
 
 def matrix_clamp_vectors(any_matrix: _AnyMatrix,
-                         min_vector: Sequence[_Comparable_T],
-                         max_vector: Sequence[_Comparable_T]) -> _IterableListNumbers: ...
+                         min_vector: _AnyVector, max_vector: _AnyVector
+                         ) -> _IterableListNumbers: ...
 
 
 def matrix_clamp_matrices(any_matrix: _AnyMatrix,
-                          min_matrix: Sequence[Sequence[_Comparable_T]],
-                          max_matrix: Sequence[Sequence[_Comparable_T]]
+                          min_matrix: _AnyMatrix, max_matrix: _AnyMatrix
                           ) -> _IterableListNumbers: ...
 
 
@@ -638,6 +637,14 @@ def matrix_truediv_matrix(any_matrix1: _AnyMatrix, any_matrix2: _AnyMatrix
                           ) -> _IterableListNumbers: ...
 
 
+############################# Matrix 2x2
+def matrix_2x2_from_scale(scale_v2: _AnyVector2) -> _ListOfListNumbers: ...
+
+
+def matrix_2x2_from_direction_scale(direction_v2: _AnyVector2, scale: _Numbers
+                                    ) -> _ListOfListNumbers: ...
+
+
 ############################# Matrix 3x3
 def matrix_3x3_from_x_rotation(angle: _Numbers, transpose: bool = False
                                ) -> _ListOfListNumbers: ...
@@ -655,12 +662,12 @@ def matrix_3x3_from_euler(yaw: _Numbers, pitch: _Numbers, roll: _Numbers,
                           order: _EulerAnglesOrders) -> _ListOfListNumbers: ...
 
 
-def matrix_3x3_from_axis_angle(axis: _AnyVector3, angle: _Numbers
+def matrix_3x3_from_axis_angle(axis: _AnyVector3, angle: _Numbers,
+                               transpose: bool = False) -> _ListOfListNumbers: ...
+
+
+def matrix_3x3_from_quaternion(quaternion: _AnyVector4, transpose: bool = False
                                ) -> _ListOfListNumbers: ...
-
-
-def matrix_3x3_from_quaternion(quaternion: _AnyVector4) -> _ListOfListNumbers:
-    ...
 
 
 def matrix_3x3_from_scale(scale_v3: _AnyVector3) -> _ListOfListNumbers: ...
@@ -673,6 +680,13 @@ def matrix_3x3_from_direction_scale(direction_v3: _AnyVector3, scale: _Numbers
 ############################# Matrix 4x4
 def matrix_4x4_look_at(eye: _AnyVector3, target: _AnyVector3, up: _AnyVector3,
                        transpose: bool = False) -> _ListOfListNumbers: ...
+
+
+def matrix_4x4_orthogonal_projection_bounds(left: _Numbers, right: _Numbers,
+                                             bottom: _Numbers, top: _Numbers,
+                                             near: _Numbers, far: _Numbers,
+                                             transpose: bool = False
+                                             ) -> _ListOfListNumbers: ...
 
 
 def matrix_4x4_perspective_projection_bounds(left: _Numbers, right: _Numbers,
@@ -688,7 +702,7 @@ def matrix_4x4_perspective_projection(angle: _Numbers, aspect: _Numbers,
                                       ) -> _ListOfListNumbers: ...
 
 
-def matrix_4x4_from_translation(translation: _AnyVector3,
+def matrix_4x4_from_translation(translation_v3: _AnyVector3,
                                 transpose: bool = False) -> _ListOfListNumbers: ...
 
 

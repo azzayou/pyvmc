@@ -273,14 +273,14 @@ def clamp(value, max_value, min_value):
 
 def lerp(a, b, factor):
     """Return calculation of linear interpolation a value between two values
-     ``a`` and ``b`` based on a specific ``factor``.
+    ``a`` and ``b`` based on a specific ``factor``.
     """
     return a + (factor * (b - a))
 
 
 def inv_lerp(a, b, factor):
     """Return calculation of inverse linear interpolation a value between two
-     values ``a`` and ``b`` based on a specific ``factor``.
+    values ``a`` and ``b`` based on a specific ``factor``.
 
     Warning: Be Careful about ZeroDivision (in case ``a`` is Equal To ``b``).
     """
@@ -291,8 +291,8 @@ def remap(value, from_range, to_range):
     """Remap a value from range to another range.
 
     Warning: ``value`` Must be in the range ``form_range``, also ``form_range``
-     and ``to_range`` Must be any Vector2 (min, max).
-     Or it will raise ValueError.
+    and ``to_range`` Must be any Vector2 (min, max).
+    Or it will raise ValueError.
 
     Examples:
 
@@ -481,7 +481,7 @@ def is_same_sign(a, b, *c):
 
 def is_sequence(obj):
     """Return True if object is instance of Sequence And NOT (str Or bytes Or
-     bytearray). Otherwise, Return False.
+    bytearray). Otherwise, Return False.
     """
     not_wanted = (str, bytes, bytearray)
     return isinstance(obj, Sequence) and not isinstance(obj, not_wanted)
@@ -491,11 +491,8 @@ def is_has_only(iterable, expect_value, use_is=False):
     """Return True if Iterable has Only the expected value.
      Otherwise, Return False.
 
-    Note: ``use_is`` (by default is False).
-    | * if it's True. function will use `is` for checking if All values are
-    | expected values.
-    | * if it's False. the functions will use `==` for checking if All values
-    | are expected values.
+    Note: if ``use_is`` is True. function will use `is` for checking. Otherwise,
+    use `==` for checking if All values are expected values.
     """
     if use_is:
         return all(map(lambda item: item is expect_value, iterable))
@@ -506,11 +503,9 @@ def is_contain_only(iterable, expect_types, use_issubclass=False):
     """Return True if Iterable contain Only at least one of the expected types.
      Otherwise, Return False.
 
-    Note: ``use_is`` (by default is False).
-    | * if it's True. function will use `issubclass` for checking if All values
-    | types are at least one of the expected types.
-    | * if it's False. the functions will use `isinstance` for checking if All
-    | values at least instance one of the expected types.
+    Note: if ``use_issubclass`` is True. function will use `issubclass` for
+    checking. Otherwise, use `isinstance` for checking if All values are
+    expected values.
     """
     if use_issubclass:
         return all(
@@ -520,15 +515,13 @@ def is_contain_only(iterable, expect_types, use_issubclass=False):
 
 def is_number(obj, not_nan=False, not_inf=False):
     """Return True if the object is a Number (float or integer).
-     Otherwise, Return False.
+    Otherwise, Return False.
 
-    Note: ``not_nan`` (by default False)
-    | * if it's True. function will NOT count ``float("nan")`` as a Number.
-    | * if it's False. function will count ``float("nan")`` as a Number.
+    Note: if ``not_nan`` is True And ``obj`` is ``float("nan")``. Return False.
+    Otherwise, Return True.
 
-    Note: ``not_inf`` (by default False)
-    | * if it's True. function will NOT count ``float("inf")`` as a Number.
-    | * if it's False. function will count ``float("inf")`` as a Number.
+    Note: if ``not_inf`` is True And ``obj`` is ``float("inf")``. Return False.
+    Otherwise, Return True.
 
     Examples:
 
@@ -574,13 +567,11 @@ def is_all_numbers(iterable, not_nan=False, not_inf=False):
     """Return True if Iterable Not contain Only Numbers (float or integer).
      Otherwise, Return False.
 
-    Note: ``not_nan`` (by default False)
-    | * if it's True. function will NOT count ``float("nan")`` as a Number.
-    | * if it's False. function will count ``float("nan")`` as a Number.
+    Note: if ``not_nan`` is True And any of iterable is ``float("nan")``.
+    Return False. Otherwise, Return True.
 
-    Note: ``not_inf`` (by default False)
-    | * if it's True. function will NOT count ``float("inf")`` as a Number.
-    | * if it's False. function will count ``float("inf")`` as a Number.
+    Note: if ``not_inf`` is True And any of iterable is ``float("inf")``.
+    Return False. Otherwise, Return True.
 
     Examples:
 
@@ -611,12 +602,10 @@ def is_all_same_length(iterable, specific_length=None):
 
 
 def is_vector(obj, specific_length=None):
-    """Return True if object is Vector. Otherwise, Return False.
+    """Return True if object is a Vector. Otherwise, Return False.
 
-    Note: ``specific_length`` (by default None)
-    | * if it's None Or not specified. it will just check if it's valid Vector.
-    | * if it's specified. it will check if length of Vector is equal to
-    | ``specific_length``.
+    Note: if ``specific_length`` is specified. function will also check for
+    object have length Equal To it.
 
     Info: `Vector` is Sequence of Numbers (float or integer).
 
@@ -664,10 +653,8 @@ def is_vector(obj, specific_length=None):
     if is_sequence(obj):
         if specific_length:
             return is_all_numbers(obj) and (len(obj) == specific_length)
-        else:
-            return is_all_numbers(obj)
-    else:  # for any other type/class
-        return False
+        return is_all_numbers(obj)
+    return False
 
 
 def is_matrix(obj, specific_rows=None, specific_columns=None):
@@ -675,18 +662,14 @@ def is_matrix(obj, specific_rows=None, specific_columns=None):
 
     Warning: this is heavy function Don't use it A LOT !!!
 
-    Note: ``specific_rows`` (by default None)
-    | * if it's None Or not specified. it will just check if it's valid Matrix.
-    | * if it's specified. it will check if number Rows of Matrix is equal to
-    | ``specific_rows``.
+    Note: if ``specific_rows`` is specified. function will also check for
+    object have number row Equal To it.
 
-    Note: ``specific_columns`` (by default None)
-    | * if it's None Or not specified. it will just check if it's valid Matrix.
-    | * if it's specified. it will check if number Columns of Matrix is equal to
-    | ``specific_columns``.
+    Note: if ``specific_columns`` is specified. function will also check for
+    object have number column Equal To it.
 
     Info: `Matrix` is Sequence of Sequences of Numbers (float or integer)
-     In other word Sequence of Vectors (all have of same length).
+    In other word Sequence of Vectors (all have of same length).
 
     Examples:
 
@@ -717,20 +700,14 @@ def is_matrix(obj, specific_rows=None, specific_columns=None):
     False
     """
     if is_sequence(obj):
-        if specific_rows:
-            is_same_num_rows = (len(obj) == specific_rows)
-        else:
-            is_same_num_rows = True
         if specific_columns:
-            is_same_num_columns = all(
-                map(lambda v: is_vector(v, specific_length=specific_columns),
-                    obj))
+            is_vec = lambda v: is_vector(v, specific_length=specific_columns)
         else:
-            is_same_num_columns = all(
-                map(lambda v: is_vector(v, specific_length=len(obj[0])), obj))
-        return is_same_num_rows and is_same_num_columns
-    else:  # for any other type/class
-        return False
+            is_vec = lambda v: is_vector(v, specific_length=len(obj[0]))
+        if specific_rows:
+            return all(map(is_vec, obj)) and (len(obj) == specific_rows)
+        return all(map(is_vec, obj))
+    return False
 
 
 ########################## Simple Operation Functions ##########################
@@ -816,9 +793,8 @@ def vector_sub_vectors(*any_vectors):
 def vector_sub_values(any_vector, values, reverse=False):
     """Subtract between a Vector and sequence of Numbers (float or integer).
 
-    Note: ``reverse`` (by default False)
-    | * if it's False the operation order will be (vector - values).
-    | * if it's True the operation order will be (values - vector).
+    Note: if ``reverse`` is True the operation order will be (vector - values).
+    Otherwise, the operation order will be (values - vector).
 
     Examples:
 
@@ -845,10 +821,9 @@ def vector_sub_values(any_vector, values, reverse=False):
                 value -= n
             return map(lambda x: value - x, any_vector)
         return map(lambda x: values - x, any_vector)
-    else:
-        if isinstance(values, Iterable):
-            return map(lambda x: x - sum(values), any_vector)
-        return map(lambda x: x - values, any_vector)
+    if isinstance(values, Iterable):
+        return map(lambda x: x - sum(values), any_vector)
+    return map(lambda x: x - values, any_vector)
 
 
 def vector_mul_vectors(*any_vectors):
@@ -900,8 +875,7 @@ def vector_mul_values(any_vector, values):
         for n in values:
             value *= n
         return map(lambda x: x * value, any_vector)
-    else:
-        return map(lambda x: x * values, any_vector)
+    return map(lambda x: x * values, any_vector)
 
 
 def vector_truediv_vector(v1, v2):
@@ -940,9 +914,8 @@ def vector_truediv_vector(v1, v2):
 def vector_truediv_value(any_vector, value, reverse=False):
     """True Division between a Vector and a Number (float or integer).
 
-    Note: ``reverse`` (by default False)
-    | * if it's False the operation order will be (vector / value).
-    | * if it's True the operation order will be (value / vector).
+    Note: if ``reverse`` is True the operation order will be (vector / value).
+    Otherwise, the operation order will be (value / vector).
 
     Examples:
 
@@ -961,12 +934,11 @@ def vector_truediv_value(any_vector, value, reverse=False):
             raise EM_ZERO_DIVISION
         ##### end check
         return map(lambda x: value / x, any_vector)
-    else:
-        ##### check
-        if value == 0:
-            raise EM_ZERO_DIVISION
-        ##### end check
-        return map(lambda x: x / value, any_vector)
+    ##### check
+    if value == 0:
+        raise EM_ZERO_DIVISION
+    ##### end check
+    return map(lambda x: x / value, any_vector)
 
 
 def vector_floordiv_vector(v1, v2):
@@ -1005,9 +977,8 @@ def vector_floordiv_vector(v1, v2):
 def vector_floordiv_value(any_vector, value, reverse=False):
     """Floor Division between a Vector and a Number (float or integer).
 
-    Note: ``reverse`` (by default False)
-    | * if it's False the operation order will be (vector // value).
-    | * if it's True the operation order will be (value // vector).
+    Note: if ``reverse`` is True the operation order will be (vector // value).
+    Otherwise, the operation order will be (value // vector).
 
     Examples:
 
@@ -1026,12 +997,11 @@ def vector_floordiv_value(any_vector, value, reverse=False):
             raise EM_ZERO_DIVISION
         ##### end check
         return map(lambda x: value // x, any_vector)
-    else:
-        ##### check
-        if value == 0:
-            raise EM_ZERO_DIVISION
-        ##### end check
-        return map(lambda x: x // value, any_vector)
+    ##### check
+    if value == 0:
+        raise EM_ZERO_DIVISION
+    ##### end check
+    return map(lambda x: x // value, any_vector)
 
 
 def vector_mod_vector(v1, v2):
@@ -1068,9 +1038,8 @@ def vector_mod_vector(v1, v2):
 def vector_mod_value(any_vector, value, reverse=False):
     """Mod between a Vectors and a Number (float or integer).
 
-    Note: ``reverse`` (by default False)
-    | * if it's False the operation order will be (vector % value).
-    | * if it's True the operation order will be (value % vector).
+    Note: if ``reverse`` is True the operation order will be (vector % value).
+    Otherwise, the operation order will be (value % vector).
 
     Examples:
 
@@ -1089,12 +1058,11 @@ def vector_mod_value(any_vector, value, reverse=False):
             raise EM_ZERO_MOD
         ##### end check
         return map(lambda x: value % x, any_vector)
-    else:
-        ##### check
-        if value == 0:
-            raise EM_ZERO_MOD
-        ##### end check
-        return map(lambda x: x % value, any_vector)
+    ##### check
+    if value == 0:
+        raise EM_ZERO_MOD
+    ##### end check
+    return map(lambda x: x % value, any_vector)
 
 
 def vector_pow_vector(v1, v2, mod=None):
@@ -1124,11 +1092,10 @@ def vector_pow_vector(v1, v2, mod=None):
 def vector_pow_value(any_vector, value, mod=None, reverse=False):
     """Power (using pow) between a Vector and a Number (float or integer).
 
-    Note: ``mod`` is same as parameter `mod` from builtins function ``pow``.
+    Note: if ``reverse`` is True the operation order will be (vector ** value).
+    Otherwise, the operation order will be (value ** vector).
 
-    Note: ``reverse`` (by default False)
-    | * if it's False the operation order will be (vector ** value).
-    | * if it's True the operation order will be (value ** vector).
+    Note: ``mod`` is same as parameter `mod` from builtins function ``pow``.
 
     Examples:
 
@@ -1171,9 +1138,9 @@ def vector_divmod_vector(v1, v2):
 def vector_divmod_value(any_vector, value, reverse=False):
     """Divmod(floor division, mod) between Vector and Number (float or integer).
 
-    Note: ``reverse`` (by default False)
-    | * if it's False the operation order will be divmod(vector, value).
-    | * if it's True the operation order will be divmod(value, vector).
+    Note: if ``reverse`` is True the operation order will be
+    divmod(vector, value). Otherwise, the operation order will be
+    divmod(value, vector).
 
     Examples:
 
@@ -1188,22 +1155,23 @@ def vector_divmod_value(any_vector, value, reverse=False):
     """
     if reverse:
         return map(lambda x: divmod(value, x), any_vector)
-    else:
-        return map(lambda x: divmod(x, value), any_vector)
+    return map(lambda x: divmod(x, value), any_vector)
 
 
 ########################## Simple Comparison Functions #########################
 def is_vector_lt_vector(v1, v2):
-    """Return True if All values in First Vector Lest Than Second Vector.
-     Otherwise, Return False.
+    """Return True if All values in First Vector are Less Than Second Vector,
+    Otherwise False.
+
+    Warning: in case vector doesn't have same length. it will raise IndexError.
     """
     check_is_length_obj(len(v1), v2)
     return all(map(lambda x1, x2: x1 < x2, v1, v2))
 
 
 def is_vector_le_vector(v1, v2):
-    """Return True if All values in First Vector Lest Than Or Equal To
-     Second Vector. Otherwise, Return False.
+    """Return True if All values in First Vector are Less Than Or Equal To
+    Second Vector, Otherwise False.
 
     Warning: in case vector doesn't have same length. it will raise IndexError.
     """
@@ -1212,40 +1180,40 @@ def is_vector_le_vector(v1, v2):
 
 
 def is_vector_eq_vector(v1, v2):
-    """Return True if All values in First Vector Equal To Second Vector.
-     Otherwise, Return False.
+    """Return True if All values in First Vector are Equal To Second Vector.
+    Otherwise, Return False.
 
-    Warning: in case vector doesn't have same length. it will raise IndexError.
+    Warning: in case vectors doesn't have same length. it will raise IndexError.
     """
     check_is_length_obj(len(v1), v2)
     return all(map(lambda x1, x2: x1 == x2, v1, v2))
 
 
 def is_vector_ne_vector(v1, v2):
-    """Return True if All values in First Vector Not Equal To Second Vector.
-     Otherwise, Return False.
+    """Return True if All values in First Vector are Not Equal To Second Vector.
+    Otherwise, Return False.
 
-    Warning: in case vector doesn't have same length. it will raise IndexError.
+    Warning: in case vectors doesn't have same length. it will raise IndexError.
     """
     check_is_length_obj(len(v1), v2)
     return all(map(lambda x1, x2: x1 != x2, v1, v2))
 
 
 def is_vector_gt_vector(v1, v2):
-    """Return True if All values in First Vector Greater Than Second Vector.
-     Otherwise, Return False.
+    """Return True if All values in First Vector are Greater Than Second Vector.
+    Otherwise, Return False.
 
-    Warning: in case vector doesn't have same length. it will raise IndexError.
+    Warning: in case vectors doesn't have same length. it will raise IndexError.
     """
     check_is_length_obj(len(v1), v2)
     return all(map(lambda x1, x2: x1 > x2, v1, v2))
 
 
 def is_vector_ge_vector(v1, v2):
-    """Return True if All values in First Vector Greater Than Or Equal To
-     Second Vector. Otherwise, Return False.
+    """Return True if All values in First Vector are Greater Than Or Equal To
+    Second Vector. Otherwise, Return False.
 
-    Warning: in case vector doesn't have same length. it will raise IndexError.
+    Warning: in case vectors doesn't have same length. it will raise IndexError.
     """
     check_is_length_obj(len(v1), v2)
     return all(map(lambda x1, x2: x1 >= x2, v1, v2))
@@ -1254,42 +1222,42 @@ def is_vector_ge_vector(v1, v2):
 ############# Comparison With Value
 def is_vector_lt_value(any_vector, value):
     """Return True if all value of vector are Less Than specific Number.
-     Otherwise, Return False
+    Otherwise, Return False.
     """
     return all(map(lambda x: x < value, any_vector))
 
 
 def is_vector_le_value(any_vector, value):
     """Return True if all value of vector are Less Than Or Equal To a Number.
-     Otherwise, Return False.
+    Otherwise, Return False.
     """
     return all(map(lambda x: x <= value, any_vector))
 
 
 def is_vector_eq_value(any_vector, value):
     """Return True if all value of vector are Equal To specific Number.
-     Otherwise, Return False.
+    Otherwise, Return False.
     """
     return all(map(lambda x: x == value, any_vector))
 
 
 def is_vector_ne_value(any_vector, value):
     """Return True if all value of vector are Not Equal To specific Number.
-     Otherwise, Return False.
+    Otherwise, Return False.
     """
     return all(map(lambda x: x != value, any_vector))
 
 
 def is_vector_gt_value(any_vector, value):
     """Return True if all value of vector are Greater Than specific Number.
-     Otherwise, Return False.
+    Otherwise, Return False.
     """
     return all(map(lambda x: x > value, any_vector))
 
 
 def is_vector_ge_value(any_vector, value):
     """Return True if all value of vector are Greater Than Or Equal To a Number.
-     Otherwise, Return False.
+    Otherwise, Return False.
     """
     return all(map(lambda x: x >= value, any_vector))
 
@@ -1297,42 +1265,42 @@ def is_vector_ge_value(any_vector, value):
 ############# Compare Vector with 0
 def is_vector_negative_not_zero(any_vector):
     """Return True if all value of vector are Less Than 0.
-     Otherwise, Return False
+    Otherwise, Return False.
     """
     return all(map(lambda x: x < 0, any_vector))
 
 
 def is_vector_negative(any_vector):
     """Return True if all value of vector are Less Than Or Equal To 0.
-     Otherwise, Return False
+    Otherwise, Return False.
     """
     return all(map(lambda x: x <= 0, any_vector))
 
 
 def is_vector_eq_zero(any_vector):
     """Return True if All value of vector are Equal To 0.
-     Otherwise, Return False.
+    Otherwise, Return False.
     """
     return all(map(lambda x: x == 0, any_vector))
 
 
 def is_vector_ne_zero(any_vector):
     """Return True if All value of vector are NOT Equal To 0.
-     Otherwise, Return False.
+    Otherwise, Return False.
     """
     return all(map(lambda x: x != 0, any_vector))
 
 
 def is_vector_positive_not_zero(any_vector):
     """Return True if All value of vector are Greater Than 0.
-     Otherwise, Return False.
+    Otherwise, Return False.
     """
     return all(map(lambda x: x > 0, any_vector))
 
 
 def is_vector_positive(any_vector):
     """Return True if All value of vector are Greater Than Or Equal To 0.
-     Otherwise, Return False.
+    Otherwise, Return False.
     """
     return all(map(lambda x: x >= 0, any_vector))
 
@@ -1340,7 +1308,7 @@ def is_vector_positive(any_vector):
 ################## Vector isclose
 def is_vector_close_vector(v1, v2, rel_tol=1e-09, abs_tol=0.0):
     """Return True if All value in First Vector are Close To Second Vector.
-     Otherwise, Return False.
+    Otherwise, Return False.
 
     Warning: in case vector doesn't have same length. it will raise IndexError.
     """
@@ -1352,7 +1320,7 @@ def is_vector_close_vector(v1, v2, rel_tol=1e-09, abs_tol=0.0):
 
 def is_vector_close_value(any_vector, value, rel_tol=1e-09, abs_tol=0.0):
     """Return True if All value of vector are Close To specific Number.
-     Otherwise, Return False.
+    Otherwise, Return False.
     """
     return all(
         map(lambda x: isclose(x, value, rel_tol=rel_tol, abs_tol=abs_tol),
@@ -1361,7 +1329,7 @@ def is_vector_close_value(any_vector, value, rel_tol=1e-09, abs_tol=0.0):
 
 def is_vector_close_zero(any_vector):
     """Return True if All value of vector are Close To 0.
-     Otherwise, Return False.
+    Otherwise, Return False.
     """
     return all(map(lambda x: isclose(x, 0, abs_tol=epsilon), any_vector))
 
@@ -1369,11 +1337,12 @@ def is_vector_close_zero(any_vector):
 ################## Vector is NaN or Inf
 def is_vector_nan_or_inf(any_vector, is_any=False):
     """Return True if value of Vector is ``float("nan")`` (Not a Number) or
-     ``float("inf)`` (Infinite). Otherwise, Return False.
+    ``float("inf")`` (Infinite). Otherwise, Return False.
 
-    Note: ``is_any`` (by default False)
-    | * if it's True. function will check for ANY value of Vector.
-    | * if it's False. function will check for ALL value of Vector.
+    Note: if ``is_any`` is True. Return True if Any value in Vector is
+    ``float("nan")`` Or ``float("inf")``. Otherwise, Return False.
+    if ``is_any`` is False. Return True if All value in Vector is
+    ``float("nan")`` Or ``float("inf")``. Otherwise, Return False.
     """
     is_nan_or_inf = lambda x: math.isnan(x) or math.isinf(x)
     if is_any:
@@ -1388,9 +1357,10 @@ def is_vector_nan(any_vector, is_any=False):
     """Return True if value of Vector is ``float("nan")`` (Not a Number).
      Otherwise, Return False.
 
-    Note: ``is_any`` (by default False)
-    | * if it's True. function will check for ANY value of Vector.
-    | * if it's False. function will check for ALL value of Vector.
+    Note: if ``is_any`` is True. Return True if Any value in Vector is
+    ``float("nan")``. Otherwise, Return False.
+    if ``is_any`` is False. Return True if All value in Vector is
+    ``float("nan")``. Otherwise, Return False.
     """
     if is_any:
         return any(map(math.isnan, any_vector))
@@ -1401,9 +1371,10 @@ def is_vector_inf(any_vector, is_any=False):
     """Return True if value of Vector is ``float("inf")`` (Infinite).
      Otherwise, Return False.
 
-    Note: ``is_any`` (by default False)
-    | * if it's True. function will check for ANY value of Vector.
-    | * if it's False. function will check for ALL value of Vector.
+    Note: if ``is_any`` is True. Return True if Any value in Vector is
+    ``float("inf")``. Otherwise, Return False.
+    if ``is_any`` is False. Return True if All value in Vector is
+    ``float("inf")``. Otherwise, Return False.
     """
     if is_any:
         return any(map(math.isinf, any_vector))
@@ -1478,7 +1449,7 @@ def distance_vectors(from_v1, to_v2):
 
 def magnitude_vector_sq(any_vector):
     """Return Square of Euclidean norm (or magnitude) of Iterable of Numbers
-     (float or integer).
+    (float or integer).
 
     Examples:
 
@@ -1498,7 +1469,7 @@ def magnitude_vector_sq(any_vector):
 
 def magnitude_vector(any_vector):
     """Return Euclidean norm (or magnitude) of Iterable of Numbers
-     (float or integer).
+    (float or integer).
 
     Examples:
 
@@ -1549,11 +1520,9 @@ def is_vector_normalized(any_vector):
 
 
 def vector_direction(from_v1, to_v2):
-    """Return Vector of direction between 2 Vectors (Must have same length).
+    """Return Normalized Vector of direction between 2 Vectors.
 
     Warning: in case vectors doesn't have same length. it will raise IndexError.
-
-    Note: output Vector is normalized.
 
     Examples:
 
@@ -1577,7 +1546,7 @@ def vector_direction(from_v1, to_v2):
 
 
 def vector_midpoint(v1, v2):
-    """Return Coordinate of midpoint between 2 Vectors (Must have same length).
+    """Return Coordinate of midpoint between 2 Points/Vectors.
 
     Warning: in case vectors doesn't have same length. it will raise IndexError.
 
@@ -1599,59 +1568,57 @@ def vector_midpoint(v1, v2):
 
 
 def vector_clamp_values(any_vector, min_value, max_value):
-    """Return Vector after Clamp all Numbers (float or integer)."""
+    """Return Clamp of Vector."""
     return map(lambda x: max(min_value, min(x, max_value)), any_vector)
 
 
 def vector_clamp_vectors(any_vector, min_vector, max_vector):
-    """Return Vector after Clamp all Numbers (float or integer) with vectors.
+    """Return Clamp of Vector using vectors.
 
     Warning: in case vectors doesn't have same length. it will raise IndexError.
     """
     check_is_length_obj(len(any_vector), min_vector)
     check_is_length_obj(len(any_vector), max_vector)
-    return map(lambda x, min_x, max_x: max(min_x, min(x, max_x)),
-               any_vector, min_vector, max_vector)
+    func_clamp = lambda n, min_n, max_n: max(min_n, min(n, max_n))
+    return map(func_clamp, any_vector, min_vector, max_vector)
 
 
 def vector_round(any_vector, ndigits=None):
-    """Return Vector after round all Numbers (float or integer)."""
+    """Return Round Vector."""
     return map(lambda x: round(x, ndigits=ndigits), any_vector)
 
 
 def vector_ceil(any_vector):
-    """Return Vector after ceil all Numbers (float or integer)."""
+    """Return Ceiling of Vector."""
     return map(math.ceil, any_vector)
 
 
 def vector_floor(any_vector):
-    """Return Vector after floor all Numbers (float or integer)."""
+    """Return Floor of Vector."""
     return map(math.floor, any_vector)
 
 def vector_trunc(any_vector):
-    """Return Vector after trunc all Numbers (float or integer)."""
+    """Return Truncates of Vector."""
     return map(math.trunc, any_vector)
 
 
 def vector_negative(any_vector):
-    """Return Vector after change all sign of Numbers (float or integer)."""
+    """Return negative (changing sign) of Vector."""
     return map(lambda x: -x, any_vector)
 
 
 def vector_abs(any_vector):
-    """Return Vector of absolute value of all its Numbers (float or integer).
-    """
+    """Return absolute of Vector."""
     return map(abs, any_vector)
 
 
 def vector_zero(n):
-    """Return Vector length ``n`` full of Zero ."""
+    """Return Vector length ``n`` full of Zero."""
     return map(lambda _: 0, range(n))
 
 
 def vector_from_matrix(any_matrix):
-    """convert Any Matrix to a Vector of Numbers (float or integer).
-     Return Vector (it length equal of rows*columns of Matrix) as a List.
+    """Return Vector from Any Matrix as List.
 
     Examples:
 
@@ -1666,12 +1633,16 @@ def vector_from_matrix(any_matrix):
 
 
 def string_format_vector(any_vector, format_spec):
-    """make string format of Any Vector (Sequences of Numbers (float or int)).
+    """Return string formated of Vector.
 
     Examples:
+
     >>> vector1 = [1, 2, 3, 4, 5, 6]
     >>> print(string_format_vector(vector1, ".2f"))
     [1.00, 2.00, 3.00, 4.00, 5.00, 6.00]
+    >>> vector2 = [1, 2, 3, 4, 5, 6]
+    >>> print(string_format_vector(vector2, "3d"))
+    [  1,   2,   3,   4,   5,   6]
     """
     return "[%s]" % ", ".join(map(lambda x: format(x, format_spec), any_vector))
 
@@ -1679,10 +1650,10 @@ def string_format_vector(any_vector, format_spec):
 #################################### Vector2 ###################################
 def cross_product_v2(v1, v2):
     """Cross Product Between 2 Vector2 (x, y).
-     Return a Tuple of 3 Numbers (First 2 Numbers are always zero 0).
+    Return a Tuple of 3 Numbers (First 2 Numbers are always zero 0).
 
-    Warning: in case any of ``v1`` or ``v2`` are not Vector2.
-     it will raise IndexError.
+    Warning: if any length of ``v1`` or ``v2`` or ``center`` Not Equal To 2.
+    it will raise IndexError.
 
     Examples:
 
@@ -1705,17 +1676,15 @@ def cross_product_v2(v1, v2):
 
 def angle_v2(v1, v2, center=None):
     """Return Angle (in radians range in [-pi, pi]) Between 2 Vector2 (x, y)
-     based on center.
+    based on center.
 
-    Warning: in case any of ``center`` or ``v1`` or ``v2`` are not Vector2.
-     it will raise IndexError.
+    Warning: if any length of ``v1`` or ``v2`` or ``center`` Not Equal To 2.
+    it will raise IndexError.
 
     Warning: ``center`` Must not Equal To any ``v1`` or ``v2``.
-     Or it will Raise ValueError.
+    it will Raise ValueError.
 
-    Note: ``center`` (by default None)
-    | * if it's None or not specified. center will be [x=0, y=0].
-    | * if it's specified use it (it should be any Vector2 (x, y)) :D.
+    Note: if ``center`` is None Or not specified. it will be [x=0, y=0].
 
     Note: output will return angle in radius between [-pi, pi].
 
@@ -1738,7 +1707,7 @@ def angle_v2(v1, v2, center=None):
     DON'T make any point/vector same as center!!
     """
     length = 2
-    if center:
+    if not center:
         center = [0, 0]
     ##### check
     if not (len(center) == len(v1) == len(v2) == length):
@@ -1763,8 +1732,8 @@ def angle_v2(v1, v2, center=None):
 def cross_product_v3(v1, v2):
     """Cross Product Between 2 Vector3 (x, y, z). Return a Tuple of 3 Numbers.
 
-    Warning: in case any of ``v1`` or ``v2`` are not Vector3.
-     it will raise IndexError.
+    Warning: if any length of ``v1`` or ``v2`` or ``center`` Not Equal To 3.
+    it will raise IndexError.
 
     Examples:
 
@@ -1791,15 +1760,13 @@ def angle_v3(v1, v2, center=None):
     """Return Angle (in radians range in [-pi, pi]) Between 2 Vector3 (x, y, z)
      based on center.
 
-    Warning: in case any of ``center`` or ``v1`` or ``v2`` are not Vector3.
-     it will raise IndexError.
+    Warning: if any length of ``v1`` or ``v2`` or ``center`` Not Equal To 3.
+    it will raise IndexError.
 
     Warning: ``center`` Must not Equal To any ``v1`` or ``v2``.
-     Or it will Raise ValueError.
+    it will Raise ValueError.
 
-    Note: ``center`` (by default None)
-    | * if it's None or not specified. center will be [x=0, y=0, z=0].
-    | * if it's specified use it (it should be any Vector2 (x, y, z)).
+    Note: if ``center`` is None Or not specified. it will be [x=0, y=0, z=0].
 
     Examples:
 
@@ -1826,7 +1793,7 @@ def angle_v3(v1, v2, center=None):
     DON'T make any point/vector same as center!!
     """
     length = 3
-    if center:
+    if not center:
         center = [0, 0, 0]
     ##### check
     if not (len(center) == len(v1) == len(v2) == length):
@@ -1851,19 +1818,8 @@ def angle_v3(v1, v2, center=None):
 
 
 def axis_angle_from_quaternion(quaternion):
-    """Convert Quaternion To Axis (x, y, z) and Angle (in radians [0, 2*pi]).
-     Return them in a tuple of (axis, angle).
-
-    Note: ``quaterion`` are normalized in function (only if not (-1 >= w >= 1)).
-    """
-    is_w_norm = abs(quaternion[3]) <= 1
-    if is_w_norm:
-        axis = quaternion[:3]
-        w = quaternion[3]
-    else:
-        magnitude = sum(map(lambda x: x ** 2, quaternion)) ** 0.5
-        axis = [x / magnitude for x in quaternion[:3]]
-        w = quaternion[3] / magnitude
+    """Return Axis and Angle (in radians [0, 2*pi]) in Tuple from Quaternion."""
+    axis, w = quaternion[:3], quaternion[3]
     angle = 2 * math.acos(w)
     num = (1 - w ** 2) ** 0.5
     if num:
@@ -1872,16 +1828,11 @@ def axis_angle_from_quaternion(quaternion):
 
 
 def axis_angle_from_matrix_3x3(any_matrix_3x3):
-    """Convert Matrix (3x3) To Axis (x, y, z) and angle (in radians [0, 2*pi]).
-     Return them in a tuple of (axis, angle).
-
-    Note: ``any_matrix_3x3`` is Not normalized in function.
-    """
-    ##### matrix to quaternion
+    """Return Axis and Angle (in radians [0, 2*pi]) in Tuple from Matrix 3x3."""
+    ##### Doubles conversion: Matrix 3x3 -> Quaternion -> Axis Angle
     a0_0, a0_1, a0_2 = any_matrix_3x3[0]
     a1_0, a1_1, a1_2 = any_matrix_3x3[1]
     a2_0, a2_1, a2_2 = any_matrix_3x3[2]
-    ##### Doubles conversion: Quaternion -> Axis angle -> Matrix 3x3.
     trace = a0_0 + a1_1 + a2_2
     if trace > 0:
         s = 0.5 / (trace + 1.0) ** 0.5
@@ -1912,41 +1863,36 @@ def axis_angle_from_matrix_3x3(any_matrix_3x3):
 
 
 def axis_angle_from_euler(yaw, pitch, roll, order):
-    """Convert Euler Angles To Axis (x, y, z) and angle (in radians).
-     Return them in a tuple of (axis, angle).
+    """Return Axis and Angle (in radians [0, 2*pi]) in Tuple from Euler Angle.
 
     Warning: ``yaw`` and ``pitch`` and ``roll`` all in radians.
-     also be Careful about Gimbal Lock.
+    also be Careful about Gimbal Lock.
 
     Warning: ``order`` must be string for order axis rotation for Euler angles
-     (a.k.a. Tait–Bryan angles) either uppercase or lowercase or mixed
-     (e.g. 'xyz', 'XYZ', 'XyZ', 'ZYX', 'zyx', 'Zyx', etc...).
-     or it will raise ValueError.
+    (a.k.a. Tait–Bryan angles) either uppercase or lowercase or mixed
+    (e.g. 'xyz', 'XYZ', 'XyZ', 'ZYX', 'zyx', 'Zyx', etc...).
+    or it will raise ValueError.
     """
+    ## Doubles conversion: Euler Angles -> Quaternion -> Axis angle
     order = order.upper()
     check_is_order_euler_supported(order)
-    ## Doubles conversion: Euler Angles -> Quaternion -> Axis angle
     yaw, pitch, roll = (yaw % tau) / 2, (pitch % tau) / 2, (roll % tau) / 2
     qx = lambda a: (math.sin(a), 0, 0, math.cos(a))
     qy = lambda b: (0, math.sin(b), 0, math.cos(b))
     qz = lambda c: (0, 0, math.sin(c), math.cos(c))
-    #### Start X
     if order == "XYZ":
         x, y, z, w = quaternion_mul_quaternions(qx(yaw), qy(pitch), qz(roll))
     elif order == "XZY":
         x, y, z, w = quaternion_mul_quaternions(qx(yaw), qz(pitch), qy(roll))
-    #### Start Y
     elif order == "YXZ":
         x, y, z, w = quaternion_mul_quaternions(qy(yaw), qx(pitch), qz(roll))
     elif order == "YZX":
         x, y, z, w = quaternion_mul_quaternions(qy(yaw), qz(pitch), qx(roll))
-    #### Start Z
     elif order == "ZXY":
         x, y, z, w = quaternion_mul_quaternions(qz(yaw), qx(pitch), qy(roll))
     else:  # order == "ZYX"
         x, y, z, w = quaternion_mul_quaternions(qz(yaw), qy(pitch), qx(roll))
-    axis = (x, y, z)
-    w = max(-1, min(w, 1))
+    axis, w = (x, y, z), max(-1, min(w, 1))
     angle = 2 * math.acos(w)
     num = (1 - w ** 2) ** 0.5
     if num:
@@ -1955,18 +1901,15 @@ def axis_angle_from_euler(yaw, pitch, roll, order):
 
 
 def euler_from_matrix_3x3(any_matrix_3x3, order):
-    """Convert Any Matrix (3x3) To Euler Angles (yaw, pitch, roll).
-     Return Euler Angle as Tuple (yaw, pitch, roll) (all in radians).
+    """Return Euler Angle (yaw, pitch, roll) as Tuple from Matrix 3x3.
 
     Warning: ``order`` must be string for order axis rotation for Euler angles
-     (a.k.a. Tait–Bryan angles) either uppercase or lowercase or mixed
-     (e.g. 'xyz', 'XYZ', 'XyZ', 'ZYX', 'zyx', 'Zyx', etc...).
-     or it will raise ValueError.
-
-    Note: ``any_matrix_3x3`` is Not normalized in function.
+    (a.k.a. Tait–Bryan angles) either uppercase or lowercase or mixed
+    (e.g. 'xyz', 'XYZ', 'XyZ', 'ZYX', 'zyx', 'Zyx', etc...).
+    or it will raise ValueError.
 
     Note: in the output both of ``yaw`` and ``roll`` are between [-pi, pi],
-     and ``pitch`` is between [-pi/2, pi/2].
+    and ``pitch`` is between [-pi/2, pi/2] all in radians.
     """
     order = order.upper()
     check_is_order_euler_supported(order)
@@ -1975,21 +1918,18 @@ def euler_from_matrix_3x3(any_matrix_3x3, order):
     a2_0, a2_1, a2_2 = any_matrix_3x3[2]
     ## get function from ``math``
     atan2, asin = math.atan2, math.asin
-    ## Start X
     if order == "XYZ":
         pitch_value = max(-1, min(a0_2, 1))
         return atan2(-a1_2, a2_2), asin(pitch_value), atan2(-a0_1, a0_0)
     elif order == "XZY":
         pitch_value = max(-1, min(-a0_1, 1))
         return atan2(a2_1, a1_1), asin(pitch_value), atan2(a0_2, a0_0)
-    ## Start Y
     elif order == "YXZ":
         pitch_value = max(-1, min(-a1_2, 1))
         return atan2(a0_2, a2_2), asin(pitch_value), atan2(a1_0, a1_1)
     elif order == "YZX":
         pitch_value = max(-1, min(a1_0, 1))
         return atan2(-a2_0, a0_0), asin(pitch_value), atan2(-a1_2, a1_1)
-    ## Start Z
     elif order == "ZYX":
         pitch_value = max(-1, min(-a2_0, 1))
         return atan2(a1_0, a0_0), asin(pitch_value), atan2(a2_1, a2_2)
@@ -1999,32 +1939,27 @@ def euler_from_matrix_3x3(any_matrix_3x3, order):
 
 
 def euler_from_quaternion(quaternion, order):
-    """Convert Quaternion (a.k.a. Vector4 (x, y, z, w)) To Euler angles.
-     Return Euler angles as Tuple (yaw, pitch, roll) (all in radians).
+    """Return Euler Angle (yaw, pitch, roll) as Tuple from Quaternion.
 
     Warning: be Careful about ZeroDivision in case ``quaternion`` Equal To 0.
 
     Warning: ``order`` must be string for order axis rotation for Euler angles
-     (a.k.a. Tait–Bryan angles) either uppercase or lowercase or mixed
-     (e.g. 'xyz', 'XYZ', 'XyZ', 'ZYX', 'zyx', 'Zyx', etc...).
-     or it will raise ValueError.
-
-    Note: ``quaternion`` is normalized in function.
+    (a.k.a. Tait–Bryan angles) either uppercase or lowercase or mixed
+    (e.g. 'xyz', 'XYZ', 'XyZ', 'ZYX', 'zyx', 'Zyx', etc...).
+    or it will raise ValueError.
 
     Note: in the output both of ``yaw`` and ``roll`` are between [-pi, pi],
-     and ``pitch`` is between [-pi/2, pi/2].
+    and ``pitch`` is between [-pi/2, pi/2] all in radians.
     """
-    x, y, z, w = tuple(vector_normalize(quaternion))
     ## Doubles conversion: Quaternion -> Matrix 3x3 -> Euler Angles.
+    x, y, z, w = quaternion
     x_2, y_2, z_2, w_2 = x ** 2, y ** 2, z ** 2, w ** 2
-    ##
     x_y, x_z, x_w = x * y, x * z, x * w
     y_z, y_w = y * z, y * w
     z_w = z * w
     inv = 1 / (x_2 + y_2 + z_2 + w_2)
     ## get function from ``math``
     atan2, asin = math.atan2, math.asin
-    ## Start X
     if order == "XYZ":
         return (atan2(-2.0 * (y_z - x_w) * inv, (-x_2 - y_2 + z_2 + w_2) * inv),
                 asin(max(-1, min(2.0 * (x_z + y_w) * inv, 1))),
@@ -2033,7 +1968,6 @@ def euler_from_quaternion(quaternion, order):
         return (atan2(2.0 * (y_z + x_w) * inv, (-x_2 + y_2 - z_2 + w_2) * inv),
                 asin(max(-1, min(-2.0 * (x_y - z_w) * inv, 1))),
                 atan2(2.0 * (x_z + y_w) * inv, (x_2 - y_2 - z_2 + w_2) * inv))
-    ## Start Y
     elif order == "YXZ":
         return (atan2(2.0 * (x_z + y_w) * inv, (-x_2 - y_2 + z_2 + w_2) * inv),
                 asin(max(-1, min(-2.0 * (y_z - x_w) * inv, 1))),
@@ -2042,7 +1976,6 @@ def euler_from_quaternion(quaternion, order):
         return (atan2(-2.0 * (x_z - y_w) * inv, (x_2 - y_2 - z_2 + w_2) * inv),
                 asin(max(-1, min(2.0 * (x_y + z_w) * inv, 1))),
                 atan2(-2.0 * (y_z - x_w) * inv, (-x_2 + y_2 - z_2 + w_2) * inv))
-    ## Start Z
     elif order == "ZYX":
         return (atan2(2.0 * (x_y + z_w) * inv, (x_2 - y_2 - z_2 + w_2) * inv),
                 asin(max(-1, min(-2.0 * (x_z - y_w) * inv, 1))),
@@ -2054,38 +1987,33 @@ def euler_from_quaternion(quaternion, order):
 
 
 def euler_from_axis_angle(axis, angle, order):
-    """Convert Axis (x, y, z) and angle (in radians) To Euler angles.
-     Return Euler angles as Tuple (yaw, pitch, roll) (all in radians).
+    """Return Euler Angle (yaw, pitch, roll) as Tuple from Axis and Angle
+    (in radians).
 
     Warning: be Careful about ZeroDivision in case ``axis`` Equal To 0.
 
     Warning: ``order`` must be string for order axis rotation for Euler angles
-     (a.k.a. Tait–Bryan angles) either uppercase or lowercase or mixed
-     (e.g. 'xyz', 'XYZ', 'XyZ', 'ZYX', 'zyx', 'Zyx', etc...).
-     or it will raise ValueError.
-
-    Note: ``axis`` is normalized in function.
+    (a.k.a. Tait–Bryan angles) either uppercase or lowercase or mixed
+    (e.g. 'xyz', 'XYZ', 'XyZ', 'ZYX', 'zyx', 'Zyx', etc...).
+    or it will raise ValueError.
 
     Note: in the output both of ``yaw`` and ``roll`` are between [-pi, pi],
-     and ``pitch`` is between [-pi/2, pi/2].
+    and ``pitch`` is between [-pi/2, pi/2] all in radians.
     """
+    ## Doubles conversion: Axis angle -> Quaternion -> Euler Angles
     order = order.upper()
     check_is_order_euler_supported(order)
-    ## Doubles conversion: Axis angle -> Quaternion -> Euler Angles
-    angle = ((angle % tau) / 2)
+    angle = (angle % tau) / 2
     sin_angle = math.sin(angle)
+    x, y, z = [n * sin_angle for n in axis]
     w = math.cos(angle)
-    axis = tuple(vector_normalize(axis))
-    x, y, z = (axis[0] * sin_angle, axis[1] * sin_angle, axis[2] * sin_angle)
     x_2, y_2, z_2, w_2 = x ** 2, y ** 2, z ** 2, w ** 2
-    ##
     x_y, x_z, x_w = x * y, x * z, x * w
     y_z, y_w = y * z, y * w
     z_w = z * w
     inv = 1 / (x_2 + y_2 + z_2 + w_2)
     ## get function from ``math``
     atan2, asin = math.atan2, math.asin
-    ## Start X
     if order == "XYZ":
         return (atan2(-2.0 * (y_z - x_w) * inv, (-x_2 - y_2 + z_2 + w_2) * inv),
                 asin(max(-1, min(2.0 * (x_z + y_w) * inv, 1))),
@@ -2094,7 +2022,6 @@ def euler_from_axis_angle(axis, angle, order):
         return (atan2(2.0 * (y_z + x_w) * inv, (-x_2 + y_2 - z_2 + w_2) * inv),
                 asin(max(-1, min(-2.0 * (x_y - z_w) * inv, 1))),
                 atan2(2.0 * (x_z + y_w) * inv, (x_2 - y_2 - z_2 + w_2) * inv))
-    ## Start Y
     elif order == "YXZ":
         return (atan2(2.0 * (x_z + y_w) * inv, (-x_2 - y_2 + z_2 + w_2) * inv),
                 asin(max(-1, min(-2.0 * (y_z - x_w) * inv, 1))),
@@ -2103,7 +2030,6 @@ def euler_from_axis_angle(axis, angle, order):
         return (atan2(-2.0 * (x_z - y_w) * inv, (x_2 - y_2 - z_2 + w_2) * inv),
                 asin(max(-1, min(2.0 * (x_y + z_w) * inv, 1))),
                 atan2(-2.0 * (y_z - x_w) * inv, (-x_2 + y_2 - z_2 + w_2) * inv))
-    ## Start Z
     elif order == "ZYX":
         return (atan2(2.0 * (x_y + z_w) * inv, (x_2 - y_2 - z_2 + w_2) * inv),
                 asin(max(-1, min(-2.0 * (x_z - y_w) * inv, 1))),
@@ -2115,26 +2041,23 @@ def euler_from_axis_angle(axis, angle, order):
 
 
 def euler_from_euler(yaw, pitch, roll, input_order, output_order):
-    """Convert Euler Angles from input order To Euler Angles from output order.
-     Return Euler angles as Tuple (yaw, pitch, roll) (all in radians).
+    """Return Euler Angle (yaw, pitch, roll) as Tuple from another Euler Angle
+    (all in radians).
 
-    Warning: all of input ``yaw`` and ``pitch`` and ``roll`` all in radians.
-     also be Careful about Gimbal Lock.
+    Warning: Be Careful about Gimbal Lock.
 
     Warning: ``input_order`` and ``output_order`` must be string for order axis
-     rotation for Euler Angles (a.k.a. Tait–Bryan angles) either uppercase or
-     lowercase or mixed (e.g. 'xyz', 'XYZ', 'XyZ', 'ZYX', 'zyx', 'Zyx', etc...).
-     or it will raise ValueError.
+    rotation for Euler Angles (a.k.a. Tait–Bryan angles) either uppercase or
+    lowercase or mixed (e.g. 'xyz', 'XYZ', 'XyZ', 'ZYX', 'zyx', 'Zyx', etc...).
+    or it will raise ValueError.
     """
-    input_order = input_order.upper()
-    output_order = output_order.upper()
+    ## Doubles conversion: Euler Angles -> Matrix 3x3 -> Euler Angles
+    input_order, output_order = input_order.upper(), output_order.upper()
     check_is_order_euler_supported(input_order)
     check_is_order_euler_supported(output_order)
-    ## Doubles conversion: Euler Angles -> Matrix 3x3 -> Euler Angles
     c_y, s_y = math.cos(yaw), math.sin(yaw)
     c_p, s_p = math.cos(pitch), math.sin(pitch)
     c_r, s_r = math.cos(roll), math.sin(roll)
-    ## Start X
     if input_order == "XYZ":
         matrix_3x3 = [[c_p * c_r, -c_p * s_r, s_p],
                       [(c_y * s_r) + (s_y * s_p * c_r),
@@ -2147,7 +2070,6 @@ def euler_from_euler(yaw, pitch, roll, input_order, output_order):
                        (c_y * s_p * s_r) - (s_y * c_r)],
                       [(s_y * s_p * c_r) - (c_y * s_r), s_y * c_p,
                        (s_y * s_p * s_r) + (c_y * c_r)]]
-    ## Start Y
     elif input_order == "YXZ":
         matrix_3x3 = [
             [(s_y * s_p * s_r) + (c_y * c_r), (s_y * s_p * c_r) - (c_y * s_r),
@@ -2160,14 +2082,13 @@ def euler_from_euler(yaw, pitch, roll, input_order, output_order):
                       [s_p, c_p * c_r, -c_p * s_r],
                       [-s_y * c_p, (c_y * s_r) + (s_y * s_p * c_r),
                        (c_y * c_r) - (s_y * s_p * s_r)]]
-    ## Start Z
     elif input_order == "ZYX":
         matrix_3x3 = [[c_y * c_p, (c_y * s_p * s_r) - (s_y * c_r),
                        (c_y * s_p * c_r) + (s_y * s_r)],
                       [c_y * c_p, (s_y * s_p * s_r) + (c_y * c_r),
                        (s_y * s_p * c_r) - (c_y * s_r)],
                       [-s_p, c_p * s_r, c_p * c_r]]
-    else:  # ZXY
+    else:  # input_order == ZXY
         matrix_3x3 = [[(c_y * c_r) - (s_y * s_p * s_r), -s_y * c_p,
                        (c_y * s_r) + (s_y * s_p * c_r)],
                       [(s_y * c_r) + (c_y * s_p * s_r), c_y * c_p,
@@ -2179,38 +2100,34 @@ def euler_from_euler(yaw, pitch, roll, input_order, output_order):
     a2_0, a2_1, a2_2 = matrix_3x3[2]
     ## get function from ``math``
     atan2, asin = math.atan2, math.asin
-    ## Start X
     if output_order == "XYZ":
         pitch_value = max(-1, min(a0_2, 1))
         return atan2(-a1_2, a2_2), asin(pitch_value), atan2(-a0_1, a0_0)
     elif output_order == "XZY":
         pitch_value = max(-1, min(-a0_1, 1))
         return atan2(a2_1, a1_1), asin(pitch_value), atan2(a0_2, a0_0)
-    ## Start Y
     elif output_order == "YXZ":
         pitch_value = max(-1, min(-a1_2, 1))
         return atan2(a0_2, a2_2), asin(pitch_value), atan2(a1_0, a1_1)
     elif output_order == "YZX":
         pitch_value = max(-1, min(a1_0, 1))
         return atan2(-a2_0, a0_0), asin(pitch_value), atan2(-a1_2, a1_1)
-    ## Start Z
     elif output_order == "ZYX":
         pitch_value = max(-1, min(-a2_0, 1))
         return atan2(a1_0, a0_0), asin(pitch_value), atan2(a2_1, a2_2)
-    else:  # ZXY
+    else:  # output_order == ZXY
         pitch_value = max(-1, min(a2_1, 1))
         return atan2(-a0_1, a1_1), asin(pitch_value), atan2(-a2_0, a2_2)
 
 
 ############################## Vector4/Quaternion ##############################
 def quaternion_identity():
-    """Return Tuple of Quaternion (a.k.a. Vector4) (x=0, y=0, z=0, w=1)."""
+    """Return identity of Quaternion (a.k.a. Vector4) as Tuple."""
     return 0, 0, 0, 1
 
 
 def quaternion_multiply(q1, q2):
-    """Multiplication between 2 Quaternions (a.k.a. Vector4).
-     Return Result as Tuple (x, y, z, w).
+    """Return Multiplication between 2 Quaternions (a.k.a. Vector4) as Tuple.
 
     Examples:
 
@@ -2235,8 +2152,7 @@ def quaternion_multiply(q1, q2):
 
 
 def quaternion_mul_quaternions(*quaternions):
-    """Multiplication between Quaternions (a.k.a. Vector4).
-     Return Result as Tuple (x, y, z, w).
+    """Return Multiplication between Quaternions (a.k.a. Vector4) as Tuple.
 
     Examples:
 
@@ -2260,37 +2176,25 @@ def quaternion_mul_quaternions(*quaternions):
 
 
 def quaternion_opposite(quaternion):
-    """Return opposite rotation of Quaternion (-x, -y, -z, w) as a Tuple."""
+    """Return opposite rotation of Quaternion (-x, -y, -z, w) as Tuple."""
     return -quaternion[0], -quaternion[1], -quaternion[2], quaternion[3]
 
 
 def quaternion_from_axis_angle(axis, angle):
-    """Convert axis (x, y, z) and angle (in radians) To Quaternion.
-     Return Quaternion (x, y, z, w) as a Tuple.
-
-    Note: ``axis`` is normalized in function.
-    """
+    """Return Quaternion (x, y, z, w) as Tuple from Axis and Angle."""
     angle = (angle % tau) / 2
     sin_angle = math.sin(angle)
-    magnitude_sq = sum(map(lambda x1: x1 ** 2, axis))
-    if magnitude_sq:
-        x, y, z = [(v / (magnitude_sq ** 0.5)) * sin_angle for v in axis]
-    else:
-        x, y, z = [v * sin_angle for v in axis]
-    ##
+    x, y, z = [v * sin_angle for v in axis]
     return x, y, z, math.cos(angle)
 
 
 def quaternion_from_euler(yaw, pitch, roll, order):
-    """Convert Euler angles (yaw, pitch, roll) (all in radians) To Quaternion.
-     Return Quaternion (a.k.a. Vector4) as Tuple (x, y, z, w).
-
-    Warning: ``yaw`` and ``pitch`` and ``roll`` all Must be in radians.
+    """Return Quaternion (x, y, z, w) as Tuple from Euler Angle (in radians).
 
     Warning: ``order`` must be string for order axis rotation for Euler angles
-     (a.k.a. Tait–Bryan angles) either uppercase or lowercase or mixed
-     (e.g. 'xyz', 'XYZ', 'XyZ', 'ZYX', 'zyx', 'Zyx', etc...).
-     or it will raise ValueError.
+    (a.k.a. Tait–Bryan angles) either uppercase or lowercase or mixed
+    (e.g. 'xyz', 'XYZ', 'XyZ', 'ZYX', 'zyx', 'Zyx', etc...).
+    or it will raise ValueError.
     """
     order = order.upper()
     check_is_order_euler_supported(order)
@@ -2298,17 +2202,14 @@ def quaternion_from_euler(yaw, pitch, roll, order):
     qx = lambda angle: (math.sin(angle), 0, 0, math.cos(angle))
     qy = lambda angle: (0, math.sin(angle), 0, math.cos(angle))
     qz = lambda angle: (0, 0, math.sin(angle), math.cos(angle))
-    #### Start X
     if order == "XYZ":
         return quaternion_mul_quaternions(qx(yaw), qy(pitch), qz(roll))
     elif order == "XZY":
         return quaternion_mul_quaternions(qx(yaw), qz(pitch), qy(roll))
-    #### Start Y
     elif order == "YXZ":
         return quaternion_mul_quaternions(qy(yaw), qx(pitch), qz(roll))
     elif order == "YZX":
         return quaternion_mul_quaternions(qy(yaw), qz(pitch), qx(roll))
-    #### Start Z
     elif order == "ZXY":
         return quaternion_mul_quaternions(qz(yaw), qx(pitch), qy(roll))
     else:  # ZYX
@@ -2316,15 +2217,10 @@ def quaternion_from_euler(yaw, pitch, roll, order):
 
 
 def quaternion_from_matrix_3x3(any_matrix_3x3):
-    """Convert a Matrix (3x3) To Quaternion.
-     Return A Quaternion as Tuple (x, y, z, w) with the Matrix's rotation.
-
-    Note: ``any_matrix_3x3`` is Not normalized in function.
-    """
+    """Return Quaternion (x, y, z, w) as Tuple from Matrix 3x3."""
     a0_0, a0_1, a0_2 = any_matrix_3x3[0]
     a1_0, a1_1, a1_2 = any_matrix_3x3[1]
     a2_0, a2_1, a2_2 = any_matrix_3x3[2]
-    ##
     trace = a0_0 + a1_1 + a2_2
     if trace > 0:
         s = 0.5 / (trace + 1.0) ** 0.5
@@ -2350,16 +2246,13 @@ def quaternion_from_matrix_3x3(any_matrix_3x3):
         qy = (a1_2 + a2_1) / s
         qz = 0.25 * s
         qw = (a1_0 - a0_1) / s
-    ##
     return qx, qy, qz, qw
 
 
 #################################### Matrix ####################################
 def matrix_getitem(any_matrix, index):
     """Return items of Any Matrix from index (integer Or slice) Or
-     Tuple of 2 index (int Or/And slice).
-
-    Info: this function is similar to how NumPy array works.
+    Tuple of 2 index (int Or/And slice). similar to how NumPy array works.
 
     Examples:
 
@@ -2393,19 +2286,15 @@ def matrix_getitem(any_matrix, index):
                 item = any_matrix[index1][index2]
                 if isinstance(item, Iterable):
                     return iter(item)
-                else:  # got one item
-                    return item
-        else:  # first index are slice
-            return map(lambda v: v[index2], any_matrix[index1])
-    elif isinstance(index, slice):
-        return map(lambda v: [x for x in v], any_matrix[index])  # deepcopy
+                return item  # got one item
+        ## first index are slice
+        return map(lambda v: v[index2], any_matrix[index1])
     return iter(any_matrix[index])
 
 
 def _matrix_setitem_from_index(any_matrix, index, new_value):
     """Return a new Matrix after changes from an index (int or slice).
-
-    Info: this allows to use matrix like NumPy array :].
+    similar to how NumPy array works. :]
 
     Examples:
 
@@ -2470,7 +2359,7 @@ def _matrix_setitem_from_index(any_matrix, index, new_value):
                 is_1_row = (length_value == 1 and columns_value == num_columns)
                 is_1_col = (length_value == num_columns and columns_value == 1)
                 ##### check
-                if is_1_row or is_1_col:
+                if not (is_1_row or is_1_col):
                     valid_sizes = "(1x%i) or (%ix1)" % ((num_columns,) * 2)
                     got = "(%ix%i) `%s`" % (length_value, columns_value,
                                             str(new_value))
@@ -2505,9 +2394,7 @@ def _matrix_setitem_from_index(any_matrix, index, new_value):
 
 def _matrix_setitem_from_tuple(any_matrix, tuple_index, new_value):
     """Return a new Matrix after changing values from tuple of 2 index
-     (int Or/And slices).
-
-    Info: this allows to use matrix like NumPy array :].
+     (int Or/And slices). similar to how NumPy array works. :]
 
     Examples:
 
@@ -2635,9 +2522,8 @@ def _matrix_setitem_from_tuple(any_matrix, tuple_index, new_value):
 
 def matrix_setitem(any_matrix, index, new_value):
     """Return a new Matrix after changing values from index (integer Or slice)
-     tuple of 2 index (integers Or/And slices).
-
-    Info: this allows to use matrix like NumPy array :].
+    tuple of 2 index (integers Or/And slices).
+    similar to how NumPy array works. :]
 
     Examples:
 
@@ -2710,27 +2596,27 @@ def matrix_setitem(any_matrix, index, new_value):
     return _matrix_setitem_from_index(any_matrix, index, new_value)
 
 
-def string_matrix(any_matrix):
-    """make string of Any Matrix (Sequence of Sequences of Numbers) better.
+def string_matrix(str_matrix):
+    """Return string of Any Matrix with Slite changes. :]
 
     Examples:
 
     >>> matrix1 = [[1, 2, 3], [4, 5, 6]]
-    >>> print(string_matrix(matrix1))
+    >>> print(string_matrix(str(matrix1)))
     [[1, 2, 3],
      [4, 5, 6]]
     >>> matrix2 = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
-    >>> print(string_matrix(matrix2))
+    >>> print(string_matrix(str(matrix2)))
     [[1, 0, 0, 0],
      [0, 1, 0, 0],
      [0, 0, 1, 0],
      [0, 0, 0, 1]]
     """
-    return str(any_matrix).replace("],", "],\n")
+    return str_matrix.replace("],", "],\n")
 
 
 def string_format_matrix(any_matrix, format_spec):
-    """make string format of Any Matrix (Sequence of Sequences of Numbers).
+    """Return Formated string of Any Matrix.
 
     Examples:
 
@@ -2750,14 +2636,13 @@ def string_format_matrix(any_matrix, format_spec):
 
 
 def size_matrix(any_matrix):
-    """Return size of any Matrix in a Tuple (Rows, Columns)."""
+    """Return size of any Matrix as Tuple (Rows, Columns)."""
     return len(any_matrix), len(any_matrix[0])
 
 
 def trace_matrix(any_matrix):
     """Return trace of any Matrix.
-     The "trace" in linear algebra is sum of the values diagonally on Matrix.
-     (like: a0_0 + a1_1 + a2_2 + ...)
+    The Trace in linear algebra is sum of the values diagonally on Matrix.
 
     Info: https://en.wikipedia.org/wiki/Trace_(linear_algebra)
 
@@ -2782,27 +2667,44 @@ def determinant_matrix(any_matrix):
     Info: Using Cofactor expansion formula (recursive).
 
     Info: https://en.wikipedia.org/wiki/Determinant
+
+    Examples:
+
+    >>> m1 = [[1, 2], [3, 4]]
+    >>> print(determinant_matrix(m1))
+    -2
+    >>> m2 = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+    >>> print(determinant_matrix(m2))
+    0
+    >>> m3 = [[6, 1, 1], [4, -2, 5], [2, 8, 7]]
+    >>> print(determinant_matrix(m3))
+    -306
+    >>> m4 = [[6, 1, 1, -1], [4.2, -2, 5, 0], [2, 8, 7, 10], [-18, 2, -9, 1]]
+    >>> print(determinant_matrix(m4))
+    607.0
     """
-    num_rows = len(any_matrix)
-    num_columns = len(any_matrix[0])
     check_is_square_matrix(any_matrix)
-    if num_rows == 1:
+    length = len(any_matrix)  # num rows == num columns
+    if length == 1:
         return any_matrix[0][0]
-    elif num_rows == 2:
-        return ((any_matrix[0][0] * any_matrix[1][1]) - (
-                any_matrix[0][1] * any_matrix[1][0]))
-    c_func = lambda j: pow(-1, j) * determinant_matrix(
-        [merge_iterables(v[:j], v[j + 1:]) for v in any_matrix[1:]])
-    ## remove first row and column j
-    return sum(map(lambda column: any_matrix[0][column] * c_func(column),
-                   range(num_columns)))
+    elif length == 2:
+        a, b = any_matrix[0]
+        c, d = any_matrix[1]
+        return (a * d) - (b * c)
+    ## remove first row and column ``c``  # TODO USE BETTER METHOD >:C
+    c_func = lambda n: determinant_matrix(
+        [[any_matrix[i][j] for j in range(length) if j != n]
+         for i in range(1, length)])
+    return sum(map(
+        lambda index: pow(-1, index) * any_matrix[0][index] * c_func(index),
+        range(length)))
 
 
 def matrix_from_vector(vector, size):
-    """convert Any Vector To a Matrix size of MxN (rows x columns).
+    """Return Matrix from Vector with specified size.
 
     Warning: ``vector`` Must have same length of `rows * columns`.
-     Or it will raise IndexError.
+    Or it will raise IndexError.
 
     Examples:
 
@@ -2849,7 +2751,7 @@ def matrix_identity(n):
     """
     ##### check
     if n <= 0 or not isinstance(n, int):
-        raise ValueError("Expect a Positive integer (>0), got: `%s`" % n)
+        raise ValueError("Expect a Positive integer (>0), got: %s" % n)
     ##### end check
     return map(lambda i: [int(i == j) for j in range(n)], range(n))
 
@@ -2864,17 +2766,17 @@ def matrix_adjugate(any_matrix):
     num_rows = len(any_matrix)
     num_columns = len(any_matrix[0])
     check_is_square_matrix(any_matrix)
-    c_func = lambda i, j: pow(-1, i + j) * determinant_matrix(
-        [merge_iterables(v[:j], v[j + 1:]) for v in
-         merge_iterables(any_matrix[:i], any_matrix[i + 1:])])
-    ## remove row i and column j.
+    ## remove row ``r`` and column ``c``.  # TODO HEERE TOOO >:C
+    c_func = lambda r, c: pow(-1, r + c) * determinant_matrix(
+        [[any_matrix[i][j] for j in range(num_columns) if j != c]
+         for i in range(num_rows) if i != r])
     return map(lambda column: [c_func(row, column) for row in range(num_rows)],
                range(num_columns))
 
 
 def matrix_transpose(any_matrix):
     """Return transposed Matrix.
-     The "transpose" a Matrix is swap the rows with columns.
+    The "transpose" a Matrix is swap the rows with its columns.
 
     Info: https://www.mathsisfun.com/algebra/matrix-introduction.html
 
@@ -2905,67 +2807,67 @@ def matrix_inv(any_matrix):
     ##### check
     check_is_square_matrix(any_matrix)
     if det == 0:
-        raise ValueError(("Matrix is singular (det = 0), no inverse exists"
-                          " of `%s`") % str(any_matrix))
+        raise ValueError("Matrix is singular (determinant=0) no inverse exist.")
     ##### end check
     return map(lambda row: [(column / det) for column in row],
                matrix_adjugate(any_matrix))
 
 
 def matrix_clamp_values(any_matrix, min_value, max_value):
-    """Return Matrix after Clamp all Numbers (float or integer)."""
+    """Return Clamp of Matrix."""
     return map(lambda row: [max(min_value, min(c, max_value)) for c in row],
                any_matrix)
 
 
 def matrix_clamp_vectors(any_matrix, min_vector, max_vector):
-    """Return Matrix after Clamp all Numbers (float or integer) with vectors.
+    """Return Clamp of Matrix using Vectors.
 
     Warning: in case length vectors is Not Equal To number column of Matrix.
     it will raise IndexError.
     """
     check_is_length_obj(len(any_matrix[0]), min_vector)
     check_is_length_obj(len(any_matrix[0]), max_vector)
-    return map(lambda row: list(map(lambda c, min_c, max_c: max(min_c, min(c, max_c)),
-                                    row, min_vector, max_vector)), any_matrix)
+    func_clamp = lambda n, min_n, max_n: max(min_n, min(n, max_n))
+    return map(lambda row: list(map(func_clamp, row, min_vector, max_vector)),
+               any_matrix)
 
 
 def matrix_clamp_matrices(any_matrix, min_matrix, max_matrix):
-    """Return Matrix after Clamp all Numbers (float or integer) with vectors.
+    """Return Clamp of Matrix using Matrices.
 
-    Warning: in case length vectors is Not Equal To number column of Matrix.
-    it will raise IndexError.
+    Warning: in case Matrices don't have same size. it will raise IndexError.
     """
     size_mat = (len(any_matrix), len(any_matrix[0]))
     check_is_size_matrix(size_mat, min_matrix)
     check_is_size_matrix(size_mat, max_matrix)
-    return map(lambda row, min_row, max_row: list(
-        map(lambda c, min_c, max_c: max(min_c, min(c, max_c)),
-            row, min_row, max_row)), any_matrix, min_matrix, max_matrix)
+    func_clamp = lambda n, min_n, max_n: max(min_n, min(n, max_n))
+    return map(lambda row, min_row, max_row: list(map(func_clamp, row, min_row,
+                                                      max_row)),
+               any_matrix, min_matrix, max_matrix)
 
 
 def matrix_round(any_matrix, ndigits=None):
-    """Return Matrix after round all Numbers (float or integer)."""
+    """Return Round Matrix."""
     return map(lambda row: [round(c, ndigits=ndigits) for c in row], any_matrix)
 
 
 def matrix_ceil(any_matrix):
-    """Return Matrix after ceil all Numbers (float or integer)."""
+    """Return Ceil of Matrix."""
     return map(lambda row: [math.ceil(c) for c in row], any_matrix)
 
 
 def matrix_floor(any_matrix):
-    """Return Matrix after floor all Numbers (float or integer)."""
+    """Return Floor of Matrix."""
     return map(lambda row: [math.floor(c) for c in row], any_matrix)
 
 
 def matrix_trunc(any_matrix):
-    """Return Matrix after trunc all Numbers (float or integer)."""
+    """Return Truncates Matrix."""
     return map(lambda row: [math.trunc(c) for c in row], any_matrix)
 
 
 def matrix_negative(any_matrix):
-    """Return Matrix change sign of all Numbers (float or integer).
+    """Return Negative (change sign) Matrix.
 
     Info: https://www.mathsisfun.com/algebra/matrix-introduction.html
 
@@ -2975,14 +2877,14 @@ def matrix_negative(any_matrix):
     >>> print(list(matrix_negative(m1)))
     [[-3, -8], [-4, -6]]
     >>> m2 = [[2, -1, 4], [0, 13, -1]]
-    >>> print(list(matrix_negative(m2)))  # Note: -0 is same as 0
+    >>> print(list(matrix_negative(m2)))
     [[-2, 1, -4], [0, -13, 1]]
     """
     return map(lambda row: [-column for column in row], any_matrix)
 
 
 def matrix_abs(any_matrix):
-    """Return absolute of any Matrix.
+    """Return absolute Matrix.
 
     Examples:
 
@@ -2990,7 +2892,7 @@ def matrix_abs(any_matrix):
     >>> print(list(matrix_abs(m1)))
     [[3, 8.1], [4, 6]]
     >>> m2 = [[2, -1, 4], [0, 13, -1]]
-    >>> print(list(matrix_abs(m2)))  #Note: -0 is same as 0
+    >>> print(list(matrix_abs(m2)))
     [[2, 1, 4], [0, 13, 1]]
     """
     return map(lambda row: [abs(column) for column in row], any_matrix)
@@ -3066,7 +2968,7 @@ def matrix_mul_matrix(matrix1, matrix2):
     """Multiplication between 2 Matrices.
 
     Warning: First Matrix Must have same Number of Row be same as Number of
-     Columns of Second Matrix. Or it will raise IndexError.
+    Columns of Second Matrix. Or it will raise IndexError.
 
     Info: https://www.mathsisfun.com/algebra/matrix-multiplying.html
 
@@ -3128,11 +3030,10 @@ def matrix_mul_value(value, any_matrix):
 def matrix_truediv_matrix(any_matrix1, any_matrix2):
     """True Division between 2 Matrices.
 
-    Warning: ``any_matrix1`` and ``any_matrix2`` Must have same size.
-     Or it will raise IndexError.
+    Warning: if matrices Don't have same size. it will raise IndexError.
 
     Warning: ``any_matrix2`` Must NOT be singular (don't have inverse)
-     that is in case its determinant Equal To 0. it will raise ValueError.
+    that is in case its determinant Equal To 0. it will raise ValueError.
 
     Info: https://www.mathsisfun.com/algebra/matrix-introduction.html
 
@@ -3155,254 +3056,281 @@ def matrix_truediv_matrix(any_matrix1, any_matrix2):
     return matrix_mul_matrix(any_matrix1, list(matrix_inv(any_matrix2)))
 
 
+############################# Matrix 2x2
+def matrix_2x2_from_scale(scale_v2):
+    """Return identity Matrix (2x2) as List with scale."""
+    return [[scale_v2[0], 0], [0, scale_v2[1]]]
+
+
+def matrix_2x2_from_direction_scale(direction_v2, scale):
+    """Return scaling Matrix (2x2) as List from direction and scale."""
+    x, y = direction_v2
+    scale -= 1
+    scale_x_y = scale * x * y
+    return [[1 + (scale * x * x), scale_x_y], [scale_x_y, 1 + (scale * y * y)]]
+
+
 ############################# Matrix 3x3
 def matrix_3x3_from_x_rotation(angle, transpose=False):
-    """Creates a Matrix with the specified rotation about the X-axis.
-     Return A Matrix (3x3) with the rotation about the X-axis (but as a List).
+    """Return Matrix (3x3) as List from Angle (in radians) rotation in X-axis.
 
-    Note: ``angle`` is angle of rotation (in radians) in X-axis.
-
-    Note: ``transpose`` (by default False)
-    | * if it's False, the result of Matrix (3x3) will be:
-    | [[1,         0,          0],
-    |  [0, cos_angle, -sin_angle],
-    |  [0, sin_angle,  cos_angle]]
-    | * If it's True, the result of Matrix (3x3) will be:
-    | [[1,          0,          0],
-    |  [0,  cos_angle,  sin_angle],
-    |  [0, -sin_angle,  cos_angle]]
+    Note: if ``transpose`` is False (default), result will be:
+     [[1,         0,          0],
+      [0, cos(angle), -sin(angle)],
+      [0, sin(angle),  cos(angle)]]
+    if ``transpose`` is True, Return transpose of it.
     """
-    cos_angle = math.cos(angle)
-    sin_angle = math.sin(angle)
+    c_angle, s_angle = math.cos(angle), math.sin(angle)
     if transpose:
-        return [[1, 0, 0], [0, cos_angle, sin_angle],
-                [0, -sin_angle, cos_angle]]
-    else:
-        return [[1, 0, 0], [0, cos_angle, -sin_angle],
-                [0, sin_angle, cos_angle]]
+        return [[1, 0, 0], [0, c_angle, s_angle], [0, -s_angle, c_angle]]
+    return [[1, 0, 0], [0, c_angle, -s_angle], [0, s_angle, c_angle]]
 
 
 def matrix_3x3_from_y_rotation(angle, transpose=False):
-    """Creates a Matrix with the specified rotation about the Y-axis.
-     Return A Matrix (3x3) with the rotation about the Y-axis (but as a List).
+    """Return Matrix (3x3) as List from Angle (in radians) rotation in Y-axis.
 
-    Note: ``angle`` is angle of rotation (in radians) in Y-axis.
-
-    Note: ``transpose`` (by default False)
-    | * if it's False, the result Matrix (3x3) will be:
-    | [[ cos_angle,  0,  sin_angle],
-    |  [         0,  1,          0],
-    |  [-sin_angle,  0,  cos_angle]]
-    | * if it's True, the result Matrix (3x3) will be:
-    | [[cos_angle,  0, -sin_angle],
-    |  [        0,  1,          0],
-    |  [sin_angle,  0,  cos_angle]]
+    Note: if ``transpose`` is False (default), result will be:
+     [[ cos(angle),  0,  sin(angle)],
+      [         0,  1,          0],
+      [-sin(angle),  0,  cos(angle)]]
+    if ``transpose`` is True, Return transpose of it.
     """
-    cos_angle = math.cos(angle)
-    sin_angle = math.sin(angle)
+    c_angle, s_angle = math.cos(angle), math.sin(angle)
     if transpose:
-        return [[cos_angle, 0, -sin_angle], [0, 1, 0],
-                [sin_angle, 0, cos_angle]]
-    else:
-        return [[cos_angle, 0, sin_angle], [0, 1, 0],
-                [-sin_angle, 0, cos_angle]]
+        return [[c_angle, 0, -s_angle], [0, 1, 0], [s_angle, 0, c_angle]]
+    return [[c_angle, 0, s_angle], [0, 1, 0], [-s_angle, 0, c_angle]]
 
 
 def matrix_3x3_from_z_rotation(angle, transpose=False):
-    """Creates a Matrix with the specified rotation about the Z-axis.
-     Return A Matrix (3x3) with the rotation about the Z-axis (but as a List).
+    """Return Matrix (3x3) as List from Angle (in radians) rotation in Z-axis.
 
-    Note: ``angle`` is angle of rotation (in radians) in Z-axis.
-
-    Note: ``transpose`` (by default False)
-    | * if it's False, the result Matrix (3x3) will be:
-    | [[cos_angle, -sin_angle,  0],
-    |  [sin_angle,  cos_angle,  0],
-    |  [        0,          0,  1]]
-    | * if it's True, the result Matrix (3x3) will be:
-    | [[ cos_angle,  sin_angle,  0],
-    |  [-sin_angle,  cos_angle,  0],
-    |  [         0,          0,  1]]
+    Note: if ``transpose`` is False (default), result will be:
+     [[cos(angle), -sin(angle),  0],
+     [sin(angle),  cos(angle),  0],
+     [        0,          0,  1]]
+    if ``transpose`` is True, Return transpose of it.
     """
-    cos_angle = math.cos(angle)
-    sin_angle = math.sin(angle)
+    c_angle, s_angle = math.cos(angle), math.sin(angle)
     if transpose:
-        return [[cos_angle, sin_angle, 0], [-sin_angle, cos_angle, 0],
-                [0, 0, 1]]
-    else:
-        return [[cos_angle, -sin_angle, 0], [sin_angle, cos_angle, 0],
-                [0, 0, 1]]
+        return [[c_angle, s_angle, 0], [-s_angle, c_angle, 0], [0, 0, 1]]
+    return [[c_angle, -s_angle, 0], [s_angle, c_angle, 0], [0, 0, 1]]
 
 
 def matrix_3x3_from_euler(yaw, pitch, roll, order):
-    """Convert Euler Angles (yaw, pitch, roll) To Matrix (3x3).
-     Return A Matrix (3x3) as List.
+    """Return Matrix (3x3) as List from Euler Angles (yaw, pitch, roll)
+    in radians.
 
-    Warning: ``yaw`` and ``pitch`` and ``roll`` all in radians.
-     also be Careful about Gimbal Lock.
+    Warning: Be Careful about Gimbal Lock.
 
     Warning: ``order`` must be string for order axis rotation for Euler angles
-     (a.k.a. Tait–Bryan angles) either uppercase or lowercase or mixed
-     (e.g. 'xyz', 'XYZ', 'XyZ', 'ZYX', 'zyx', 'Zyx', etc...).
-     or it will raise ValueError.
+    (a.k.a. Tait–Bryan angles) either uppercase or lowercase or mixed
+    (e.g. 'xyz', 'XYZ', 'XyZ', 'ZYX', 'zyx', 'Zyx', etc...).
+    or it will raise ValueError.
     """
+    ## Info: https://en.wikipedia.org/wiki/Euler_angles#Rotation_matrix
     order = order.upper()
     check_is_order_euler_supported(order)
-    gimbal_lock = isclose(pitch % pi / 2, 0, abs_tol=epsilon)
-    pitch = pitch if not gimbal_lock else math.copysign(pi / 2, pitch)
-    c_y, s_y = math.cos(yaw), math.sin(yaw)
-    c_p, s_p = math.cos(pitch), math.sin(pitch)
-    c_r, s_r = math.cos(roll), math.sin(roll)
-    ## Start X
+    if isclose(pitch % (pi / 2), 0, abs_tol=epsilon):  # Gimbal Lock
+        pitch = math.copysign(pi / 2, pitch)
+    cy, sy = math.cos(yaw), math.sin(yaw)
+    cp, sp = math.cos(pitch), math.sin(pitch)
+    cr, sr = math.cos(roll), math.sin(roll)
+    cp_cr, cp_sr = (cp * cr), (cp * sr)
+    cy_sr, cy_cr, cy_cp = (cy * sr), (cy * cr), (cy * cp)
+    sy_sp_cr, sy_sp_sr = (sy * sp * cr), (sy * sp * sr)
+    sy_sr, sy_cp, sy_cr = (sy * sr), (sy * cp), (sy * cr)
+    cy_sp_cr, cy_sp_sr = (cy * sp * cr), (cy * sp * sr)
     if order == "XYZ":
-        return [[c_p * c_r, -c_p * s_r, s_p], [(c_y * s_r) + (s_y * s_p * c_r),
-                                               (c_y * c_r) - (s_y * s_p * s_r),
-                                               -s_y * c_p],
-                [(s_y * s_r) - (c_y * s_p * c_r),
-                 (s_y * c_r) + (c_y * s_p * s_r), c_y * c_p]]
+        return [[cp_cr, -cp_sr, sp],
+                [cy_sr + sy_sp_cr, cy_cr - sy_sp_sr, -sy_cp],
+                [sy_sr - cy_sp_cr, sy_cr + cy_sp_sr, cy_cp]]
     elif order == "XZY":
-        return [[c_p * c_r, -s_p, c_p * s_r],
-                [(c_y * s_p * c_r) + (s_y * s_r), c_y * c_p,
-                 (c_y * s_p * s_r) - (s_y * c_r)],
-                [(s_y * s_p * c_r) - (c_y * s_r), s_y * c_p,
-                 (s_y * s_p * s_r) + (c_y * c_r)]]
-    ## Start Y
+        return [[cp_cr, -sp, cp_sr],
+                [cy_sp_cr + sy_sr, cy_cp, cy_sp_sr - sy_cr],
+                [sy_sp_cr - cy_sr, sy_cp, sy_sp_sr + cy_cr]]
     elif order == "YXZ":
-        return [
-            [(s_y * s_p * s_r) + (c_y * c_r), (s_y * s_p * c_r) - (c_y * s_r),
-             s_y * c_p], [c_p * s_r, c_p * c_r, -s_p],
-            [(c_y * s_p * s_r) - (s_y * c_r), (c_y * s_p * c_r) + (s_y * s_r),
-             c_y * c_p]]
+        return [[sy_sp_sr + cy_cr, sy_sp_cr - cy_sr, sy_cp],
+                [cp_sr, cp_cr, -sp],
+                [cy_sp_sr - sy_cr, cy_sp_cr + sy_sr, cy_cp]]
     elif order == "YZX":
-        return [[c_y * c_p, (s_y * s_r) - (c_y * s_p * c_r),
-                 (s_y * c_r) + (c_y * s_p * s_r)], [s_p, c_p * c_r, -c_p * s_r],
-                [-s_y * c_p, (c_y * s_r) + (s_y * s_p * c_r),
-                 (c_y * c_r) - (s_y * s_p * s_r)]]
-    ## Start Z
+        return [[cy_cp, sy_sr - cy_sp_cr, sy_cr + cy_sp_sr],
+                [sp, cp_cr, -cp_sr],
+                [-sy_cp, cy_sr + sy_sp_cr, cy_cr - sy_sp_sr]]
     elif order == "ZYX":
-        return [[c_y * c_p, (c_y * s_p * s_r) - (s_y * c_r),
-                 (c_y * s_p * c_r) + (s_y * s_r)],
-                [c_y * c_p, (s_y * s_p * s_r) + (c_y * c_r),
-                 (s_y * s_p * c_r) - (c_y * s_r)], [-s_p, c_p * s_r, c_p * c_r]]
+        return [[cy_cp, cy_sp_sr - sy_cr, cy_sp_cr + sy_sr],
+                [cy_cp, sy_sp_sr + cy_cr, sy_sp_cr - cy_sr],
+                [-sp, cp_sr, cp_cr]]
     else:  # ZXY
-        return [[(c_y * c_r) - (s_y * s_p * s_r), -s_y * c_p,
-                 (c_y * s_r) + (s_y * s_p * c_r)],
-                [(s_y * c_r) + (c_y * s_p * s_r), c_y * c_p,
-                 (s_y * s_p) - (c_y * s_p * c_r)], [-s_y * c_p, s_p, c_p * c_r]]
+        return [[cy_cr - sy_sp_sr, -sy_cp, cy_sr + sy_sp_cr],
+                [sy_cr + cy_sp_sr, cy_cp, (sy * sp) - cy_sp_cr],
+                [-sy_cp, sp, cp_cr]]
 
 
-def matrix_3x3_from_axis_angle(axis, angle):
-    """Convert Axis (x, y, z) and Angle (in radians) To a Matrix (3x3).
-     Return A Matrix (3x3) as List with the angle rotation around an axis.
+def matrix_3x3_from_axis_angle(axis, angle, transpose=False):
+    """Return Matrix (3x3) as List from Axis And Angle (in radians).
 
-    Note: ``axis`` is normalized in function.
+    Note: if ``transpose`` is False (default), result will be:
+    x, y, z = axis; c = cos(angle); s = sin(angle); t = 1 - c
+     [[(x * x * t) + c, (y * x * t) + (z * s), (z * x * t) - (y * s)],
+     [(x * y * t) - (z * s), (y * y * t) + c, (z * y * t) + (x * s)],
+     [(x * z * t) + (y * s), (y * z * t) - (x * s), (z * z * t) + c]]
+    if ``transpose`` is True, Return transpose of it.
     """
-    x, y, z = tuple(vector_normalize(axis))
-    c = math.cos(angle)
-    s = math.sin(angle)
+    ## Info: https://en.wikipedia.org/wiki/Rotation_matrix#Axis_and_angle
+    x, y, z = axis
+    c, s = math.cos(angle), math.sin(angle)
     t = 1 - c
-    return [[(x ** 2 * t) + c, (y * x * t) + (z * s), (z * x * t) - (y * s)],
-            [(x * y * t) - (z * s), (y ** 2 * t) + c, (z * y * t) + (x * s)],
-            [(x * z * t) + (y * s), (y * z * t) - (x * s), (z ** 2 * t) + c]]
+    if transpose:
+        return [[(x * x * t) + c, (y * x * t) + (z * s), (z * x * t) - (y * s)],
+                [(x * y * t) - (z * s), (y * y * t) + c, (z * y * t) + (x * s)],
+                [(x * z * t) + (y * s), (y * z * t) - (x * s), (z * z * t) + c]]
+    return [[(x * x * t) + c, (y * x * t) - (z * s), (z * x * t) + (y * s)],
+            [(x * y * t) + (z * s), (y * y * t) + c, (z * y * t) - (x * s)],
+            [(x * z * t) - (y * s), (y * z * t) + (x * s), (z * z * t) + c]]
 
 
-def matrix_3x3_from_quaternion(quaternion):
-    """Convert a Quaternion (x, y, z, w) To Matrix (3x3).
-     Return A Matrix (3x3) as List with the Quaternion's rotation.
+def matrix_3x3_from_quaternion(quaternion, transpose=False):
+    """Return Matrix (3x3) as List from Quaternion (x, y, z, w).
 
-    Warning: Be CAREFUL with ZeroDivision (in case Quaternion Equal To 0).
-
-    Note: ``quaternion`` is normalized in function.
-
-    Info: http://www.euclideanspace.com/maths/geometry/rotations/conversions/quaternionToMatrix/index.htm
+    Note: if ``transpose`` is False (default), result will be:
+    x, y, z, w = quaternion
+     [[1 - 2 * (y**2 + z**2), 2 * (x*y - w*z), 2 * (x*z + w*y)],
+     [2 * (x*y + w*z), 1 - 2 * (x**2 + z**2), 2 * (y*z - w*x)],
+     [2 * (x*z - w*y), 2 * (y*z + w*x), 1 - 2 * (x**2 + y**2)]]
+    if ``transpose`` is True, Return transpose of it.
     """
-    x, y, z, w = tuple(vector_normalize(quaternion))
-    x_2, y_2, z_2, w_2 = x ** 2, y ** 2, z ** 2, w ** 2
-    ##
-    x_y, x_z, x_w = x * y, x * z, x * w
-    y_z, y_w = y * z, y * w
-    z_w = z * w
-    ##
-    inv = 1 / (x_2 + y_2 + z_2 + w_2)
-    return [[(x_2 - y_2 - z_2 + w_2) * inv, 2.0 * (x_y - z_w) * inv,
-             2.0 * (x_z + y_w) * inv],
-            [2.0 * (x_y + z_w) * inv, (-x_2 + y_2 - z_2 + w_2) * inv,
-             2.0 * (y_z - x_w) * inv],
-            [2.0 * (x_z - y_w) * inv, 2.0 * (y_z + x_w) * inv,
-             (-x_2 - y_2 + z_2 + w_2) * inv]]
+    ## Info: https://en.wikipedia.org/wiki/Rotation_matrix#Quaternion
+    x, y, z, w = quaternion
+    double_xy_add_wz, double_xy_sub_wz = 2 * (x*y + w*z), 2 * (x*y - w*z)
+    double_xz_add_wy, double_xz_sub_wy = 2 * (x*z + w*y), 2 * (x*z - w*y)
+    double_yz_add_wx, double_yz_sub_wx = 2 * (y*z + w*x), 2 * (y*z - w*x)
+    if transpose:
+        return [[1 - 2 * (y*y + z*z), double_xy_add_wz, double_xz_sub_wy],
+                [double_xy_sub_wz, 1 - 2 * (x*x + z*z), double_yz_add_wx],
+                [double_xz_add_wy, double_yz_sub_wx, 1 - 2 * (x*x + y*y)]]
+    return [[1 - 2 * (y*y + z*z), double_xy_sub_wz, double_xz_add_wy],
+            [double_xy_add_wz, 1 - 2 * (x*x + z*z), double_yz_sub_wx],
+            [double_xz_sub_wy, double_yz_add_wx, 1 - 2 * (x*x + y*y)]]
 
 
 def matrix_3x3_from_scale(scale_v3):
-    """Creates an identity Matrix with the scale (x, y, z) set.
-     Return A Matrix (3x3) as List with the scale set to the specified vector3.
-    """
+    """Return identity Matrix (3x3) as List with the scale."""
     return [[scale_v3[0], 0, 0], [0, scale_v3[1], 0], [0, 0, scale_v3[2]]]
 
 
 def matrix_3x3_from_direction_scale(direction_v3, scale):
-    """Creates a Matrix which can apply a directional scaling to vectors.
-     Return a Matrix (3x3) as List know as scaling Matrix.
-
-    Warning: ``direction_v3`` Must be any Vector3 (x, y, z).
-    """
-    magnitude_sq = sum(map(lambda x1: x1 ** 2, direction_v3))
-    if isclose(magnitude_sq, 1) or not magnitude_sq:  # normalized or zero
-        x, y, z = direction_v3
-    else:
-        x, y, z = [x / (magnitude_sq ** 0.5) for x in direction_v3]
+    """Return scaling Matrix (3x3) as List with direction and scale."""
+    x, y, z = direction_v3
     scale -= 1
-    return [[1 + (scale * (x ** 2)), scale * x * (y ** 2), scale * x * z],
-            [scale * x * y, 1 + (scale * y), scale * y * z],
-            [scale * x * z, scale * y * z, 1 + (scale * (z ** 2))]]
+    scale_x_y, scale_x_z = scale * x * y, scale * x * z
+    scale_y_z = scale * y * z
+    return [[1 + (scale * x * x), scale_x_y, scale_x_z],
+            [scale_x_y, 1 + (scale * y * y), scale_y_z],
+            [scale_x_z, scale_y_z, 1 + (scale * z * z)]]
 
 
 ############################# Matrix 4x4
 def matrix_4x4_look_at(eye, target, up, transpose=False):
-    """Creates a look at Matrix (4x4) according to OpenGL standards.
-     Return A Matrix (4x4) as List that can be used as a view Matrix.
+    """Return View Matrix (4x4) as List according to OpenGL standards.
 
-    Warning: ``eye`` and ``target`` and ``up`` all Must be any Vector3(x, y, z).
-
-    Note: ``transpose`` (by default False).
-    | * if it's False, Return Matrix according to OpenGL standards.
-    | * if it's True, Return transpose of it.
+    Note: if ``transpose`` is True, Return transpose of OpenGL standards.
     """
-    forward = list(vector_normalize([target[i] - eye[i] for i in range(3)]))
-    side = list(vector_normalize(cross_product_v3(forward, up)))
-    up = list(vector_normalize(cross_product_v3(side, forward)))
-    ##
-    side_eye = dot_product_vectors(side, eye)
-    up_eye = dot_product_vectors(up, eye)
-    forward_eye = dot_product_vectors(forward, eye)
+    cross_product = lambda v1, v2: [(v1[1] * v2[2]) - (v1[2] * v2[1]),
+                                    (v1[2] * v2[0]) - (v1[0] * v2[2]),
+                                    (v1[0] * v2[1]) - (v1[1] * v2[0])]
+    def normalize(any_vector):
+        if any(any_vector):
+            magnitude = sum(map(lambda x: x ** 2, any_vector)) ** 0.5
+            return [x / magnitude for x in any_vector]
+        return any_vector
+
+    forward = normalize([eye[i] - target[i] for i in range(3)])
+    side = normalize(cross_product(up, forward))
+    up = normalize(cross_product(forward, side))
+    ## dot product with eye
+    side_eye = sum(map(lambda x1, x2: -x1 * x2, side, eye))
+    up_eye = sum(map(lambda x1, x2: -x1 * x2, up, eye))
+    forward_eye = sum(map(lambda x1, x2: -x1 * x2, forward, eye))
     if transpose:
-        return [[side[0], side[1], side[2], -side_eye],
-                [up[0], up[1], up[2], -up_eye],
-                [-forward[0], -forward[1], -forward[2], forward_eye],
+        return [[side[0], side[1], side[2], side_eye],
+                [up[0], up[1], up[2], up_eye],
+                [forward[0], forward[1], forward[2], forward_eye],
                 [0, 0, 0, 1]]
-    else:
-        return [[side[0], up[0], -forward[0], 0],
-                [side[1], up[1], -forward[1], 0],
-                [side[2], up[2], -forward[2], 0],
-                [-side_eye, -up_eye, forward_eye, 1]]
+    return [[side[0], up[0], forward[0], 0],
+            [side[1], up[1], forward[1], 0],
+            [side[2], up[2], forward[2], 0],
+            [side_eye, up_eye, forward_eye, 1]]
+
+
+def matrix_4x4_orthogonal_projection_bounds(left, right, bottom, top, near,
+                                             far, transpose=False):
+    """Return Orthogonal Projection Matrix (4x4) as List with specified bounds.
+
+    Warning: ``left`` Must be Less Than ``right``,
+    ``bottom`` Must be Less Than ``top``, ``near`` Must be Less Than ``far``,
+    Or it will raise ValueError.
+
+    Note: if ``transpose`` is False (default), result will be:
+    A = 2 / (right - left); B = 2 / (top - bottom);
+    C = -2 / (far - near); D = (right + left) / (right - left);
+    E = (top + bottom) / (top - bottom); F = (far + near) / (far - near);
+     [[A, 0, 0, 0],
+     [0, B, 0, 0],
+     [0, 0, C, 0],
+     [D, E, F, 1]]
+    if ``transpose`` is True, transpose of it.
+    """
+    ##### check
+    if left >= right:
+        got = "left=%s, right=%s" % (left, right)
+        raise ValueError("Expect `left` be Less Than `right`, got: `%s`" % got)
+    if bottom >= top:
+        got = "bottom=%s, top=%s" % (bottom, top)
+        raise ValueError("Expect `bottom` be Less Than `top`, got: `%s`" % got)
+    if near >= far:
+        got = "near=%s, far=%s" % (near, far)
+        raise ValueError("Expect `near` be Less Than `far`, got: `%s`" % got)
+    ##### end check
+    a = 2 / (right - left)
+    b = 2 / (top - bottom)
+    c = -2 / (far - near)
+    d = (right + left) / (right - left)
+    e_ = (top + bottom) / (top - bottom)
+    f = (far + near) / (far - near)
+    if transpose:
+        return [[a, 0, 0, d], [0, b, 0, e_], [0, 0, c, f], [0, 0, 0, 1]]
+    return [[a, 0, 0, 0], [0, b, 0, 0], [0, 0, c, 0], [d, e_, f, 1]]
 
 
 def matrix_4x4_perspective_projection_bounds(left, right, bottom, top, near,
                                              far, transpose=False):
-    """Creates perspective projection Matrix using the specified bounds.
-     Return a projection Matrix (4x4) as List representing the perspective.
+    """Return Perspective Projection Matrix (4x4) as List with specified bounds.
 
-    Note: ``transpose`` (by default False)
-    | * if it's False, result Matrix (4x4) will be:
-    | [[A, 0, 0,  0],   # A = 2*near/(right-left)
-    |  [0, B, 0,  0],   # B = 2*near/(top-bottom); C = (right+left)/(right-left)
-    |  [C, D, E, -1],   # D = (top+bottom)/(top-bottom)
-    |  [0, 0, f,  0]]   # E = -(far+near)/(far-near); F = -2*far*near/(far-near)
-    | * if it's True, result Matrix (4x4) will be (just transpose it :d):
-    | [[A, 0,  C, 0],
-    |  [0, B,  D, 0],
-    |  [0, 0,  E, F],
-    |  [0, 0, -1, 0]]
+    Warning: ``left`` Must be Less Than ``right``,
+    ``bottom`` Must be Less Than ``top``,
+    ``near`` Must be Less Than ``far``, Or it will raise ValueError.
+
+    Note: if ``transpose`` is False (default), result will be:
+    A = 2 * near / (right - left); B = 2 * near / (top - bottom);
+    C = (right + left) / (right - left); D = (top + bottom) / (top - bottom);
+    E = -(far + near) / (far - near); F = -(2 * far * near) / (far - near);
+     [[A, 0, 0, 0],
+     [0, B, 0, 0],
+     [C, D, E, -1],
+     [0, 0, F, 0]]
+    if ``transpose`` is True, transpose of it.
     """
+    ##### check
+    if left >= right:
+        got = "left=%s, right=%s" % (left, right)
+        raise ValueError("Expect `left` be Less Than `right`, got: `%s`" % got)
+    if bottom >= top:
+        got = "bottom=%s, top=%s" % (bottom, top)
+        raise ValueError("Expect `bottom` be Less Than `top`, got: `%s`" % got)
+    if near >= far:
+        got = "near=%s, far=%s" % (near, far)
+        raise ValueError("Expect `near` be Less Than `far`, got: `%s`" % got)
+    ##### end check
     a = (2 * near) / (right - left)
     b = (2 * near) / (top - bottom)
     c = (right + left) / (right - left)
@@ -3411,80 +3339,68 @@ def matrix_4x4_perspective_projection_bounds(left, right, bottom, top, near,
     f = -(2 * far * near) / (far - near)
     if transpose:
         return [[a, 0, c, 0], [0, b, d, 0], [0, 0, e_, f], [0, 0, -1, 0]]
-    else:
-        return [[a, 0, 0, 0], [0, b, 0, 0], [c, d, e_, -1], [0, 0, f, 0]]
+    return [[a, 0, 0, 0], [0, b, 0, 0], [c, d, e_, -1], [0, 0, f, 0]]
 
 
 def matrix_4x4_perspective_projection(angle, aspect, near, far,
                                       transpose=False):
-    """Creates perspective projection Matrix.
-     Return A projection Matrix (4x4) as List representing the perspective.
+    """Return Perspective Projection Matrix (4x4) as List.
 
-    Warning: ``angle`` Must be in radians.
+    Warning: ``near`` Must be Less Than ``far``. Or it will raise ValueError.
 
-    Warning: all of ``aspect`` and ``near`` and ``far`` Must be Positive
-     Numbers (float or integer) (>0). also``near`` Must be Less Than ``far``.
-     Or it will raise ValueError.
+    Note: ``angle`` in radians.
 
-    Note: ``transpose`` (by default False)
-    | * if it's False, result Matrix (4x4) will be:
-    | [[A, 0, 0,  0],   # A = 1 / (tan(angle/2) * aspect)
-    |  [0, B, 0,  0],   # B = 1/tan(angle/2); C = 1/(2*near*tan(angle/2)*aspect)
-    |  [C, D, E, -1],   # D = 1 / (2 * near * tan(angle / 2))
-    |  [0, 0, F,  0]]   # E = -(far+near)/(far-near); F = -2*far*near/(far-near)
-    | * if it's True, result Matrix (4x4) will be (just transpose it):
-    | [[A, 0,  C, 0],
-    |  [0, B,  D, 0],
-    |  [0, 0,  E, F],
-    |  [0, 0, -1, 0]]
+    Note: if ``transpose`` is False (default), result will be:
+    A = 1 / (tan(angle/2) * aspect); B = 1 / tan(angle/2);
+    C = 1/(2*near * tan(angle/2) * aspect); D = 1 / (2 * near * tan(angle / 2));
+    E = -(far + near) / (far - near); F = -(2 * far * near) / (far - near);
+     [[A, 0, 0, 0],
+     [0, B, 0, 0],
+     [C, D, E, -1],
+     [0, 0, F, 0]]
+    if ``transpose`` is True, transpose of it.
     """
-    if (aspect <= 0) or (near <= 0) or (far <= 0):
-        got = "aspect=%f, near=%f, far=%f" % (aspect, near, far)
-        raise ValueError("Expect Values be Positive >0, got: `%s`" % got)
+    ##### check
     if near >= far:
-        got = "near=%f, far=%f" % (near, far)
+        got = "near=%s, far=%s" % (near, far)
         raise ValueError("Expect `near` be Less Than `far`, got: `%s`" % got)
-    ##
-    y_max = near * math.tan((angle % tau) / 2)
-    x_max = y_max * aspect
-    return matrix_4x4_perspective_projection_bounds(-x_max, x_max, -y_max,
-                                                    y_max, near, far,
-                                                    transpose=transpose)
+    ##### end check
+    tan_angle = math.tan((angle % tau) / 2)
+    a = 1 / (tan_angle * aspect)
+    b = 1 / tan_angle
+    c = 1 / (2 * near * tan_angle * aspect)
+    d = 1 / (2 * near * tan_angle)
+    e_ = -(far + near) / (far - near)
+    f = -(2 * far * near) / (far - near)
+    if transpose:
+        return [[a, 0, c, 0], [0, b, d, 0], [0, 0, e_, f], [0, 0, -1, 0]]
+    return [[a, 0, 0, 0], [0, b, 0, 0], [c, d, e_, -1], [0, 0, f, 0]]
 
 
-def matrix_4x4_from_translation(translation, transpose=False):
-    """Creates an identity Matrix with the translation.
-     Return A Matrix (4x4) as List with the translation from specified Vector3.
+def matrix_4x4_from_translation(translation_v3, transpose=False):
+    """Return an identity Matrix (4x4) as List with the translation.
 
-    Note: ``transpose`` (by default False)
-    | * if it's False, result Matrix (4x4) will be:
-    | [[1, 0, 0, 0],
-    |  [0, 1, 0, 0],
-    |  [0, 0, 1, 0],
-    |  [translation[0], translation[1], translation[2], 1]]
-    | * if it's True, result Matrix (4x4) will be (just transpose it):
-    | [[1, 0, 0, translation[0]],
-    |  [0, 1, 0, translation[1]],
-    |  [0, 0, 1, translation[2]],
-    |  [0, 0, 0, 1]]
+    Note: if ``transpose`` is False (default), result will be:
+     [[1, 0, 0, 0],
+     [0, 1, 0, 0],
+     [0, 0, 1, 0],
+     [translation[0], translation[1], translation[2], 1]]
+    if ``transpose`` is True, just transpose of it :].
     """
     if transpose:
-        return [[1, 0, 0, translation[0]], [0, 1, 0, translation[1]],
-                [0, 0, 1, translation[2]], [0, 0, 0, 1]]
-    else:
-        return [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0],
-                [translation[0], translation[1], translation[2], 1]]
+        return [[1, 0, 0, translation_v3[0]], [0, 1, 0, translation_v3[1]],
+                [0, 0, 1, translation_v3[2]], [0, 0, 0, 1]]
+    return [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0],
+            [translation_v3[0], translation_v3[1], translation_v3[2], 1]]
 
 
 ############################# Check Collisions 2D ##############################
 def is_collision_point_line_2d(point, start_line, end_line):
     """Return True if Point is collided with Line in 2D space.
-     Otherwise, Return False.
-
-    Info: https://www.jeffreythompson.org/collision-detection/line-point
-
-    Side Note: here not using another value for checking if point near line.
+    Otherwise, Return False.
     """
+    ## Info: https://www.jeffreythompson.org/collision-detection/line-point
+    ## Side Note: here not using another value for checking if point near line.
     func_distance_sq = lambda x1, x2: (x1 - x2) ** 2
     d1 = sum(map(func_distance_sq, point, start_line)) ** 0.5
     d2 = sum(map(func_distance_sq, point, end_line)) ** 0.5
@@ -3493,10 +3409,9 @@ def is_collision_point_line_2d(point, start_line, end_line):
 
 def is_collision_line_line_2d(start_line1, end_line1, start_line2, end_line2):
     """Return True if Line1 is collided with Line2 in 2D space.
-     Otherwise, Return False.
-
-    Info: https://www.jeffreythompson.org/collision-detection/line-line
+    Otherwise, Return False.
     """
+    ## Info: https://www.jeffreythompson.org/collision-detection/line-line
     get_cross_product = lambda v1, v2: (v1[0] * v2[1]) - (v1[1] * v2[0])
     line_v1 = [end_line1[i] - start_line1[i] for i in range(2)]
     line_v2 = [end_line2[i] - start_line2[i] for i in range(2)]
@@ -3506,34 +3421,31 @@ def is_collision_line_line_2d(start_line1, end_line1, start_line2, end_line2):
     b = get_cross_product(line_v3, line_v1)
     if c >= 0:  # avoid division using math :D
         return (0 <= a <= c) and (0 <= b <= c)
-    else:
-        return (0 >= a >= c) and (0 >= b >= c)
+    return (0 >= a >= c) and (0 >= b >= c)
 
 
 def is_collision_point_circle_2d(point, circle_center, radius):
     """Return True if Point is collided with Circle in 2D space.
-     Otherwise, Return False.
-
-    Info: https://www.jeffreythompson.org/collision-detection/point-circle
+    Otherwise, Return False.
     """
+    ## Info: https://www.jeffreythompson.org/collision-detection/point-circle
     func_distance_sq = lambda x1, x2: (x1 - x2) ** 2
     return sum(map(func_distance_sq, point, circle_center)) <= radius ** 2
 
 
 def is_collision_line_circle_2d(start_line, end_line, circle_center, radius):
     """Return True if Line is collided with Circle in 2D space.
-     Otherwise, Return False.
-
-    Info: https://www.jeffreythompson.org/collision-detection/line-circle
+    Otherwise, Return False.
     """
+    ## Info: https://www.jeffreythompson.org/collision-detection/line-circle
     length = 2
     line_v = [end_line[i] - start_line[i] for i in range(length)]
     magnitude_sq = sum([line_v[i] ** 2 for i in range(length)])
     if magnitude_sq:
-        point_v = [circle_center[i] - start_line[i] for i in range(2)]
+        point_v = [circle_center[i] - start_line[i] for i in range(length)]
         t = sum([line_v[i] * point_v[i] for i in range(length)]) / magnitude_sq
         t = max(0, min(t, 1))
-        closest_point = [start_line[i] + (t * line_v[i]) for i in range(2)]
+        closest_point = [start_line[i] + (t * line_v[i]) for i in range(length)]
     else:  # it's point not line
         closest_point = start_line
     func_dist_sq = lambda x1, x2: (x1 - x2) ** 2
@@ -3543,10 +3455,9 @@ def is_collision_line_circle_2d(start_line, end_line, circle_center, radius):
 def is_collision_circle_circle_2d(circle_center1, radius1, circle_center2,
                                   radius2):
     """Return True if Circle1 is collided with Circle2 in 2D space.
-     Otherwise, Return False.
-
-    Info: https://www.jeffreythompson.org/collision-detection/circle-circle
+    Otherwise, Return False.
     """
+    ## Info: https://www.jeffreythompson.org/collision-detection/circle-circle
     func_dist_sq = lambda x1, x2: (x1 - x2) ** 2
     radius_sq = (radius1 + radius2) ** 2
     return sum(map(func_dist_sq, circle_center1, circle_center2)) <= radius_sq
@@ -3554,10 +3465,9 @@ def is_collision_circle_circle_2d(circle_center1, radius1, circle_center2,
 
 def is_collision_point_rect_2d(point, rect_topleft, rect_width, rect_height):
     """Return True if Point is collided with Rectangle in 2D space.
-     Otherwise, Return False.
-
-    Info: https://www.jeffreythompson.org/collision-detection/point-rect
+    Otherwise, Return False.
     """
+    ## Info: https://www.jeffreythompson.org/collision-detection/point-rect
     left_side, right_side = rect_topleft[0], rect_topleft[0] + rect_width
     down_side, up_side = rect_topleft[1] + rect_height, rect_topleft[1]
     return (left_side <= point[0] <= right_side and up_side <= point[
@@ -3606,10 +3516,9 @@ def is_collision_line_rect_2d(start_line, end_line, rect_topleft, rect_width,
 def is_collision_circle_rect_2d(circle_center, radius, rect_topleft, rect_width,
                                 rect_height):
     """Return True if Circle is collided with Rectangle in 2D space.
-     Otherwise, Return False.
-
-    Info: https://www.jeffreythompson.org/collision-detection/circle-rect
+    Otherwise, Return False.
     """
+    ## Info: https://www.jeffreythompson.org/collision-detection/circle-rect
     x = max(rect_topleft[0],
             min(circle_center[0], rect_topleft[0] + rect_width))
     y = max(rect_topleft[1],
@@ -3621,10 +3530,9 @@ def is_collision_circle_rect_2d(circle_center, radius, rect_topleft, rect_width,
 def is_collision_rect_rect_2d(rect_topleft1, rect_width1, rect_height1,
                               rect_topleft2, rect_width2, rect_height2):
     """Return True if Rectangle1 is collided with Rectangle2 in 2D space.
-     Otherwise, Return False.
-
-    Info: https://www.jeffreythompson.org/collision-detection/rect-rect
+    Otherwise, Return False.
     """
+    ## Info: https://www.jeffreythompson.org/collision-detection/rect-rect
     left_side, right_side = (rect_topleft1[0] - rect_width2,
                              rect_topleft1[0] + rect_width1)
     down_side, up_side = (rect_topleft1[1] + rect_height1 - rect_height2,
@@ -3636,10 +3544,9 @@ def is_collision_rect_rect_2d(rect_topleft1, rect_width1, rect_height1,
 def is_collision_point_triangle_2d(point, p1_triangle, p2_triangle,
                                    p3_triangle):
     """Return True if Point is collided with Triangle in 2D space.
-     Otherwise, Return False.
-
-    Info: https://www.jeffreythompson.org/collision-detection/tri-point
+    Otherwise, Return False.
     """
+    ## Info: https://www.jeffreythompson.org/collision-detection/tri-point
     point_v1 = [p1_triangle[i] - point[i] for i in range(2)]
     point_v2 = [p2_triangle[i] - point[i] for i in range(2)]
     point_v3 = [p3_triangle[i] - point[i] for i in range(2)]
@@ -3653,7 +3560,7 @@ def is_collision_point_triangle_2d(point, p1_triangle, p2_triangle,
 def is_collision_line_triangle_2d(start_line, end_line, p1_triangle,
                                   p2_triangle, p3_triangle):
     """Return True if Line is collided with Triangle in 2D space.
-     Otherwise, Return False.
+    Otherwise, Return False.
     """
     line_v = [end_line[i] - start_line[i] for i in range(2)]
     point_v1 = [p1_triangle[i] - start_line[i] for i in range(2)]
@@ -3717,7 +3624,7 @@ def is_collision_line_triangle_2d(start_line, end_line, p1_triangle,
 def is_collision_circle_triangle_2d(circle_center, radius, p1_triangle,
                                     p2_triangle, p3_triangle):
     """Return True if Circle is collided with Triangle in 2D space.
-     Otherwise, Return False.
+    Otherwise, Return False.
     """
     point_v1 = [p1_triangle[i] - circle_center[i] for i in range(2)]
     point_v2 = [p2_triangle[i] - circle_center[i] for i in range(2)]
