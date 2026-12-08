@@ -90,6 +90,7 @@ def check_is_square_matrix(any_matrix):
         message = "Expect square of matrix NxN, got: (%ix%i) `%s`"
         raise IndexError(message % (size_mat[0], size_mat[1], str(any_matrix)))
 
+
 ## `EM` / `em` stand for ``Error Message``
 EM_ZERO_DIVISION = ZeroDivisionError("Division By Zero")
 EM_ZERO_MOD = ZeroDivisionError("Modulo By Zero")
@@ -168,6 +169,22 @@ def ulp(x):
 
 
 @_math_backwork
+def dist(p, q):
+    """Return the Euclidean distance between two points p and q, each given as a sequence (or iterable) of coordinates. The two points must have the same dimension.
+
+    Info: added for backwork compatibility.
+    """
+    copy_p, copy_q = list(p), list(q)
+    ##### check
+    if len(copy_p) != len(copy_q):
+        ## using same Error Type like in math.dist documents
+        raise ValueError("Expect both have same length, got:"
+                         " len(p)=%i, len(q)=%i" % (len(copy_p), len(copy_q)))
+    ##### end check
+    return sum(map(lambda x1, x2: (x1-x2)**2, copy_p, copy_q)) ** 0.5
+
+
+@_math_backwork
 def erf(x):
     """Return the error function at x.
 
@@ -227,15 +244,11 @@ def gamma(x):
         return factorial_result
     ## Info: https://rosettacode.org/wiki/Gamma_function#C
     A = 13  # using `13` instead because it gives more accurate result.
-    c_space = [0] * A
     k_factor = 1.0
-    c_space[0] = math.sqrt((2 * math.pi))
+    result = math.sqrt((2 * math.pi))
     for k in range(1, A):
-        c_space[k] = math.exp(A - k) * pow(A - k, k - 0.5) / k_factor
+        result += math.exp(A - k) * pow(A - k, k - 0.5) / (k_factor * (x + k))
         k_factor *= -k
-    result = c_space[0]
-    for i in range(1, A):
-        result += c_space[i] / (x + i)
     result *= math.exp(-(x + A)) * pow(x + A, x + 0.5) / x
     return result
 
