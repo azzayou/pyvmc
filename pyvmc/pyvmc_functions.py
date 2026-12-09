@@ -1623,13 +1623,13 @@ def vector_from_matrix(any_matrix):
     Examples:
 
     >>> matrix1 = [[0, 1, 0], [0, 1, 2]]
-    >>> print(vector_from_matrix(matrix1))
+    >>> print(list(vector_from_matrix(matrix1)))
     [0, 1, 0, 0, 1, 2]
     >>> matrix2 = [[0, 1, 0, -4], [0, 1, 2, 3], [1, 2, 7, 10], [9, 7, -1, 0]]
-    >>> print(vector_from_matrix(matrix2))
+    >>> print(list(vector_from_matrix(matrix2)))
     [0, 1, 0, -4, 0, 1, 2, 3, 1, 2, 7, 10, 9, 7, -1, 0]
     """
-    return [column for row in any_matrix for column in row]
+    return iter([column for row in any_matrix for column in row])
 
 
 def string_format_vector(any_vector, format_spec):
