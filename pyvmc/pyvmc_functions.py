@@ -2796,8 +2796,7 @@ def matrix_transpose(any_matrix):
     >>> print(list(matrix_transpose(m1_t)))
     [[6, 4, 24], [1, -9, 8]]
     """
-    num_rows = len(any_matrix)
-    num_columns = len(any_matrix[0])
+    num_rows, num_columns = len(any_matrix), len(any_matrix[0])
     return map(
         lambda column: [any_matrix[row][column] for row in range(num_rows)],
         range(num_columns))
