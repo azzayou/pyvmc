@@ -2629,8 +2629,8 @@ def string_format_matrix(any_matrix, format_spec):
      [  4,   5,   6]]
     """
     values_format = [format(c, format_spec) for row in any_matrix for c in row]
-    columns = [("%s, " % v if i % len(any_matrix[0]) else "%s],\n [" % v) for
-               i, v in enumerate(values_format[:-1], start=1)]
+    columns = [("%s, " % v if i % len(any_matrix[0]) else "%s],\n [" % v) # TODO make this less spaghetti code
+               for i, v in enumerate(values_format[:-1], start=1)]
     columns.append(values_format[-1])
     return "[[%s]]" % "".join(columns)
 
