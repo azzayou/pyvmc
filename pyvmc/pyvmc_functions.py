@@ -99,9 +99,12 @@ def _math_backwork(func):
     """Decorator for math functions are NOT existed in all python version.
     make function use the defined function ONLY if math function is Not exist.
 
-    Warning: name for function is decorated with must have name same
-    as math function.
+    Warning: ``func`` Must be a Function. Or it will raise TypeError.
     """
+    ##### check
+    if not isinstance(func, type(check_is_index)):  # FunctionType
+        raise TypeError("Expect Function type/class Not %s" % type(func))
+    ##### end check
     if hasattr(math, func.__name__):
         return getattr(math, func.__name__)
     return func
@@ -2437,8 +2440,7 @@ def _matrix_setitem_from_tuple(any_matrix, tuple_index, new_value):
     >>> m1  # untouch :D
     [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
     """
-    num_rows = len(any_matrix)
-    num_columns = len(any_matrix[0])
+    num_rows, num_columns = len(any_matrix), len(any_matrix[0])
     ##
     make_matrix = lambda special_case, special_replace: map(lambda r: [
         (any_matrix[r][c] if not special_case(r, c) else special_replace(r, c))
