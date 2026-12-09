@@ -1614,7 +1614,7 @@ def vector_abs(any_vector):
 
 def vector_zero(n):
     """Return Vector length ``n`` full of Zero."""
-    return map(lambda _: 0, range(n))
+    return iter([0]*n)
 
 
 def vector_from_matrix(any_matrix):
