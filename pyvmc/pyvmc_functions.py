@@ -2655,8 +2655,15 @@ def trace_matrix(any_matrix):
     >>> print(trace_matrix(m2))
     0.5
     """
-    min_length = min(len(any_matrix), len(any_matrix[0]))
-    return sum(map(lambda index: any_matrix[index][index], range(min_length)))
+    result = any_matrix[0][0]
+    i = 1
+    while True:
+        try:
+            result += any_matrix[i][i]
+            i += 1
+        except IndexError:
+            break
+    return result
 
 
 def determinant_matrix(any_matrix):
