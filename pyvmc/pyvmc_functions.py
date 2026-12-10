@@ -156,7 +156,6 @@ def ulp(x):
     x = abs(x)
     if math.isnan(x) or math.isinf(x):
         return x
-    ##
     import sys  # for: float_info
     exp = 1
     if x >= 1:
@@ -179,11 +178,111 @@ def dist(p, q):
     copy_p, copy_q = list(p), list(q)
     ##### check
     if len(copy_p) != len(copy_q):
-        ## using same Error Type like in math.dist documents
         raise ValueError("Expect both have same length, got:"
                          " len(p)=%i, len(q)=%i" % (len(copy_p), len(copy_q)))
     ##### end check
-    return sum(map(lambda x1, x2: (x1-x2)**2, copy_p, copy_q)) ** 0.5
+    return sum(map(lambda x1, x2: (x1 - x2) ** 2, copy_p, copy_q)) ** 0.5
+
+
+@_math_backwork
+def comb(n, k):
+    """Return the number of ways to choose k items from n items without
+    repetition and without order.
+
+    Return n! / (k! * (n - k)!) when ``k <= n``. Return zero when ``k > n``.
+
+    Raises TypeError if either of the arguments are not integers.
+    Raises ValueError if either of the arguments are negative.
+
+    Info: added for backwork compatibility.
+    """
+    ##### check
+    if n < 0 or k < 0:
+        raise ValueError("Expect both n and k be Positive or Zero (>=0).")
+    ##### end check
+    if n < k:
+        return 0
+    result = n
+    for i in range(1, min(k, n - k)):
+        result *= (n - i) // (i + 1)
+    return result
+
+
+@_math_backwork
+def gcd(*integers):
+    """Return the greatest common divisor of the specified integer arguments.
+    If any of the arguments is nonzero,then the returned value is the largest
+    positive integer that is a divisor of all arguments.
+    If all arguments are zero, then the returned value is 0.
+    gcd() without arguments returns 0.
+
+    Info: added for backwork compatibility.
+    """
+    if not integers:
+        return 0
+    result = integers[0]
+    for n in integers[1:]:
+        ##### check
+        if not (isinstance(n, int) and isinstance(result, int)):
+            raise TypeError("Expect integers Only.")
+        ##### end check
+        while n:
+            result, n = n, result % n
+    return abs(result)
+
+
+@_math_backwork
+def lcm(*integers):
+    """Return the least common multiple of the specified integer arguments.
+    If all arguments are nonzero, then the returned value is the smallest
+    positive integer that is a multiple of all arguments.
+    If any of the arguments is zero, then the returned value is 0.
+    lcm() without arguments returns 1.
+
+    Info: added for backwork compatibility.
+    """
+    if not integers:
+        return 1
+    result = integers[0]
+    for n in integers[1:]:
+        ##### check
+        if not (isinstance(n, int) and isinstance(result, int)):
+            raise TypeError("Expect integers Only.")
+        ##### end check
+        copy_n = n
+        copy_result = result
+        while n:
+            result, n = n, result % n
+        result = (copy_result * copy_n) // result
+    return abs(result)
+
+
+@_math_backwork
+def perm(n, k=None):
+    """Return the number of ways to choose k items from n items without
+    repetition and with order.
+
+    Evaluates to n! / (n - k)! when k <= n and evaluates to zero when k > n.
+
+    If k is not specified or is None, then Returns n!.
+
+    Raises TypeError if either of the arguments are not integers.
+    Raises ValueError if either of the arguments are negative.
+
+    Info: added for backwork compatibility.
+    """
+    if k is None:
+        k = n
+    ##### check
+    if n < 0 or k < 0:
+        raise ValueError("Expect both n and k be Positive or Zero (>=0).")
+    ##### end check
+    if n < k:
+        return 0
+    result = 1
+    for i in range(n - k + 1, n + 1):
+        result *= i
+    return result
 
 
 @_math_backwork
