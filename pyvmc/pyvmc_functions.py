@@ -304,8 +304,9 @@ def perm(n, k=None):
     if n < k:
         return 0
     result = 1
-    for i in range(n - k + 1, n + 1):
-        result *= i
+    while k:
+        result *= n
+        n, k = n-1, k-1
     return result
 
 
