@@ -102,7 +102,7 @@ def _math_backwork(func):
     Warning: ``func`` Must be a Function. Or it will raise TypeError.
     """
     ##### check
-    if not isinstance(func, type(check_is_index)):  # FunctionType
+    if not isinstance(func, type(_math_backwork)):  # FunctionType
         raise TypeError("Expect Function type/class Not %s" % type(func))
     ##### end check
     if hasattr(math, func.__name__):
