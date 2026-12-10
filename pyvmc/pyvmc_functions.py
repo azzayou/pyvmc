@@ -362,8 +362,10 @@ def gamma(x):
             raise ValueError("Expect a Noninteger or Positive integer (>0),"
                               " got: %s" % x)
         factorial_result = 1
-        for n in range(1, int(x + 1)):
-            factorial_result *= n
+        x = int(x)
+        while x:
+            x -= 1
+            factorial_result *= x
         return factorial_result
     ## Info: https://rosettacode.org/wiki/Gamma_function#C
     A = 13  # using `13` instead because it gives more accurate result.
