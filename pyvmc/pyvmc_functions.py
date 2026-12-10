@@ -170,7 +170,9 @@ def ulp(x):
 
 @_math_backwork
 def dist(p, q):
-    """Return the Euclidean distance between two points p and q, each given as a sequence (or iterable) of coordinates. The two points must have the same dimension.
+    """Return the Euclidean distance between two points p and q,
+    each given as a sequence (or iterable) of coordinates.
+    The two points must have the same dimension.
 
     Info: added for backwork compatibility.
     """
