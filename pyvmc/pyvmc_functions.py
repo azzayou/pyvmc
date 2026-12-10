@@ -347,7 +347,7 @@ def erfc(x):
 
     Info: added for backwork compatibility.
     """
-    return 1 - erf(x)  # TODO imrpove method A.K.A make it more accurate
+    return 1 - erf(x)  # TODO improve method A.K.A make it more accurate
 
 
 @_math_backwork
@@ -365,8 +365,8 @@ def gamma(x):
         factorial_result = 1
         x = int(x)
         while x:
-            x -= 1
             factorial_result *= x
+            x -= 1
         return factorial_result
     ## Info: https://rosettacode.org/wiki/Gamma_function#C
     A = 13  # using `13` instead because it gives more accurate result.
