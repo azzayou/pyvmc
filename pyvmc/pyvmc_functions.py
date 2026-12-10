@@ -232,6 +232,30 @@ def gcd(*integers):
 
 
 @_math_backwork
+def isqrt(n):
+    """Return the integer square root of the nonnegative integer n. This is the floor of the exact square root of n, or equivalently the greatest integer a such that a² ≤ n.
+
+    For some applications,
+    it may be more convenient to have the least integer a such that n ≤ a²,
+    or in other words the ceiling of the exact square root of n. For positive n,
+    this can be computed using a = 1 + isqrt(n - 1).
+
+    Info: added for backwork compatibility.
+    """
+    ##### check
+    if not isinstance(n, int):
+        raise TypeError("Expect n to be integer.")
+    if n < 0:
+        raise ValueError("Expect n to be Positive or Zero integer (>=0).")
+    ##### end check
+    result = float(n ** 0.5)
+    while result.is_integer():
+        n -= 1
+        result = float(n ** 0.5)
+    return int(result)
+
+
+@_math_backwork
 def lcm(*integers):
     """Return the least common multiple of the specified integer arguments.
     If all arguments are nonzero, then the returned value is the smallest
@@ -292,7 +316,6 @@ def erf(x):
     Info: https://en.wikipedia.org/wiki/Error_function
 
     Info: added for backwork compatibility.
-    And The maximum error of this approximation is about 2*(10**−9).
     """
     ## Info: https://en.wikipedia.org/wiki/Error_function#Bounds_and_numerical_approximations
     p1 = 0.406742016006509
@@ -322,9 +345,8 @@ def erfc(x):
     Info: https://en.wikipedia.org/wiki/Error_function#Complementary_error_function
 
     Info: added for backwork compatibility.
-    And The maximum error of this approximation is about 2*(10**−9).
     """
-    return 1 - erf(x)
+    return 1 - erf(x)  # TODO imrpove method A.K.A make it more accurate
 
 
 @_math_backwork
