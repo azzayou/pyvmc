@@ -137,6 +137,24 @@ def isclose(a, b, rel_tol=1e-09, abs_tol=0.0):
 
 
 @_math_backwork
+def cbrt(x):
+    """Return the cube root of x.
+
+    Info: added for backwork compatibility.
+    """
+    return pow(x, 1/3)
+
+
+@_math_backwork
+def exp2(x):
+    """Return 2 raised to the power of x.
+
+    Info: added for backwork compatibility.
+    """
+    return pow(2, x)
+
+
+@_math_backwork
 def isfinite(x):
     """Return True if x is neither an infinity nor a NaN, otherwise False.
 
@@ -377,6 +395,36 @@ def gamma(x):
         k_factor *= -k
     result *= math.exp(-(x + A)) * pow(x + A, x + 0.5) / x
     return result
+
+
+@_math_backwork
+def lgamma(x):
+    """Return the natural logarithm of the absolute value of
+    the Gamma function at x.
+
+    Info: https://en.wikipedia.org/wiki/Gamma_function#Log-gamma_function
+
+    Info: added for backwork compatibility.
+    """
+    ##### check
+    if x <= 0:
+        raise ValueError("Expected a Positive integer (>0), got: %s" % x)
+    ##### end check
+    A = 10000
+    result = 0
+    def pow_log(y):
+        r = k = 0
+        while k < A:
+            r += pow(math.log(A / (k + 0.5)), y - 1)
+            k += 1
+        return math.log(r / A)
+    while x >= 2:
+        x -= 1
+        result += math.log(x)
+    if x < 1:
+        # FIXME accuracy in case of float numbers.
+        return pow_log(x + 1) - math.log(x) + result
+    return pow_log(x) + result
 
 
 ############################## Important Function ##############################
