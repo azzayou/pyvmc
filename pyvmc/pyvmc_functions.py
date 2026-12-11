@@ -410,21 +410,15 @@ def lgamma(x):
     if x <= 0:
         raise ValueError("Expected a Positive integer (>0), got: %s" % x)
     ##### end check
-    A = 10000
-    result = 0
-    def pow_log(y):
-        r = k = 0
-        while k < A:
-            r += pow(math.log(A / (k + 0.5)), y - 1)
-            k += 1
-        return math.log(r / A)
-    while x >= 2:
-        x -= 1
-        result += math.log(x)
-    if x < 1:
-        # FIXME accuracy in case of float numbers.
-        return pow_log(x + 1) - math.log(x) + result
-    return pow_log(x) + result
+    ## Info: https://en.wikipedia.org/wiki/Lanczos_approximation
+    half_add_log2pi = 0.9189385332046727  # 0.5 * math.log(2*pi)
+    G = 7
+    P = (0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+         771.32342877765313, -176.61502916214059, 12.507343278686905,
+         -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7)
+    series = P[0] + sum(map(lambda i: P[i] / (x + i - 1), range(1, len(P))))
+    t = x + G - 0.5
+    return half_add_log2pi + ((x - 0.5) * math.log(t)) - t + math.log(series)
 
 
 ############################## Important Function ##############################
