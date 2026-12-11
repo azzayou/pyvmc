@@ -337,24 +337,25 @@ def erf(x):
     Info: added for backwork compatibility.
     """
     ## Info: https://en.wikipedia.org/wiki/Error_function#Bounds_and_numerical_approximations
-    p1 = 0.406742016006509
-    p2 = 0.0072279182302319
-    a1 = 0.316879890481381
-    a2 = -0.138329314150635
-    a3 = 1.08680830347054
-    a4 = -1.11694155120396
-    a5 = 1.20644903073232
-    a6 = -0.393127715207728
-    a7 = 0.0382613542530727
-
-    t = 1 / (1 + (p1 * abs(x)) + (p2 * x * x))
-    e_m2 = 1 / math.exp(x ** 2)
-    y = (a1 * t + a2 * t * t + a3 * (t ** 3) + a4 * (
-            t ** 4) + a5 * (t ** 5) + a6 * (t ** 6) + a7 * (
-                 t ** 7)) * e_m2
-    if x >= 0:
-        return 1 - y
-    return y - 1
+    ## use same method to calculate ``erfc`` then convert it to ``erf``:
+    # erfc(x) = 1 - erf(x)  <=> erf(x) = 1 - erfc(x)
+    is_neg = (x < 0)
+    x, x_sq = abs(x), x*x
+    result = 0.56418958354775629 / (x + 2.06955023132914151)
+    P1 = (2.71078540045147805, 5.80755613130301624, 3.47469513777439592,
+          12.0740203640631411, 4.00561509202259545, 9.30596659485887898,
+          5.16722705817812584, 9.12661617673673262, 5.95908795446633271,
+          9.19435612886969243)
+    P2 = (3.47954057099518960, 12.06166887286239555, 3.72068443960225092,
+          8.44319781003968454, 3.90225704029924078, 6.36161630953880464,
+          4.03296893109262491, 5.13578530585681539, 4.11240942957450885,
+          4.48640329523408675)
+    for i in range(0, len(P1), 2):
+        result *= (x_sq + P1[i]*x + P1[i+1]) / (x_sq + P2[i]*x + P2[i+1])
+    result *= math.exp(-x_sq)
+    if is_neg:
+        return result - 1  # same as: 1 - (2 - result)
+    return 1 - result
 
 
 @_math_backwork
@@ -365,7 +366,24 @@ def erfc(x):
 
     Info: added for backwork compatibility.
     """
-    return 1 - erf(x)  # TODO improve method A.K.A make it more accurate
+    ## Info: https://en.wikipedia.org/wiki/Error_function#Approximation_with_elementary_functions
+    is_neg = (x < 0)
+    x, x_sq = abs(x), x*x
+    result = 0.56418958354775629 / (x + 2.06955023132914151)
+    P1 = (2.71078540045147805, 5.80755613130301624, 3.47469513777439592,
+          12.0740203640631411, 4.00561509202259545, 9.30596659485887898,
+          5.16722705817812584, 9.12661617673673262, 5.95908795446633271,
+          9.19435612886969243)
+    P2 = (3.47954057099518960, 12.06166887286239555, 3.72068443960225092,
+          8.44319781003968454, 3.90225704029924078, 6.36161630953880464,
+          4.03296893109262491, 5.13578530585681539, 4.11240942957450885,
+          4.48640329523408675)
+    for i in range(0, len(P1), 2):
+        result *= (x_sq + P1[i]*x + P1[i+1]) / (x_sq + P2[i]*x + P2[i+1])
+    result *= math.exp(-x_sq)
+    if is_neg:
+        return 2 - result
+    return result
 
 
 @_math_backwork
