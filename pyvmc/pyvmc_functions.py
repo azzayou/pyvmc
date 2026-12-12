@@ -525,7 +525,7 @@ def remap(value, from_range, to_range):
 def permutations(iterable):
     """Return Permutations of iterable By Swapping And sign (1 or -1)."""
     ## Info: https://rosettacode.org/wiki/Permutations_by_swapping#Python:_Iterative_version_of_the_recursive
-    items = [[]]  # TODO imrpove it if possible
+    items = [[]]  # TODO improve it if possible
     for j in iterable:
         new_items = []
         for i, item in enumerate(items):
