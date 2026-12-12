@@ -3,7 +3,7 @@
 
 #### Import Python Library
 import sys
-from collections.abc import Callable, Sequence, Iterable, Sized
+from collections.abc import Sequence, Iterable, Sized
 from typing import (Any, Optional, Literal, Union, Final, TypeVar, Protocol,
                     Tuple, List)
 from types import FunctionType
