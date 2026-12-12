@@ -192,6 +192,10 @@ def remap(value: _Numbers, from_range: _AnyVector2, to_range: _AnyVector2
           ) -> _Numbers: ...
 
 
+def permutations(iterable: Iterable[_T]
+                 ) -> Iterable[Tuple[List[_T], Literal[-1, 1]]]: ...
+
+
 def sub_values(iterable: Iterable[_Subtractable_T]) -> _Subtractable_T: ...
 
 

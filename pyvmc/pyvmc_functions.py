@@ -522,6 +522,24 @@ def remap(value, from_range, to_range):
     return y_min + ((y_max - y_min) * x_ratio * (value - x_min))
 
 
+def permutations(iterable):
+    """Return Permutations of iterable By Swapping And sign (1 or -1)."""
+    ## Info: https://rosettacode.org/wiki/Permutations_by_swapping#Python:_Iterative_version_of_the_recursive
+    items = [[]]  # TODO imrpove it if possible
+    for j in iterable:
+        new_items = []
+        for i, item in enumerate(items):
+            if i % 2:
+                new_items += [item[:k] + [j] + item[k:]
+                              for k in range(len(item) + 1)]
+                continue
+            new_items += [item[:k] + [j] + item[k:]
+                          for k in range(len(item), -1, -1)]
+        items = new_items
+    return map(lambda i, item: (item, -1 if i % 2 else 1),
+               range(len(items)), items)
+
+
 def sub_values(iterable):
     """Subtract all numbers inside an iterable."""
     iterator = iter(iterable)
