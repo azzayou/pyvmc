@@ -192,39 +192,6 @@ def remap(value: _Numbers, from_range: _AnyVector2, to_range: _AnyVector2
           ) -> _Numbers: ...
 
 
-def all_map(func: Callable[[...], _S], *iterables: Iterable[_T]) -> bool: ...
-
-
-def any_map(func: Callable[[...], _S], *iterables: Iterable[_T]) -> bool: ...
-
-
-def list_map(func: Callable[[...], _S], *iterables: Iterable[_T]
-             ) -> List[_S]: ...
-
-
-def tuple_map(func: Callable[[...], _S_co], *iterables: Iterable[_T_co]
-              ) -> Tuple[_S_co]: ...
-
-
-def max_map(func: Callable[[...], _Comparable_T],
-            *iterables: Iterable[_Comparable_T]) -> _Comparable_T: ...
-
-
-def min_map(func: Callable[[...], _Comparable_T],
-            *iterables: Iterable[_Comparable_T]) -> _Comparable_T: ...
-
-
-def sum_map(func: Callable[[...], _Addable_T], *iterables: Iterable[_Addable_T]
-            ) -> _Addable_T: ...
-
-
-def merge_iterables(*iterables: Iterable[_T]) -> Iterable[_T]: ...
-
-
-def merge_from_same_index(sequences: Iterable[Sequence[_T_co]], index: int
-                          ) -> Iterable[_T_co]: ...
-
-
 def sub_values(iterable: Iterable[_Subtractable_T]) -> _Subtractable_T: ...
 
 

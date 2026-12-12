@@ -522,16 +522,6 @@ def remap(value, from_range, to_range):
     return y_min + ((y_max - y_min) * x_ratio * (value - x_min))
 
 
-def merge_iterables(*iterables):
-    """Return Merged iterables in order."""
-    return iter([x for iterable in iterables for x in iterable])
-
-
-def merge_from_same_index(sequences, index):
-    """Return Iterator of all value from Sequences in same index."""
-    return map(lambda sequence: sequence[index], sequences)
-
-
 def sub_values(iterable):
     """Subtract all numbers inside an iterable.
 
