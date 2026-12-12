@@ -523,17 +523,10 @@ def remap(value, from_range, to_range):
 
 
 def sub_values(iterable):
-    """Subtract all numbers inside an iterable.
-
-    Warning: in case if ``iterable`` is empty. function will Return None.
-    """
-    result = None
-    for x in iterable:
-        if result is None:  # initialize
-            result = x
-            continue
-        result -= x
-    return result
+    """Subtract all numbers inside an iterable."""
+    iterator = iter(iterable)
+    result = next(iterator)
+    return result - sum(iterator)
 
 
 def mul_values(iterable):
