@@ -522,22 +522,40 @@ def remap(value, from_range, to_range):
     return y_min + ((y_max - y_min) * x_ratio * (value - x_min))
 
 
-def permutations(iterable):
-    """Return Permutations of iterable By Swapping And sign (1 or -1)."""
-    ## Info: https://rosettacode.org/wiki/Permutations_by_swapping#Python:_Iterative_version_of_the_recursive
-    items = [[]]  # TODO improve it if possible
-    for j in iterable:
-        new_items = []
-        for i, item in enumerate(items):
-            if i % 2:
-                new_items += [item[:k] + [j] + item[k:]
-                              for k in range(len(item) + 1)]
-                continue
-            new_items += [item[:k] + [j] + item[k:]
-                          for k in range(len(item), -1, -1)]
-        items = new_items
-    return map(lambda i, item: (item, -1 if i % 2 else 1),
-               range(len(items)), items)
+def permutations(iterable, reverse=False):  # FIXME THIS DOCUMENT >:C
+    """Return Permutations of iterable By Swapping And sign (1 or -1).
+
+    Note: if ``reverse`` is False or not specified. Return Permutation with sign
+    Normally. Otherwise, it will Return reverse of swaping. (see Examples)
+
+    Examples:
+
+    >>> lst = [1, 2, 3]
+    >>> perm_not_reverse = permutations(lst)
+    >>> perm_reverse = permutations(lst, reverse=True)
+    >>> for item1, item2 in zip(perm_not_reverse, perm_reverse):
+    ...     string1, string2 = "%s, sign=%2d" % item1, "%s, sign=%2d" % item2
+    ...     print(string1, " | ", string2)
+    [1, 2, 3], sign= 1  |  [1, 2, 3], sign= 1
+    [1, 3, 2], sign=-1  |  [2, 1, 3], sign=-1
+    [3, 1, 2], sign= 1  |  [1, 2, 3], sign= 1
+    [3, 2, 1], sign=-1  |  [1, 2, 3], sign=-1
+    [2, 3, 1], sign= 1  |  [2, 1, 3], sign= 1
+    [2, 1, 3], sign=-1  |  [1, 2, 3], sign=-1
+    """
+    items = [[]]
+    if reverse:
+        for j in reversed(iterable):
+            items = [item[:-k] + [j] + item[-k:]
+                     for i, item in enumerate(items)
+                     for k in (range(len(item) + 1) if i%2 else range(len(item), -1, -1))]
+    else:
+        ## Info: https://rosettacode.org/wiki/Permutations_by_swapping#Python:_Iterative_version_of_the_recursive
+        for j in iterable:
+            items = [item[:k] + [j] + item[k:]
+                     for i, item in enumerate(items)
+                     for k in (range(len(item) + 1) if i%2 else range(len(item), -1, -1))]
+    return iter((item, 1-(i % 2)*2) for i, item in enumerate(items))
 
 
 def sub_values(iterable):

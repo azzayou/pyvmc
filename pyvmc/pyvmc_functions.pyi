@@ -3,9 +3,9 @@
 
 #### Import Python Library
 import sys
-from collections.abc import Sequence, Iterable, Sized
+from collections.abc import Sequence, Iterable, Reversible, Sized
 from typing import (Any, Optional, Literal, Union, Final, TypeVar, Protocol,
-                    Tuple, List)
+                    Tuple, List, overload)
 from types import FunctionType
 
 sys = sys  # this because are imported in `.py`
@@ -192,7 +192,11 @@ def remap(value: _Numbers, from_range: _AnyVector2, to_range: _AnyVector2
           ) -> _Numbers: ...
 
 
+@overload
 def permutations(iterable: Iterable[_T]
+                 ) -> Iterable[Tuple[List[_T], Literal[-1, 1]]]: ...
+@overload
+def permutations(iterable: Reversible[_T], reverse: bool = True
                  ) -> Iterable[Tuple[List[_T], Literal[-1, 1]]]: ...
 
 
