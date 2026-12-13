@@ -193,10 +193,10 @@ def remap(value: _Numbers, from_range: _AnyVector2, to_range: _AnyVector2
 
 
 @overload
-def permutations(iterable: Iterable[_T]
+def permutations(iterable: Reversible[_T], reverse: bool = True
                  ) -> Iterable[Tuple[List[_T], Literal[-1, 1]]]: ...
 @overload
-def permutations(iterable: Reversible[_T], reverse: bool = True
+def permutations(iterable: Iterable[_T], reverse: bool = False
                  ) -> Iterable[Tuple[List[_T], Literal[-1, 1]]]: ...
 
 
