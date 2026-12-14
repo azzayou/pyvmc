@@ -561,6 +561,15 @@ def trace_matrix(any_matrix: _AnyMatrix) -> _Numbers: ...
 def determinant_matrix(any_matrix: _AnyMatrix) -> _Numbers: ...
 
 
+def minor_matrix(
+    any_matrix: _AnyMatrix, rows: Optional[_AnyIndex] = None,
+    columns: Optional[_AnyIndex] = None) -> _IterableListNumbers: ...
+
+
+def cofactor_matrix(any_matrix: _AnyMatrix, row: int, column: int
+                    ) -> _IterableListNumbers: ...
+
+
 def matrix_from_vector(vector: _AnyVector, size: _2Int) -> _IterableListNumbers: ...
 
 
@@ -591,9 +600,8 @@ def matrix_clamp_matrices(any_matrix: _AnyMatrix,
                           ) -> _IterableListNumbers: ...
 
 
-def submatrix(
-    any_matrix: _AnyMatrix, rows: Optional[_AnyIndex] = None,
-    columns: Optional[_AnyIndex] = None) -> _IterableListNumbers: ...
+def submatrix(any_matrix: _AnyMatrix, rows: Optional[_AnyIndex] = None,
+              columns: Optional[_AnyIndex] = None) -> _IterableListNumbers: ...
 
 
 def matrix_round(any_matrix: _AnyMatrix, ndigits: Optional[int] = None
