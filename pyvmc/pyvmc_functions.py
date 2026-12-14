@@ -3110,7 +3110,7 @@ def matrix_abs(any_matrix):
 def matrix_zero(size):
     """Return Matrix full of 0 of giving size (Row x Columns)."""
     num_row, num_column = size
-    return iter([[0]*num_column for _ in range(num_row)])
+    return map(lambda _: [0]*num_column, range(num_row))
 
 
 ############### Matrix Simple Operations
