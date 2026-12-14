@@ -2889,25 +2889,21 @@ def determinant_matrix(any_matrix):
     >>> m3 = [[6, 1, 1], [4, -2, 5], [2, 8, 7]]
     >>> print(determinant_matrix(m3))
     -306
-    >>> m4 = [[6, 1, 1, -1], [4.2, -2, 5, 0], [2, 8, 7, 10], [-18, 2, -9, 1]]
+    >>> m4 = [[6, 1, 1, -1], [4, -2, 5, 0], [2, 8, 7, 10], [-18, 2, -9, 1]]
     >>> print(determinant_matrix(m4))
-    607.0
+    646
     """
+    ## Info: https://rosettacode.org/wiki/Determinant_and_permanent#Python
     check_is_square_matrix(any_matrix)
-    length = len(any_matrix)  # num rows == num columns
-    if length == 1:
-        return any_matrix[0][0]
-    elif length == 2:
-        a, b = any_matrix[0]
-        c, d = any_matrix[1]
-        return (a * d) - (b * c)
-    ## remove first row and column ``c``  # TODO USE BETTER METHOD >:C
-    c_func = lambda n: determinant_matrix(
-        [[any_matrix[i][j] for j in range(length) if j != n]
-         for i in range(1, length)])
-    return sum(map(
-        lambda index: pow(-1, index) * any_matrix[0][index] * c_func(index),
-        range(length)))
+    length = len(any_matrix)
+    perm_range = permutations(range(length))
+    def func_mul(lst):
+        result = 1
+        for i in lst:
+            result *= i
+        return result
+    return sum(sign * func_mul(any_matrix[i][sigma[i]] for i in range(length))
+               for sigma, sign in perm_range)
 
 
 def matrix_from_vector(vector, size):
@@ -2972,16 +2968,24 @@ def matrix_adjugate(any_matrix):
     Warning: if Matrix is NOT a Square Matrix NxN. it will raise IndexError.
 
     Info: https://en.wikipedia.org/wiki/Adjugate_matrix
+
+    Examples:
+
+    >>> mat1 = [[1, 2], [3, 4]]
+    >>> print(list(matrix_adjugate(mat1)))
+    [[4, -2], [-3, 1]]
+    >>> mat2 = [[-3, 2, -5], [-1, 0, -2], [3, -4, 1]]
+    >>> print(list(matrix_adjugate(mat2)))
+    [[-8, 18, -4], [-5, 12, -1], [4, -6, 2]]
     """
-    num_rows = len(any_matrix)
-    num_columns = len(any_matrix[0])
     check_is_square_matrix(any_matrix)
-    ## remove row ``r`` and column ``c``.  # TODO HEERE TOOO >:C
+    range_length = range(len(any_matrix))
+    ## remove row ``r`` and column ``c``.  # TODO USE BETTER METHOD >:C
     c_func = lambda r, c: pow(-1, r + c) * determinant_matrix(
-        [[any_matrix[i][j] for j in range(num_columns) if j != c]
-         for i in range(num_rows) if i != r])
-    return map(lambda column: [c_func(row, column) for row in range(num_rows)],
-               range(num_columns))
+        [[any_matrix[i][j] for j in range_length if j != c]
+         for i in range_length if i != r])
+    return map(lambda column: [c_func(row, column) for row in range_length],
+               range_length)
 
 
 def matrix_transpose(any_matrix):
@@ -3053,6 +3057,41 @@ def matrix_clamp_matrices(any_matrix, min_matrix, max_matrix):
     return map(lambda row, min_row, max_row: list(map(func_clamp, row, min_row,
                                                       max_row)),
                any_matrix, min_matrix, max_matrix)
+
+
+def submatrix(any_matrix, rows=None, columns=None):
+    """Return SubMatrix of any Matrix.
+    A Submatrix is a matrix obtained by deleting any of rows or columns or both.
+
+    Info: https://en.wikipedia.org/wiki/Matrix_(mathematics)#Submatrix
+
+    Examples:
+
+    >>> mat1 = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]]
+    >>> print(list(submatrix(mat1, 1, 2)))
+    [[1, 2, 4], [9, 10, 12], [13, 14, 16]]
+    >>> print(list(submatrix(mat1, slice(None, 2), 0)))  # can use slices
+    [[10, 11, 12], [14, 15, 16]]
+    >>> print(list(submatrix(mat1, slice(None, 2))))
+    [[9, 10, 11, 12], [13, 14, 15, 16]]
+    >>> print(list(submatrix(mat1, columns=slice(None, 2))))
+    [[3, 4], [7, 8], [11, 12], [15, 16]]
+    >>> print(list(submatrix(mat1)))  # what are you doing?? it's just coping
+    [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]]
+    """
+    if rows is None:
+        lst_rows = any_matrix[:]
+    elif isinstance(rows, slice):
+        lst_rows = [r for r in any_matrix if r not in any_matrix[rows]]
+    else:
+        lst_rows = [r for i, r in enumerate(any_matrix) if i != rows]
+    if columns is None:
+        return map(lambda row: row[:], lst_rows)
+    elif isinstance(columns, slice):
+        return map(lambda row: [c for c in row if c not in row[columns]],
+                   lst_rows)
+    return map(lambda row: [c for i, c in enumerate(row) if i != columns],
+               lst_rows)
 
 
 def matrix_round(any_matrix, ndigits=None):

@@ -591,6 +591,11 @@ def matrix_clamp_matrices(any_matrix: _AnyMatrix,
                           ) -> _IterableListNumbers: ...
 
 
+def submatrix(
+    any_matrix: _AnyMatrix, rows: Optional[_AnyIndex] = None,
+    columns: Optional[_AnyIndex] = None) -> _IterableListNumbers: ...
+
+
 def matrix_round(any_matrix: _AnyMatrix, ndigits: Optional[int] = None
                  ) -> _IterableListNumbers: ...
 
