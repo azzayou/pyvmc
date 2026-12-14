@@ -523,10 +523,12 @@ def remap(value, from_range, to_range):
 
 
 def permutations(iterable, reverse=False):  # FIXME THIS DOCUMENT >:C
-    """Return Permutations of iterable By Swapping And sign (1 or -1).
+    """Return Permutations of iterable By Swapping.
 
     Note: if ``reverse`` is False or not specified. Return Permutation with sign
     Normally. Otherwise, it will Return reverse of swaping. (see Examples)
+
+    Info: https://en.wikipedia.org/wiki/Permutation
 
     Examples:
 
@@ -534,28 +536,27 @@ def permutations(iterable, reverse=False):  # FIXME THIS DOCUMENT >:C
     >>> perm_not_reverse = permutations(lst)
     >>> perm_reverse = permutations(lst, reverse=True)
     >>> for item1, item2 in zip(perm_not_reverse, perm_reverse):
-    ...     string1, string2 = "%s, sign=%2d" % item1, "%s, sign=%2d" % item2
-    ...     print(string1, " | ", string2)
-    [1, 2, 3], sign= 1  |  [1, 2, 3], sign= 1
-    [1, 3, 2], sign=-1  |  [2, 1, 3], sign=-1
-    [3, 1, 2], sign= 1  |  [1, 2, 3], sign= 1
-    [3, 2, 1], sign=-1  |  [1, 2, 3], sign=-1
-    [2, 3, 1], sign= 1  |  [2, 1, 3], sign= 1
-    [2, 1, 3], sign=-1  |  [1, 2, 3], sign=-1
+    ...     print(item1, " | ", item2)
+    [1, 2, 3]  |  [1, 2, 3]
+    [1, 3, 2]  |  [2, 1, 3]
+    [3, 1, 2]  |  [2, 3, 1]
+    [3, 2, 1]  |  [3, 2, 1]
+    [2, 3, 1]  |  [3, 1, 2]
+    [2, 1, 3]  |  [1, 3, 2]
     """
+    ## Info: https://rosettacode.org/wiki/Permutations_by_swapping#Python:_Iterative_version_of_the_recursive
     items = [[]]
     if reverse:
         for j in reversed(iterable):
-            items = [item[:-k] + [j] + item[-k:]
+            items = [item[:k] + [j] + item[k:]
                      for i, item in enumerate(items)
-                     for k in (range(len(item) + 1) if i%2 else range(len(item), -1, -1))]
+                     for k in (range(len(item) + 1) if not i%2 else range(len(item), -1, -1))]
     else:
-        ## Info: https://rosettacode.org/wiki/Permutations_by_swapping#Python:_Iterative_version_of_the_recursive
         for j in iterable:
             items = [item[:k] + [j] + item[k:]
                      for i, item in enumerate(items)
                      for k in (range(len(item) + 1) if i%2 else range(len(item), -1, -1))]
-    return iter((item, 1-(i % 2)*2) for i, item in enumerate(items))
+    return iter(items)
 
 
 def sub_values(iterable):
@@ -2895,15 +2896,15 @@ def determinant_matrix(any_matrix):
     """
     ## Info: https://rosettacode.org/wiki/Determinant_and_permanent#Python
     check_is_square_matrix(any_matrix)
-    length = len(any_matrix)
-    perm_range = permutations(range(length))
+    range_length = range(len(any_matrix))
+    perm_range = permutations(range_length)
     def func_mul(lst):
         result = 1
         for i in lst:
             result *= i
         return result
-    return sum(sign * func_mul(any_matrix[i][sigma[i]] for i in range(length))
-               for sigma, sign in perm_range)
+    return sum(pow(-1, i) * func_mul(any_matrix[j][sigma[j]] for j in range_length)
+               for i, sigma in enumerate(perm_range))
 
 
 def minor_matrix(any_matrix, rows=None, columns=None):
@@ -2947,15 +2948,15 @@ def minor_matrix(any_matrix, rows=None, columns=None):
                       for row in lst_rows]
     ## Determinant
     check_is_square_matrix(sub_matrix)
-    length = len(sub_matrix)
-    perm_range = permutations(range(length))
+    range_length = range(len(sub_matrix))
+    perm_range = permutations(range_length)
     def func_mul(lst):
         result = 1
         for i in lst:
             result *= i
         return result
-    return sum(sign * func_mul(sub_matrix[i][sigma[i]] for i in range(length))
-               for sigma, sign in perm_range)
+    return sum(pow(-1, i) * func_mul(sub_matrix[j][sigma[j]] for j in range_length)
+               for i, sigma in enumerate(perm_range))
 
 
 def cofactor_matrix(any_matrix, row, column):
@@ -2989,17 +2990,16 @@ def cofactor_matrix(any_matrix, row, column):
     sub_matrix = [[c for c in r if c != column] for r in any_matrix if r != row]
     ## Determinant
     check_is_square_matrix(sub_matrix)
-    length = len(sub_matrix)
-    perm_range = permutations(range(length))
+    range_length = range(len(sub_matrix))
+    perm_range = permutations(range_length)
     def func_mul(lst):
         result = 1
         for i in lst:
             result *= i
         return result
     return pow(-1, row + column) * sum(
-        sign * func_mul(sub_matrix[i][sigma[i]] for i in range(length)) for
-        sigma, sign in perm_range)
-
+        pow(-1, i) * func_mul(sub_matrix[j][sigma[j]] for j in range_length)
+        for i, sigma in enumerate(perm_range))
 
 
 def matrix_from_vector(vector, size):
