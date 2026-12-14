@@ -3086,7 +3086,7 @@ def submatrix(any_matrix, rows=None, columns=None):
     else:
         lst_rows = [r for i, r in enumerate(any_matrix) if i != rows]
     if columns is None:
-        return map(lambda row: row[:], lst_rows)
+        return map(lambda row: [c for c in row], lst_rows)
     elif isinstance(columns, slice):
         return map(lambda row: [c for c in row if c not in row[columns]],
                    lst_rows)
