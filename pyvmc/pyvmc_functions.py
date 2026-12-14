@@ -2945,7 +2945,7 @@ def minor_matrix(any_matrix, rows=None, columns=None):
     else:
         sub_matrix = [[c for i, c in enumerate(row) if i != columns]
                       for row in lst_rows]
-    ## Determination
+    ## Determinant
     check_is_square_matrix(sub_matrix)
     length = len(sub_matrix)
     perm_range = permutations(range(length))
@@ -2960,7 +2960,7 @@ def minor_matrix(any_matrix, rows=None, columns=None):
 
 def cofactor_matrix(any_matrix, row, column):
     """Return Cofactor of any Matrix.
-    Cofactor of any Matrix is determination of smaller `Square Matrix` by remove
+    Cofactor of any Matrix is Determinant of smaller `Square Matrix` by remove
     specified row and column (a.k.a. SubMatrix).
     then multiplied it with -1**(row+column).
 
@@ -2987,7 +2987,7 @@ def cofactor_matrix(any_matrix, row, column):
         raise TypeError("Expect Only integers.")
     ##### end check
     sub_matrix = [[c for c in r if c != column] for r in any_matrix if r != row]
-    ## Determination
+    ## Determinant
     check_is_square_matrix(sub_matrix)
     length = len(sub_matrix)
     perm_range = permutations(range(length))
