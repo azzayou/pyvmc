@@ -3097,7 +3097,8 @@ def matrix_identity(n):
     if n <= 0 or not isinstance(n, int):
         raise ValueError("Expect a Positive integer (>0), got: %s" % n)
     ##### end check
-    return map(lambda i: [int(i == j) for j in range(n)], range(n))
+    range_n = range(n)
+    return map(lambda i: [int(i == j) for j in range_n], range_n)
 
 
 def matrix_adjugate(any_matrix):
