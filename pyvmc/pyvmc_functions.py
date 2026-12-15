@@ -544,20 +544,19 @@ def permutations(iterable, algorithm=2):
 
     Examples:
 
-    >>> for i in permutations([1, 2, 3]): print(i)
-    [1, 2, 3]
-    [1, 3, 2]
-    [3, 1, 2]
-    [3, 2, 1]
-    [2, 3, 1]
-    [2, 1, 3]
-    >>> for i in permutations([1, 2, 3], algorithm=1): print(i)
-    [1, 2, 3]
-    [1, 3, 2]
-    [2, 1, 3]
-    [2, 3, 1]
-    [3, 1, 2]
-    [3, 2, 1]
+    >>> lexicographic_algorithm = permutations([1, 2, 3], algorithm=1)
+    >>> steinhaus_algorithm = permutations([1, 2, 3])
+    >>> heaps_algorithm = permutations([1, 2, 3], algorithm=3)
+    >>> all_algorithms = zip(lexicographic_algorithm,
+    ...     steinhaus_algorithm, heaps_algorithm)
+    >>> for x1, x2, x3 in all_algorithms:
+    ...     print(x1, " | ", x2, " | ", x3)
+    [1, 2, 3]  |  [1, 2, 3]  |  [1, 2, 3]
+    [1, 3, 2]  |  [1, 3, 2]  |  [2, 1, 3]
+    [2, 1, 3]  |  [3, 1, 2]  |  [3, 1, 2]
+    [2, 3, 1]  |  [3, 2, 1]  |  [1, 3, 2]
+    [3, 1, 2]  |  [2, 3, 1]  |  [2, 3, 1]
+    [3, 2, 1]  |  [2, 1, 3]  |  [3, 2, 1]
     """
     result = []
     if algorithm == 1:
@@ -592,7 +591,25 @@ def permutations(iterable, algorithm=2):
             result = [item[:k] + [j] + item[k:]
                      for i, item in enumerate(result)
                      for k in (range(len(item) + 1) if i%2 else range(len(item), -1, -1))]
-    elif algorithm == 3: pass  # TODO add Heap's algorithm
+    elif algorithm == 3:
+        ## Info: https://rosettacode.org/wiki/Permutations#C#
+        pool = tuple(iterable)
+        length = len(pool)
+        indices = list(range(length))
+        state = [0] * length
+        result.append([pool[i] for i in indices])
+
+        i = 0
+        while i < length:
+            if state[i] < i:
+                left = 0 if i % 2 == 0 else state[i]
+                indices[left], indices[i] = indices[i], indices[left]
+                result.append([pool[i] for i in indices])
+                state[i] += 1
+                i = 1
+            else:
+                state[i] = 0
+                i += 1
     elif algorithm == 4: pass  # TODO add Ehrlich's star-transposition algorithm
     elif algorithm == 5: pass  # TODO add Zaks' prefix reversal algorithm
     elif algorithm == 6: pass  # TODO add Sawada-Williams' algorithm
