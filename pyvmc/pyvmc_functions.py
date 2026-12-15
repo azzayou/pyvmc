@@ -522,41 +522,87 @@ def remap(value, from_range, to_range):
     return y_min + ((y_max - y_min) * x_ratio * (value - x_min))
 
 
-def permutations(iterable, reverse=False):  # FIXME THIS DOCUMENT >:C
-    """Return Permutations of iterable By Swapping.
+def permutations(iterable, algorithm=2):
+    """Return Permutations of iterable based on ``algorithm`` choosing.
 
-    Note: if ``reverse`` is False or not specified. Return Permutation with sign
-    Normally. Otherwise, it will Return reverse of swaping. (see Examples)
+    Warning: if ``algorithm`` is Not integer between [1, 10].
+    it will raise ValueError.
+
+    Note: for ``algorithm`` can be one of:
+    1=Lexicographic ordering.
+    2=Steinhaus–Johnson–Trotter algorithm (default).
+    3=Heap's algorithm.
+    4=Ehrlich's star-transposition algorithm.
+    5=Zaks' prefix reversal algorithm.
+    6=Sawada-Williams' algorithm.
+    7=Corbett's algorithm.
+    8=Single-track ordering.
+    9=Single-track Gray code.
+    10=Nested swaps generating algorithm.
 
     Info: https://en.wikipedia.org/wiki/Permutation
 
     Examples:
 
-    >>> lst = [1, 2, 3]
-    >>> perm_not_reverse = permutations(lst)
-    >>> perm_reverse = permutations(lst, reverse=True)
-    >>> for item1, item2 in zip(perm_not_reverse, perm_reverse):
-    ...     print(item1, " | ", item2)
-    [1, 2, 3]  |  [1, 2, 3]
-    [1, 3, 2]  |  [2, 1, 3]
-    [3, 1, 2]  |  [2, 3, 1]
-    [3, 2, 1]  |  [3, 2, 1]
-    [2, 3, 1]  |  [3, 1, 2]
-    [2, 1, 3]  |  [1, 3, 2]
+    >>> for i in permutations([1, 2, 3]): print(i)
+    [1, 2, 3]
+    [1, 3, 2]
+    [3, 1, 2]
+    [3, 2, 1]
+    [2, 3, 1]
+    [2, 1, 3]
+    >>> for i in permutations([1, 2, 3], algorithm=1): print(i)
+    [1, 2, 3]
+    [1, 3, 2]
+    [2, 1, 3]
+    [2, 3, 1]
+    [3, 1, 2]
+    [3, 2, 1]
     """
-    ## Info: https://rosettacode.org/wiki/Permutations_by_swapping#Python:_Iterative_version_of_the_recursive
-    items = [[]]
-    if reverse:
-        for j in reversed(iterable):
-            items = [item[:k] + [j] + item[k:]
-                     for i, item in enumerate(items)
-                     for k in (range(len(item) + 1) if not i%2 else range(len(item), -1, -1))]
-    else:
+    result = []
+    if algorithm == 1:
+        ## Info: https://rosettacode.org/wiki/Permutations#version_1
+        pool = tuple(iterable)
+        length = len(pool)
+        indices = list(range(length))
+        k = math.factorial(length)
+        while k:
+            result.append([pool[i] for i in indices])
+
+            i = length - 2
+            while indices[i] > indices[i + 1]:
+                i -= 1
+
+            j = length - 1
+            while indices[j] < indices[i]:
+                j -= 1
+
+            indices[j], indices[i] = indices[i], indices[j]
+            i += 1
+
+            j = length - 1
+            while j > i:
+                indices[i], indices[j] = indices[j], indices[i]
+                i, j = i + 1, j - 1
+            k -= 1
+    elif algorithm == 2:
+        ## Info: https://rosettacode.org/wiki/Permutations_by_swapping#Python:_Iterative_version_of_the_recursive
+        result = [[]]
         for j in iterable:
-            items = [item[:k] + [j] + item[k:]
-                     for i, item in enumerate(items)
+            result = [item[:k] + [j] + item[k:]
+                     for i, item in enumerate(result)
                      for k in (range(len(item) + 1) if i%2 else range(len(item), -1, -1))]
-    return iter(items)
+    elif algorithm == 3: pass  # TODO add Heap's algorithm
+    elif algorithm == 4: pass  # TODO add Ehrlich's star-transposition algorithm
+    elif algorithm == 5: pass  # TODO add Zaks' prefix reversal algorithm
+    elif algorithm == 6: pass  # TODO add Sawada-Williams' algorithm
+    elif algorithm == 7: pass  # TODO add Corbett's algorithm
+    elif algorithm == 8: pass  # TODO add Single-track ordering
+    elif algorithm == 9: pass  # TODO add Single-track Gray code
+    elif algorithm == 10: pass  # TODO add Nested swaps generating algorithm
+    else:
+        raise ValueError("Expect integer between [1, 10], got: %s" % algorithm)
+    return iter(result)
 
 
 def sub_values(iterable):
@@ -793,15 +839,15 @@ def is_all_numbers(iterable, not_nan=False, not_inf=False):
     >>> print(is_all_numbers(all_numbers, not_inf=True))
     False
     """
-    return all(map(lambda obj: is_number(obj, not_nan=not_nan, not_inf=not_inf),
-                   iterable))
+    func_is_number = lambda o: is_number(o, not_nan=not_nan, not_inf=not_inf)
+    return all(map(func_is_number, iterable))
 
 
 def is_all_same_length(iterable, specific_length=None):
     """Return True if all Sized object have same length Or Equal To
     ``specific_length`` if specified. Otherwise, Return False.
     """
-    if specific_length:
+    if specific_length is not None:
         return all(map(lambda obj: specific_length == len(obj), iterable))
     iterator = iter(iterable)
     length = len(next(iterator))
@@ -837,8 +883,8 @@ def is_vector(obj, specific_length=None):
     ...         return self._data[index]
     ...     def __setitem__(self, key, value):
     ...         self._data[key] = value
-    >>> vector3 = CustomSequence(1,2,3,4)
-    >>> is_vector(vector3)  # work with any Sequence of Numbers
+    >>> vector3 = CustomSequence(1, 2, 3, 4)
+    >>> is_vector(vector3)  # Sequence of Numbers (float or integer)
     True
     >>> is_vector(vector3, specific_length=100)  # :| seriously ?
     False
@@ -846,9 +892,8 @@ def is_vector(obj, specific_length=None):
     >>> is_vector(vector4)  # range also are Sequence
     True
     >>> not_vector = map(lambda x: x**2, range(100))  # event it has only number
-    >>> ## this based on Python version if Python 2 ``map`` is return list
-    >>> # if Python 3 ``map`` return instance of ``map`` class/type
-    >>> # and this ``map`` IS NOT SEQUENCE.
+    >>> ## in Python 2 ``map`` is return list (Sequence).
+    >>> ## But Python 3 ``map`` return instance of ``map`` (not Sequence)
     >>> is_vector(not_vector)
     False
     >>> NOT_VECTOR = "12344"  # ARE YOU KIDDING MEE !!?!
@@ -858,9 +903,9 @@ def is_vector(obj, specific_length=None):
     False
     """
     if is_sequence(obj):
-        if specific_length:
-            return is_all_numbers(obj) and (len(obj) == specific_length)
-        return is_all_numbers(obj)
+        is_same_length = (True if specific_length is None
+                          else (len(obj) == specific_length))
+        return is_all_numbers(obj) and is_same_length
     return False
 
 
@@ -907,13 +952,10 @@ def is_matrix(obj, specific_rows=None, specific_columns=None):
     False
     """
     if is_sequence(obj):
-        if specific_columns:
-            is_vec = lambda v: is_vector(v, specific_length=specific_columns)
-        else:
-            is_vec = lambda v: is_vector(v, specific_length=len(obj[0]))
-        if specific_rows:
-            return all(map(is_vec, obj)) and (len(obj) == specific_rows)
-        return all(map(is_vec, obj))
+        length = len(obj) if specific_rows is None else specific_rows
+        len_vec = len(obj[0]) if specific_columns is None else specific_columns
+        func_check_len_vec = lambda v: is_vector(v, specific_length=len_vec)
+        return all(map(func_check_len_vec, obj)) and (len(obj) == length)
     return False
 
 

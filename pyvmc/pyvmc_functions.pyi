@@ -3,9 +3,9 @@
 
 #### Import Python Library
 import sys
-from collections.abc import Sequence, Iterable, Reversible, Sized
+from collections.abc import Sequence, Iterable, Sized
 from typing import (Any, Optional, Literal, Union, Final, TypeVar, Protocol,
-                    Tuple, List, overload)
+                    Tuple, List)
 from types import FunctionType
 
 sys = sys  # this because are imported in `.py`
@@ -24,6 +24,7 @@ _EulerAnglesOrders = Literal[
     "xYZ", "xYz", "xZY", "xZy", "xyZ", "xyz", "xzY", "xzy",
     "yXZ", "yXz", "yZX", "yZx", "yxZ", "yxz", "yzX", "yzx",
     "zXY", "zXy", "zYX", "zYx", "zxY", "zxy", "zyX", "zyx"]
+_ALGORITHM = Literal[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 ##### Vectors
 _IterableNumbers = Iterable[_Numbers]
@@ -51,12 +52,6 @@ _AnyMatrix_4x4 = Union[_AnyMatrix, Sequence[_Tuple4Numbers]]
 _T = TypeVar("_T")
 _T_co = TypeVar("_T_co", covariant=True)
 _T_contra = TypeVar("_T_contra", contravariant=True)
-_S = TypeVar("_S")
-_S_co = TypeVar("_S_co", covariant=True)
-
-
-class _SupportsAdd(Protocol[_T_contra, _T_co]):
-    def __add__(self, x: _T_contra, /) -> _T_co: ...
 
 
 class _SupportsSub(Protocol[_T_contra, _T_co]):
@@ -77,7 +72,6 @@ class _SupportsComparison(Protocol[_T_contra]):
     def __ge__(self, other: _T_contra, /) -> bool: ...
 
 
-_Addable_T = TypeVar("_Addable_T", bound=_SupportsAdd[Any, Any])
 _Subtractable_T = TypeVar("_Subtractable_T", bound=_SupportsSub[Any, Any])
 _Multiplicable_T = TypeVar("_Multiplicable_T", bound=_SupportsMul[Any, Any])
 _Comparable_T = TypeVar("_Comparable_T", bound=_SupportsComparison)
@@ -192,11 +186,7 @@ def remap(value: _Numbers, from_range: _AnyVector2, to_range: _AnyVector2
           ) -> _Numbers: ...
 
 
-@overload
-def permutations(iterable: Reversible[_T], reverse: bool = True
-                 ) -> Iterable[List[_T]]: ...
-@overload
-def permutations(iterable: Iterable[_T], reverse: bool = False
+def permutations(iterable: Iterable[_T], algorithm: _ALGORITHM = 2
                  ) -> Iterable[List[_T]]: ...
 
 
@@ -214,22 +204,23 @@ def is_same_sign(a: _Comparable_T, b: _Comparable_T, *c: _Comparable_T
                  ) -> bool: ...
 
 
-def is_sequence(obj: Any) -> bool: ...
+def is_sequence(obj: object) -> bool: ...
 
 
 def is_has_only(iterable: Iterable[Any], expect_value: Any, use_is: bool = False
                 ) -> bool: ...
 
 
-def is_contain_only(iterable: Iterable[Any], expect_types: Union[type, Tuple],
+def is_contain_only(iterable: Iterable[object],
+                    expect_types: Union[type, Tuple],
                     use_issubclass: bool = False) -> bool: ...
 
 
-def is_number(obj: Any, not_nan: bool = False, not_inf: bool = False
+def is_number(obj: object, not_nan: bool = False, not_inf: bool = False
               ) -> bool: ...
 
 
-def is_all_numbers(iterable: Iterable[Any],
+def is_all_numbers(iterable: Iterable[object],
                    not_nan: bool = False, not_inf: bool = False) -> bool: ...
 
 
