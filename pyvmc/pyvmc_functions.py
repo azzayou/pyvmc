@@ -3108,7 +3108,7 @@ def matrix_cofactor(any_matrix):
 def matrix_from_vector(vector, size):
     """Return Matrix from Vector with specified size.
 
-    Warning: ``vector`` Must have same length of `rows * columns`.
+    Warning: ``vector`` Must have same length of number of `rows * columns`.
     Or it will raise IndexError.
 
     Examples:
