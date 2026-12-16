@@ -561,6 +561,9 @@ def cofactor_matrix(any_matrix: _AnyMatrix, row: int, column: int
                     ) -> _IterableListNumbers: ...
 
 
+def matrix_cofactor(any_matrix: _AnyMatrix) -> _IterableListNumbers: ...
+
+
 def matrix_from_vector(vector: _AnyVector, size: _2Int) -> _IterableListNumbers: ...
 
 

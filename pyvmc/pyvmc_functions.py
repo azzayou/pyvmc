@@ -969,10 +969,10 @@ def is_matrix(obj, specific_rows=None, specific_columns=None):
     False
     """
     if is_sequence(obj):
-        length = len(obj) if specific_rows is None else specific_rows
-        len_vec = len(obj[0]) if specific_columns is None else specific_columns
-        func_check_len_vec = lambda v: is_vector(v, specific_length=len_vec)
-        return all(map(func_check_len_vec, obj)) and (len(obj) == length)
+        len_row = len(obj) if specific_rows is None else specific_rows
+        len_col = len(obj[0]) if specific_columns is None else specific_columns
+        func_check_len_vec = lambda v: is_vector(v, specific_length=len_col)
+        return all(map(func_check_len_vec, obj)) and (len(obj) == len_row)
     return False
 
 
@@ -3032,33 +3032,77 @@ def cofactor_matrix(any_matrix, row, column):
 
     Examples:
 
-    >>> mat1 = [[1, 4, 7], [4, 3, 6], [-1, 9, 5]]
-    >>> print(minor_matrix(mat1, 0, 1))
-    26
-    >>> print(minor_matrix(mat1, 1, 1))
-    12
-    >>> print(minor_matrix(mat1, 1, 2))
-    13
-    >>> print(minor_matrix(mat1, 2, 2))
+    >>> mat1 = [[1, 4, 6], [4, -3, 5], [-1, 9, 5]]
+    >>> print(cofactor_matrix(mat1, 0, 0))  # index start with 0 as you know :>
+    -60
+    >>> print(cofactor_matrix(mat1, 0, 1))
+    -25
+    >>> print(cofactor_matrix(mat1, 0, 2))
+    33
+    >>> print(cofactor_matrix(mat1, 1, 0))
+    34
+    >>> print(cofactor_matrix(mat1, 1, 1))
+    11
+    >>> print(cofactor_matrix(mat1, 1, 2))
     -13
+    >>> print(cofactor_matrix(mat1, 2, 0))
+    38
+    >>> print(cofactor_matrix(mat1, 2, 1))
+    19
+    >>> print(cofactor_matrix(mat1, 2, 2))
+    -19
     """
     ##### check
     if not (isinstance(row, int) and isinstance(column, int)):
         raise TypeError("Expect Only integers.")
+    elif row < 0 or column < 0:
+        raise ValueError("Expect Only Positive integers (>=0).")
     ##### end check
-    sub_matrix = [[c for c in r if c != column] for r in any_matrix if r != row]
-    ## Determinant
+    sub_matrix = [[c for j, c in enumerate(r) if j != column]
+                  for i, r in enumerate(any_matrix) if i != row]
     check_is_square_matrix(sub_matrix)
     range_length = range(len(sub_matrix))
-    perm_range = permutations(range_length)
-    def func_mul(lst):
-        result = 1
-        for i in lst:
-            result *= i
-        return result
-    return pow(-1, row + column) * sum(
-        pow(-1, i) * func_mul(sub_matrix[j][sigma[j]] for j in range_length)
-        for i, sigma in enumerate(perm_range))
+    ## Determinant
+    det = 0
+    for i, sigma, in enumerate(permutations(range_length)):
+        s = 1
+        for j in range_length:
+            s *= sub_matrix[j][sigma[j]]
+        det += pow(-1, i) * s
+    return pow(-1, row + column) * det
+
+
+def matrix_cofactor(any_matrix):
+    """Return Cofactor Matrix from any Square Matrix.
+    (a.k.a. Matrix of cofactors)
+
+    Warning: if Matrix is NOT Square Matrix. it will raise IndexError.
+
+    Info: https://en.wikipedia.org/wiki/Minor_(linear_algebra)#Inverse_of_a_matrix
+
+    Examples:
+
+    >>> mat1 = [[1, 4, 6], [4, -3, 5], [-1, 9, 5]]
+    >>> print(list(matrix_cofactor(mat1)))
+    [[-60, -25, 33], [34, 11, -13], [38, 19, -19]]
+    >>> mat2 = [[1, 2], [-9, 1.9]]
+    >>> print(list(matrix_cofactor(mat2)))
+    [[1.9, 9], [-2, 1]]
+    """
+    check_is_square_matrix(any_matrix)
+    range_length = range(len(any_matrix))
+    def cofactor(row, column):
+        sub_matrix = [[c for j, c in enumerate(r) if j != column] for i, r in
+                      enumerate(any_matrix) if i != row]
+        range_sublength = range(len(sub_matrix))
+        det = 0
+        for i, sigma, in enumerate(permutations(range_sublength)):
+            s = 1
+            for j in range_sublength:
+                s *= sub_matrix[j][sigma[j]]
+            det += pow(-1, i) * s
+        return pow(-1, row + column) * det
+    return map(lambda r: [cofactor(r, c) for c in range_length], range_length)
 
 
 def matrix_from_vector(vector, size):
@@ -3136,7 +3180,6 @@ def matrix_adjugate(any_matrix):
     """
     check_is_square_matrix(any_matrix)
     range_length = range(len(any_matrix))
-    ## remove row ``r`` and column ``c``.  # TODO USE BETTER METHOD >:C
     c_func = lambda r, c: pow(-1, r + c) * determinant_matrix(
         [[any_matrix[i][j] for j in range_length if j != c]
          for i in range_length if i != r])
