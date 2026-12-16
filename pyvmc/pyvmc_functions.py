@@ -3180,11 +3180,18 @@ def matrix_adjugate(any_matrix):
     """
     check_is_square_matrix(any_matrix)
     range_length = range(len(any_matrix))
-    c_func = lambda r, c: pow(-1, r + c) * determinant_matrix(
-        [[any_matrix[i][j] for j in range_length if j != c]
-         for i in range_length if i != r])
-    return map(lambda column: [c_func(row, column) for row in range_length],
-               range_length)
+    def cofactor(row, column):
+        sub_matrix = [[c for j, c in enumerate(r) if j != column] for i, r in
+                      enumerate(any_matrix) if i != row]
+        range_sublength = range(len(sub_matrix))
+        det = 0
+        for i, sigma, in enumerate(permutations(range_sublength)):
+            s = 1
+            for j in range_sublength:
+                s *= sub_matrix[j][sigma[j]]
+            det += pow(-1, i) * s
+        return pow(-1, row + column) * det
+    return map(lambda r: [cofactor(c, r) for c in range_length], range_length)
 
 
 def matrix_transpose(any_matrix):
