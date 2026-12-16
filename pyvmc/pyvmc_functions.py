@@ -549,8 +549,8 @@ def permutations(iterable, algorithm=2):
     >>> heaps_algorithm = permutations([1, 2, 3], algorithm=3)
     >>> all_algorithms = zip(lexicographic_algorithm,
     ...     steinhaus_algorithm, heaps_algorithm)
-    >>> for x1, x2, x3 in all_algorithms:
-    ...     print(x1, " | ", x2, " | ", x3)
+    >>> for lex, stein, heap in all_algorithms:
+    ...     print(lex, " | ", stein, " | ", heap)
     [1, 2, 3]  |  [1, 2, 3]  |  [1, 2, 3]
     [1, 3, 2]  |  [1, 3, 2]  |  [2, 1, 3]
     [2, 1, 3]  |  [3, 1, 2]  |  [3, 1, 2]
