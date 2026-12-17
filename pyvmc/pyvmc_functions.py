@@ -51,41 +51,56 @@ nan = float('nan')
 
 ############################### Check Functions ################################
 def check_is_order_euler_supported(order):
-    """Return ValueError for Unsupported Euler Angles."""
+    """Check if order for Euler angles is Supported. if it is Return it.
+    Otherwise, Raise ValueError.
+    """
     if order not in EulerAnglesOrders:
         raise ValueError("Support Tait–Bryan Angles Only like one of %s,"
                          " But Not %s." % (str(EulerAnglesOrders), order))
+    return order
 
 
 def check_is_index(index):
-    """Return IndexError for index isn't a Tuple of 2 integer Or/And slices."""
-    if any(map(lambda x: not isinstance(x, AnyIndex_Tuple), index)):
+    """Check if index is a Tuple of 2 integer Or/And slices. if it is Return it.
+    Otherwise, Raise IndexError.
+    """
+    func_isnt_index = lambda x: not isinstance(x, AnyIndex_Tuple)
+    if any(map(func_isnt_index, index)) or len(index) != 2:
         raise IndexError("Expect tuple of 2 index (integers or/and slices),"
                          " got: %s" % str(index))
+    return index
 
 
 def check_is_size_matrix(expected_size, any_matrix):
-    """Return IndexError for a Matrix has Wrong Size (Rows, Columns)."""
+    """Check if Matrix has same size as expected. if it is Return the size.
+    Otherwise, Raise IndexError.
+    """
     size_mat = (len(any_matrix), len(any_matrix[0]))
     if any(map(lambda expected, x: expected != x, expected_size, size_mat)):
         raise IndexError("Expect size of value be %s, got: %s" % (
             "(%ix%i)" % tuple(expected_size), "(%ix%i)" % size_mat))
+    return expected_size  # expected_length == size_mat
 
 
 def check_is_length_obj(expected_length, obj):
-    """Raise IndexError If Sized object has Wrong length.
+    """Check if object has same length as expected. if it is Return the length.
+    Otherwise, Raise IndexError.
     Sized object is object that defined __len__ method (e.g: list, Sequence).
     """
     if expected_length != len(obj):
         message = "Expect length be %i, got: %i"
         raise IndexError(message % (expected_length, len(obj)))
+    return expected_length  # expected_length == len(obj)
 
 
 def check_is_square_matrix(any_matrix):
-    """Raise IndexError if Matrix is Not Square Size (Rows = Columns)."""
+    """Check if Matrix is Square Size. if it is Return number of row/column.
+    Otherwise, Raise IndexError.
+    """
     size_mat = (len(any_matrix), len(any_matrix[0]))
     if size_mat[0] != size_mat[1]:
         raise IndexError("Expect square of matrix NxN, got: (%ix%i)" % size_mat)
+    return size_mat[0]  # size_mat[0] == size_mat[1]
 
 
 ## `EM` / `em` stand for ``Error Message``
@@ -2102,22 +2117,18 @@ def axis_angle_from_matrix_3x3(any_matrix_3x3):
     trace = a0_0 + a1_1 + a2_2
     if trace > 0:
         s = 0.5 / (trace + 1.0) ** 0.5
-        ##
         axis = ((a2_1 - a1_2) * s, (a0_2 - a2_0) * s, (a1_0 - a0_1) * s)
         w = 0.25 / s
     elif (a0_0 > a1_1) and (a0_0 > a2_2):
         s = 2.0 * (1.0 + a0_0 - a1_1 - a2_2) ** 0.5
-        ##
         axis = (0.25 * s, (a0_1 + a1_0) / s, (a0_2 + a2_0) / s)
         w = (a2_1 - a1_2) / s
     elif a1_1 > a2_2:
         s = 2.0 * (1.0 - a0_0 + a1_1 - a2_2) ** 0.5
-        ##
         axis = ((a0_1 + a1_0) / s, 0.25 * s, (a1_2 + a2_1) / s)
         w = (a0_2 - a2_0) / s
     else:
         s = 2.0 * (1.0 - a0_0 - a1_1 + a2_2) ** 0.5
-        ##
         axis = ((a0_2 + a2_0) / s, (a1_2 + a2_1) / s, 0.25 * s)
         w = (a1_0 - a0_1) / s
     w = max(-1, max(w, 1))
@@ -2140,12 +2151,12 @@ def axis_angle_from_euler(yaw, pitch, roll, order):
     or it will raise ValueError.
     """
     ## Doubles conversion: Euler Angles -> Quaternion -> Axis angle
-    order = order.upper()
-    check_is_order_euler_supported(order)
+    order = check_is_order_euler_supported(order.upper())
     yaw, pitch, roll = (yaw % tau) / 2, (pitch % tau) / 2, (roll % tau) / 2
     qx = lambda a: (math.sin(a), 0, 0, math.cos(a))
     qy = lambda b: (0, math.sin(b), 0, math.cos(b))
     qz = lambda c: (0, 0, math.sin(c), math.cos(c))
+    ## TODO add lambda function for multiplication between 3 quaternion directly
     if order == "XYZ":
         x, y, z, w = quaternion_mul_quaternions(qx(yaw), qy(pitch), qz(roll))
     elif order == "XZY":
@@ -2177,8 +2188,7 @@ def euler_from_matrix_3x3(any_matrix_3x3, order):
     Note: in the output both of ``yaw`` and ``roll`` are between [-pi, pi],
     and ``pitch`` is between [-pi/2, pi/2] all in radians.
     """
-    order = order.upper()
-    check_is_order_euler_supported(order)
+    order = check_is_order_euler_supported(order.upper())
     a0_0, a0_1, a0_2 = any_matrix_3x3[0]
     a1_0, a1_1, a1_2 = any_matrix_3x3[1]
     a2_0, a2_1, a2_2 = any_matrix_3x3[2]
@@ -2267,8 +2277,7 @@ def euler_from_axis_angle(axis, angle, order):
     and ``pitch`` is between [-pi/2, pi/2] all in radians.
     """
     ## Doubles conversion: Axis angle -> Quaternion -> Euler Angles
-    order = order.upper()
-    check_is_order_euler_supported(order)
+    order = check_is_order_euler_supported(order.upper())
     angle = (angle % tau) / 2
     sin_angle = math.sin(angle)
     x, y, z = [n * sin_angle for n in axis]
@@ -2318,9 +2327,8 @@ def euler_from_euler(yaw, pitch, roll, input_order, output_order):
     or it will raise ValueError.
     """
     ## Doubles conversion: Euler Angles -> Matrix 3x3 -> Euler Angles
-    input_order, output_order = input_order.upper(), output_order.upper()
-    check_is_order_euler_supported(input_order)
-    check_is_order_euler_supported(output_order)
+    input_order = check_is_order_euler_supported(input_order.upper())
+    output_order = check_is_order_euler_supported(output_order.upper())
     c_y, s_y = math.cos(yaw), math.sin(yaw)
     c_p, s_p = math.cos(pitch), math.sin(pitch)
     c_r, s_r = math.cos(roll), math.sin(roll)
@@ -2420,6 +2428,8 @@ def quaternion_multiply(q1, q2):
 def quaternion_mul_quaternions(*quaternions):
     """Return Multiplication between Quaternions (a.k.a. Vector4) as Tuple.
 
+    Note: if ``quaternions`` is empty. Return identity of Quaternion as Tuple.
+
     Examples:
 
     >>> quaternion1 = (1, 0.4, 1, 0.6)
@@ -2435,7 +2445,7 @@ def quaternion_mul_quaternions(*quaternions):
     >>> print(quaternion_mul_quaternions(quaternion1, quaternion4))
     (1.0, 0.4, 1.0, 0.6)
     """
-    result = (0, 0, 0, 1)  # quaternion identity (x, y, z, w)
+    result = (0, 0, 0, 1)  # quaternion identity (x=0, y=0, z=0, w=1)
     for q in quaternions:
         result = quaternion_multiply(result, q)
     return result
@@ -2462,12 +2472,12 @@ def quaternion_from_euler(yaw, pitch, roll, order):
     (e.g. 'xyz', 'XYZ', 'XyZ', 'ZYX', 'zyx', 'Zyx', etc...).
     or it will raise ValueError.
     """
-    order = order.upper()
-    check_is_order_euler_supported(order)
+    order = check_is_order_euler_supported(order.upper())
     yaw, pitch, roll = (yaw % tau) / 2, (pitch % tau) / 2, (roll % tau) / 2
     qx = lambda angle: (math.sin(angle), 0, 0, math.cos(angle))
     qy = lambda angle: (0, math.sin(angle), 0, math.cos(angle))
     qz = lambda angle: (0, 0, math.sin(angle), math.cos(angle))
+    ## TODO add lambda function for multiplication between 3 quaternion directly
     if order == "XYZ":
         return quaternion_mul_quaternions(qx(yaw), qy(pitch), qz(roll))
     elif order == "XZY":
@@ -2543,8 +2553,7 @@ def matrix_getitem(any_matrix, index):
     [[2, 3], [6, 7], [10, 11]]
     """
     if isinstance(index, tuple):
-        check_is_index(index)
-        index1, index2 = index
+        index1, index2 = check_is_index(index)
         if isinstance(index1, int):
             if isinstance(index2, int):
                 return any_matrix[index1][index2]
@@ -2719,8 +2728,7 @@ def _matrix_setitem_from_tuple(any_matrix, tuple_index, new_value):
      `row` is from ``range_rows`` and `column` is from ``range_columns``.
      and return Number (float or integer)
     """
-    check_is_index(tuple_index)
-    index1, index2 = tuple_index
+    index1, index2 = check_is_index(tuple_index)
     if isinstance(index1, int):
         if isinstance(index2, int):
             is_in_case = lambda row, column: row == index1 and column == index2
@@ -2954,16 +2962,14 @@ def determinant_matrix(any_matrix):
     646
     """
     ## Info: https://rosettacode.org/wiki/Determinant_and_permanent#Python
-    check_is_square_matrix(any_matrix)
-    range_length = range(len(any_matrix))
-    perm_range = permutations(range_length)
-    def func_mul(lst):
-        result = 1
-        for i in lst:
-            result *= i
-        return result
-    return sum(pow(-1, i) * func_mul(any_matrix[j][sigma[j]] for j in range_length)
-               for i, sigma in enumerate(perm_range))
+    range_length = range(check_is_square_matrix(any_matrix))
+    result = 0
+    for i, sigma in enumerate(permutations(range_length)):
+        s = 1
+        for j in range_length:
+            s *= any_matrix[j][sigma[j]]
+        result += pow(-1, i) * s
+    return result
 
 
 def minor_matrix(any_matrix, rows=None, columns=None):
@@ -3006,16 +3012,15 @@ def minor_matrix(any_matrix, rows=None, columns=None):
         sub_matrix = [[c for i, c in enumerate(row) if i != columns]
                       for row in lst_rows]
     ## Determinant
-    check_is_square_matrix(sub_matrix)
-    range_length = range(len(sub_matrix))
-    perm_range = permutations(range_length)
-    def func_mul(lst):
-        result = 1
-        for i in lst:
-            result *= i
-        return result
-    return sum(pow(-1, i) * func_mul(sub_matrix[j][sigma[j]] for j in range_length)
-               for i, sigma in enumerate(perm_range))
+    range_length = range(check_is_square_matrix(sub_matrix))
+    det = 0
+    for i, sigma in enumerate(permutations(range_length)):
+        s = 1
+        for j in range_length:
+            s *= sub_matrix[j][sigma[j]]
+        det += pow(-1, i) * s
+    return det
+
 
 
 def cofactor_matrix(any_matrix, row, column):
@@ -3060,8 +3065,7 @@ def cofactor_matrix(any_matrix, row, column):
     ##### end check
     sub_matrix = [[c for j, c in enumerate(r) if j != column]
                   for i, r in enumerate(any_matrix) if i != row]
-    check_is_square_matrix(sub_matrix)
-    range_length = range(len(sub_matrix))
+    range_length = range(check_is_square_matrix(sub_matrix))
     ## Determinant
     det = 0
     for i, sigma, in enumerate(permutations(range_length)):
@@ -3089,16 +3093,16 @@ def matrix_cofactor(any_matrix):
     >>> print(list(matrix_cofactor(mat2)))
     [[1.9, 9], [-2, 1]]
     """
-    check_is_square_matrix(any_matrix)
-    range_length = range(len(any_matrix))
+    range_length = range(check_is_square_matrix(any_matrix))
     def cofactor(row, column):
         sub_matrix = [[c for j, c in enumerate(r) if j != column] for i, r in
                       enumerate(any_matrix) if i != row]
-        range_sublength = range(len(sub_matrix))
+        range_sub = range(len(sub_matrix))
+        ## Determinant
         det = 0
-        for i, sigma, in enumerate(permutations(range_sublength)):
+        for i, sigma, in enumerate(permutations(range_sub)):
             s = 1
-            for j in range_sublength:
+            for j in range_sub:
                 s *= sub_matrix[j][sigma[j]]
             det += pow(-1, i) * s
         return pow(-1, row + column) * det
@@ -3178,16 +3182,16 @@ def matrix_adjugate(any_matrix):
     >>> print(list(matrix_adjugate(mat2)))
     [[-8, 18, -4], [-5, 12, -1], [4, -6, 2]]
     """
-    check_is_square_matrix(any_matrix)
-    range_length = range(len(any_matrix))
+    range_length = range(check_is_square_matrix(any_matrix))
     def cofactor(row, column):
         sub_matrix = [[c for j, c in enumerate(r) if j != column] for i, r in
                       enumerate(any_matrix) if i != row]
-        range_sublength = range(len(sub_matrix))
+        range_sub = range(len(sub_matrix))
+        ## Determinant
         det = 0
-        for i, sigma, in enumerate(permutations(range_sublength)):
+        for i, sigma, in enumerate(permutations(range_sub)):
             s = 1
-            for j in range_sublength:
+            for j in range_sub:
                 s *= sub_matrix[j][sigma[j]]
             det += pow(-1, i) * s
         return pow(-1, row + column) * det
@@ -3210,9 +3214,8 @@ def matrix_transpose(any_matrix):
     [[6, 4, 24], [1, -9, 8]]
     """
     num_rows, num_columns = len(any_matrix), len(any_matrix[0])
-    return map(
-        lambda column: [any_matrix[row][column] for row in range(num_rows)],
-        range(num_columns))
+    return map(lambda c: [any_matrix[r][c] for r in range(num_rows)],
+               range(num_columns))
 
 
 def matrix_inv(any_matrix):
@@ -3222,9 +3225,15 @@ def matrix_inv(any_matrix):
     determinant Equal To 0. it will raise ValueError.
     raise IndexError in case Matrix is NOT a Square Matrix NxN.
     """
-    det = determinant_matrix(any_matrix)
+    range_length = range(check_is_square_matrix(any_matrix))
+    ## Determinant
+    det = 0
+    for i, sigma in enumerate(permutations(range_length)):
+        s = 1
+        for j in range_length:
+            s *= any_matrix[j][sigma[j]]
+        det += pow(-1, i) * s
     ##### check
-    check_is_square_matrix(any_matrix)
     if det == 0:
         raise ValueError("Matrix is singular (determinant=0) no inverse exist.")
     ##### end check
@@ -3244,8 +3253,9 @@ def matrix_clamp_vectors(any_matrix, min_vector, max_vector):
     Warning: in case length vectors is Not Equal To number column of Matrix.
     it will raise IndexError.
     """
-    check_is_length_obj(len(any_matrix[0]), min_vector)
-    check_is_length_obj(len(any_matrix[0]), max_vector)
+    length = len(any_matrix[0])
+    check_is_length_obj(length, min_vector)
+    check_is_length_obj(length, max_vector)
     func_clamp = lambda n, min_n, max_n: max(min_n, min(n, max_n))
     return map(lambda row: list(map(func_clamp, row, min_vector, max_vector)),
                any_matrix)
@@ -3362,6 +3372,8 @@ def matrix_zero(size):
 def matrix_add_matrices(*any_matrices):
     """Addition between Matrices (all must have same sizes).
 
+    Warning: if all Matrices Don't have same size. it will raise IndexError.
+
     Info: https://www.mathsisfun.com/algebra/matrix-introduction.html
 
     Examples:
@@ -3378,8 +3390,7 @@ def matrix_add_matrices(*any_matrices):
     >>> print(list(matrix_add_matrices(m1, m2, m5)))
     [[8, 10], [8, 1]]
     """
-    num_rows = len(any_matrices[0])
-    num_columns = len(any_matrices[0][0])
+    num_rows, num_columns = len(any_matrices[0]), len(any_matrices[0][0])
     func_add = lambda r, c: sum(map(lambda matrix: matrix[r][c], any_matrices))
     return map(
         lambda row: [func_add(row, column) for column in range(num_columns)],
@@ -3388,6 +3399,8 @@ def matrix_add_matrices(*any_matrices):
 
 def matrix_sub_matrices(*any_matrices):
     """Subtraction between Matrices. (all must have same sizes).
+
+    Warning: if all Matrices Don't have same size. it will raise IndexError.
 
     Info: https://www.mathsisfun.com/algebra/matrix-introduction.html
 
@@ -3405,20 +3418,18 @@ def matrix_sub_matrices(*any_matrices):
     >>> print(list(matrix_sub_matrices(m1, m2, m5)))
     [[-2, 6], [0, 11]]
     """
-    num_rows = len(any_matrices[0])
-    num_columns = len(any_matrices[0][0])
-    func_sub = lambda r, c: any_matrices[0][r][c] - sum(
-        map(lambda matrix: matrix[r][c], any_matrices[1:]))
+    num_rows, num_columns = len(any_matrices[0]), len(any_matrices[0][0])
+    func_add = lambda r, c: sum(map(lambda matrix: matrix[r][c], any_matrices[1:]))
     return map(
-        lambda row: [func_sub(row, column) for column in range(num_columns)],
+        lambda row: [any_matrices[0][row][column] - func_add(row, column)
+                     for column in range(num_columns)],
         range(num_rows))
 
 
 def matrix_mul_matrix(matrix1, matrix2):
     """Multiplication between 2 Matrices.
 
-    Warning: First Matrix Must have same Number of Row be same as Number of
-    Columns of Second Matrix. Or it will raise IndexError.
+    Warning: if all Matrices Don't have same size. it will raise IndexError.
 
     Info: https://www.mathsisfun.com/algebra/matrix-multiplying.html
 
@@ -3445,6 +3456,9 @@ def matrix_mul_matrix(matrix1, matrix2):
 
 def matrix_mul_vector(any_vector, any_matrix):
     """Multiplication between Vector and Matrix.
+
+    Warning: if number rows of Matrix not Equal To length of vector.
+    it will raise IndexError.
 
     Info: https://www.mathsisfun.com/algebra/matrix-multiplying.html
 
@@ -3578,8 +3592,7 @@ def matrix_3x3_from_euler(yaw, pitch, roll, order):
     or it will raise ValueError.
     """
     ## Info: https://en.wikipedia.org/wiki/Euler_angles#Rotation_matrix
-    order = order.upper()
-    check_is_order_euler_supported(order)
+    order = check_is_order_euler_supported(order.upper())
     if isclose(pitch % (pi / 2), 0, abs_tol=epsilon):  # Gimbal Lock
         pitch = math.copysign(pi / 2, pitch)
     cy, sy = math.cos(yaw), math.sin(yaw)
