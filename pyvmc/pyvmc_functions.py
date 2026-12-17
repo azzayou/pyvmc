@@ -716,12 +716,8 @@ def int_from_str_or_bytes(str_or_bytes, base):
 
 ################################ Check Functions ###############################
 def is_same_sign(a, b, *c):
-    """Return True if all values of ``a`` and ``b`` etc... have same sign.
-     Otherwise, Return False.
-
-    Note: Zero (0) is neither a positive nor a negative number.
-
-    Info: have same sign means both are negative Or positive.
+    """Return True if values all positive or all negative or all Zero.
+    Otherwise, Return False.
 
     Examples:
 
