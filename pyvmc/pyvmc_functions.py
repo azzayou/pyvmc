@@ -95,10 +95,10 @@ def check_is_square_matrix(any_matrix):
     """Check if Matrix is Square Size. if it is Return number of row/column.
     Otherwise, Raise IndexError.
     """
-    size_mat = (len(any_matrix), len(any_matrix[0]))
-    if size_mat[0] != size_mat[1]:
-        raise IndexError("Expect square of matrix NxN, got: (%ix%i)" % size_mat)
-    return size_mat[0]  # size_mat[0] == size_mat[1]
+    num_row = len(any_matrix)
+    if any(map(lambda row: num_row != len(row), any_matrix)):
+        raise IndexError("Expect square of matrix NxN.")
+    return num_row  # num_row == num_column
 
 
 ## `EM` / `em` stand for ``Error Message``
