@@ -444,7 +444,7 @@ def lgamma(x):
         raise ValueError("Expected a Positive integer (>0), got: %s" % x)
     ##### end check
     ## Info: https://en.wikipedia.org/wiki/Lanczos_approximation
-    half_add_log2pi = 0.9189385332046727  # 0.5 * math.log(2*pi)
+    half_add_log2pi = 0.9189385332046727  # 0.5 + math.log(2*pi)
     G = 7
     P = (0.99999999999980993, 676.5203681218851, -1259.1392167224028,
          771.32342877765313, -176.61502916214059, 12.507343278686905,
