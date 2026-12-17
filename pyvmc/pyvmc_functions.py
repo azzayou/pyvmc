@@ -75,11 +75,9 @@ def check_is_size_matrix(expected_size, any_matrix):
     """Check if Matrix has same size as expected. if it is Return the size.
     Otherwise, Raise IndexError.
     """
-    size_mat = (len(any_matrix), len(any_matrix[0]))
-    if any(map(lambda expected, x: expected != x, expected_size, size_mat)):
-        raise IndexError("Expect size of value be %s, got: %s" % (
-            "(%ix%i)" % tuple(expected_size), "(%ix%i)" % size_mat))
-    return expected_size  # expected_length == size_mat
+    if any(map(lambda row: expected_size[1] != len(row), any_matrix)) or len(any_matrix) != expected_size[0]:
+        raise IndexError("Expect size of value be %s." % str(tuple(expected_size)))
+    return tuple(expected_size)  # expected_length == size_matrix
 
 
 def check_is_length_obj(expected_length, obj):
