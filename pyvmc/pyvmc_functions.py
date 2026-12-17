@@ -422,7 +422,7 @@ def gamma(x):
     ## Info: https://rosettacode.org/wiki/Gamma_function#C
     A = 13  # using `13` instead because it gives more accurate result.
     k_factor = 1.0
-    result = math.sqrt((2 * math.pi))
+    result = 2.5066282746310005  # (2 * pi) ** 0.5
     for k in range(1, A):
         result += math.exp(A - k) * pow(A - k, k - 0.5) / (k_factor * (x + k))
         k_factor *= -k
