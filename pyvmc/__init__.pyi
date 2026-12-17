@@ -2,21 +2,12 @@
 
 
 #### Import Python Library
-from collections.abc import Iterator
-from typing import (Any, Final, TypeVar, Literal, Optional, Union, Protocol,
+from collections.abc import Iterator, Sequence, Iterable
+from typing import (Any, Final, TypeVar, Literal, Optional, Union,
+                    Tuple, List, Dict, Protocol,
                     overload, final)
 import copy
 import re
-
-#### Import Files
-from .pyvmc_functions import *  # here also import Sequence, Iterable and sys
-
-if sys.version_info <= (3, 9):
-    from typing import Tuple, List, Dict
-else:
-    Tuple = tuple
-    List = list
-    Dict = dict
 
 copy = copy  # this because are imported in `.py`
 re = re  # this because are imported in `.py`
@@ -85,10 +76,9 @@ _T_co = TypeVar("_T_co", covariant=True)
 _T_contra = TypeVar("_T_contra", contravariant=True)
 
 class _SupportsComparison(Protocol[_T_contra]):
+    # __eq__ and __ne__ defined in object class
     def __lt__(self, other: _T_contra, /) -> bool: ...
     def __le__(self, other: _T_contra, /) -> bool: ...
-    def __eq__(self, other: _T_contra, /) -> bool: ...
-    def __ne__(self, other: _T_contra, /) -> bool: ...
     def __gt__(self, other: _T_contra, /) -> bool: ...
     def __ge__(self, other: _T_contra, /) -> bool: ...
 

@@ -412,7 +412,7 @@ def gamma(x):
     if float(x).is_integer():
         if x <= 0:
             raise ValueError("Expect a Noninteger or Positive integer (>0),"
-                              " got: %s" % x)
+                              " got: %s" % str(x))
         factorial_result = 1
         x = int(x)
         while x:
@@ -455,6 +455,11 @@ def lgamma(x):
 
 
 ############################## Important Function ##############################
+def supported_euler_orders():
+    """Return All Supported order axis for Euler Angles."""
+    return EulerAnglesOrders
+
+
 def xor(a, b):
     """``a`` XOR ``b`` is equivalent to: ((not a) and not b) or (a and b)."""
     return ((not a) and not b) or (a and b)
@@ -1987,26 +1992,23 @@ def angle_v2(v1, v2, center=None):
     ...     print("DON'T make any point/vector same as center!!")
     DON'T make any point/vector same as center!!
     """
-    length = 2
     if not center:
         center = [0, 0]
     ##### check
-    if not (len(center) == len(v1) == len(v2) == length):
+    if not (len(center) == len(v1) == len(v2) == 2):
         message = "Expect `center` And `v1` And `v2` be Vector2, got `%s`"
         got = "v1=%s, v2=%s, center=%s" % (str(v1), str(v2), str(center))
         raise IndexError(message % got)
-    check1 = [center[i] == v1[i] for i in range(length)]
-    check2 = [center[i] == v2[i] for i in range(length)]
-    if all(check1) or all(check2):
+    if (all(map(lambda c, x: c == x, center, v1))
+            or all(map(lambda c, x: c == x, center, v2))):
         message = "Expect `center` Not Equal To `v1` or `v2`, got: `%s`"
         got = "v1=%s, v2=%s, center=%s" % (str(v1), str(v2), str(center))
         raise ValueError(message % got)
     ##### end check
-    v1 = [v1[i] - center[i] for i in range(length)]
-    v2 = [v2[i] - center[i] for i in range(length)]
-    dot_product = sum([(v1[i] * v2[i]) for i in range(length)])
-    cross_product = (v1[0] * v2[1]) - (v1[1] * v2[0])
-    return math.atan2(cross_product, dot_product)
+    v1 = list(map(lambda x, c: x - c, v1, center))
+    v2 = list(map(lambda x, c: x - c, v2, center))
+    return math.atan2((v1[0] * v2[1]) - (v1[1] * v2[0]),  # cross product
+                      sum(map(lambda x1, x2: x1 * x2, v1, v2)))  # dot product
 
 
 #################################### Vector3 ###################################
@@ -2073,29 +2075,26 @@ def angle_v3(v1, v2, center=None):
     ...     print("DON'T make any point/vector same as center!!")
     DON'T make any point/vector same as center!!
     """
-    length = 3
     if not center:
         center = [0, 0, 0]
     ##### check
-    if not (len(center) == len(v1) == len(v2) == length):
+    if not (len(center) == len(v1) == len(v2) == 3):
         message = "Expect `center` And `v1` And `v2` be Vector3, got: `%s`"
         got = "v1=%s, v2=%s, center=%s" % (str(v1), str(v2), str(center))
         raise IndexError(message % got)
-    check1 = [center[i] == v1[i] for i in range(length)]
-    check2 = [center[i] == v2[i] for i in range(length)]
-    if all(check1) or all(check2):
+    if (all(map(lambda c, x: c == x, center, v1))
+            or all(map(lambda c, x: c == x, center, v2))):
         message = "Expect `center` Not Equal To `v1` or `v2`, got: `%s`"
         got = "v1=%s, v2=%s, center=%s" % (str(v1), str(v2), str(center))
         raise ValueError(message % got)
     ##### end check
-    v1 = [v1[i] - center[i] for i in range(length)]
-    v2 = [v2[i] - center[i] for i in range(length)]
-    dot_product = sum([(v1[i] * v2[i]) for i in range(length)])
+    v1 = list(map(lambda x, c: x - c, v1, center))
+    v2 = list(map(lambda x, c: x - c, v2, center))
     cross_product = ((v1[1] * v2[2]) - (v1[2] * v2[1]),
                      (v1[2] * v2[0]) - (v1[0] * v2[2]),
                      (v1[0] * v2[1]) - (v1[1] * v2[0]))
     return math.atan2(sum(map(lambda x: x ** 2, cross_product)) ** 0.5,
-                      dot_product)
+                      sum(map(lambda x1, x2: x1 * x2, v1, v2)))  # dot product
 
 
 def axis_angle_from_quaternion(quaternion):
@@ -3020,7 +3019,6 @@ def minor_matrix(any_matrix, rows=None, columns=None):
             s *= sub_matrix[j][sigma[j]]
         det += pow(-1, i) * s
     return det
-
 
 
 def cofactor_matrix(any_matrix, row, column):

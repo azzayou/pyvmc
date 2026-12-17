@@ -2,13 +2,11 @@
 
 
 #### Import Python Library
-import sys
 from collections.abc import Sequence, Iterable, Sized
-from typing import (Any, Optional, Literal, Union, Final, TypeVar, Protocol,
-                    Tuple, List)
+from typing import (Any, Optional, Literal, Union, Final, TypeVar, Type,
+                    Tuple, List, Protocol)
 from types import FunctionType
 
-sys = sys  # this because are imported in `.py`
 Sequence = Sequence  # this because are imported in `.py`
 Iterable = Iterable  # this because are imported in `.py`
 ######################################## TypeAlias
@@ -24,6 +22,7 @@ _EulerAnglesOrders = Literal[
     "xYZ", "xYz", "xZY", "xZy", "xyZ", "xyz", "xzY", "xzy",
     "yXZ", "yXz", "yZX", "yZx", "yxZ", "yxz", "yzX", "yzx",
     "zXY", "zXy", "zYX", "zYx", "zxY", "zxy", "zyX", "zyx"]
+_EulerAnglesOrdersUpper = Literal["XYZ", "XZY", "YXZ", "YZX", "ZXY", "ZYX"]
 _ALGORITHM = Literal[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 ##### Vectors
@@ -64,10 +63,9 @@ class _SupportsMul(Protocol[_T_contra, _T_co]):
 
 
 class _SupportsComparison(Protocol[_T_contra]):
+    # __eq__ and __ne__ defined in object class
     def __lt__(self, other: _T_contra, /) -> bool: ...
     def __le__(self, other: _T_contra, /) -> bool: ...
-    def __eq__(self, other: _T_contra, /) -> bool: ...
-    def __ne__(self, other: _T_contra, /) -> bool: ...
     def __gt__(self, other: _T_contra, /) -> bool: ...
     def __ge__(self, other: _T_contra, /) -> bool: ...
 
@@ -77,9 +75,9 @@ _Multiplicable_T = TypeVar("_Multiplicable_T", bound=_SupportsMul[Any, Any])
 _Comparable_T = TypeVar("_Comparable_T", bound=_SupportsComparison)
 
 ########################################
-Numbers_Tuple: Final = (float, int)
-AnyIndex_Tuple: Final = (int, slice)
-EulerAnglesOrders: Final = ["XYZ", "XZY", "YXZ", "YZX", "ZXY", "ZYX"]
+Numbers_Tuple: Final[Tuple[Type[float], Type[int]]]
+AnyIndex_Tuple: Final[Tuple[Type[int], Type[slice]]]
+EulerAnglesOrders: Final[List[_EulerAnglesOrdersUpper]]
 
 e: Final[float]
 pi: Final[float]
@@ -90,7 +88,7 @@ nan: Final[float]
 
 
 ############################### Check Functions ################################
-def check_is_order_euler_supported(unsupported_order: str) -> str: ...
+def check_is_order_euler_supported(order: str) -> str: ...
 
 
 def check_is_index(index: Tuple) -> _Tuple2Index: ...
@@ -163,6 +161,9 @@ def lgamma(x: _Numbers) -> _Numbers: ...
 
 
 ############################## Important Function ##############################
+def supported_euler_orders() -> List[_EulerAnglesOrdersUpper]: ...
+
+
 def xor(a: object, b: object) -> bool: ...
 
 
