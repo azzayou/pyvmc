@@ -266,7 +266,9 @@ def gcd(*integers):
 
 @_math_backwork
 def isqrt(n):
-    """Return the integer square root of the nonnegative integer n. This is the floor of the exact square root of n, or equivalently the greatest integer a such that a² ≤ n.
+    """Return the integer square root of the nonnegative integer n.
+    This is the floor of the exact square root of n,
+    or equivalently the greatest integer a such that a² ≤ n.
 
     For some applications,
     it may be more convenient to have the least integer a such that n ≤ a²,
