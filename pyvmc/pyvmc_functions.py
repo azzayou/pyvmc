@@ -80,15 +80,17 @@ def check_is_size_matrix(expected_size, any_matrix):
     return tuple(expected_size)  # expected_length == size_matrix
 
 
-def check_is_length_obj(expected_length, obj):
-    """Check if object has same length as expected. if it is Return the length.
+def check_is_length_obj(expected_length, *sized_obj):
+    """Check if all object has same length as expected. if it is Return length.
     Otherwise, Raise IndexError.
-    Sized object is object that defined __len__ method (e.g: list, Sequence).
+
+    Warning: if argument `sized_obj` is empty. raise ValueError.
     """
-    if expected_length != len(obj):
-        message = "Expect length be %i, got: %i"
-        raise IndexError(message % (expected_length, len(obj)))
-    return expected_length  # expected_length == len(obj)
+    if not sized_obj:
+        raise ValueError("Expect at least one argument.")
+    if any(map(lambda obj: len(obj) != expected_length, sized_obj)):
+        raise IndexError("Expect length to be %i." % expected_length)
+    return expected_length
 
 
 def check_is_square_matrix(any_matrix):
@@ -281,10 +283,10 @@ def isqrt(n):
     if n < 0:
         raise ValueError("Expect n to be Positive or Zero integer (>=0).")
     ##### end check
-    result = float(n ** 0.5)
+    result = n ** 0.5
     while result.is_integer():
         n -= 1
-        result = float(n ** 0.5)
+        result = n ** 0.5
     return int(result)
 
 
@@ -412,7 +414,7 @@ def gamma(x):
     if float(x).is_integer():
         if x <= 0:
             raise ValueError("Expect a Noninteger or Positive integer (>0),"
-                              " got: %s" % str(x))
+                             " got: %s" % str(x))
         factorial_result = 1
         x = int(x)
         while x:
@@ -775,7 +777,7 @@ def is_sequence(obj):
 
 def is_has_only(iterable, expect_value, use_is=False):
     """Return True if Iterable has Only the expected value.
-     Otherwise, Return False.
+    Otherwise, Return False.
 
     Note: if ``use_is`` is True. function will use `is` for checking. Otherwise,
     use `==` for checking if All values are expected values.
@@ -787,7 +789,7 @@ def is_has_only(iterable, expect_value, use_is=False):
 
 def is_contain_only(iterable, expect_types, use_issubclass=False):
     """Return True if Iterable contain Only at least one of the expected types.
-     Otherwise, Return False.
+    Otherwise, Return False.
 
     Note: if ``use_issubclass`` is True. function will use `issubclass` for
     checking. Otherwise, use `isinstance` for checking if All values are
@@ -851,7 +853,7 @@ def is_number(obj, not_nan=False, not_inf=False):
 
 def is_all_numbers(iterable, not_nan=False, not_inf=False):
     """Return True if Iterable Not contain Only Numbers (float or integer).
-     Otherwise, Return False.
+    Otherwise, Return False.
 
     Note: if ``not_nan`` is True And any of iterable is ``float("nan")``.
     Return False. Otherwise, Return True.
