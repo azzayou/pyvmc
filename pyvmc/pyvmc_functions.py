@@ -1669,6 +1669,8 @@ def is_vector_inf(any_vector, is_any=False):
 def dot_product_vectors(*any_vectors):
     """Return Dot Product between Vectors (Must have same length).
 
+    Warning: if not argument is giving. it will raise ValueError
+
     Warning: in case vector doesn't have same length. it will raise IndexError.
 
     Examples:
@@ -1682,13 +1684,17 @@ def dot_product_vectors(*any_vectors):
     >>> print(dot_product_vectors(v1, v2))
     7.0
     """
-    length = len(any_vectors[0])
-    mul_vectors = list(any_vectors[0])
-    for vector in any_vectors[1:]:
-        check_is_length_obj(length, vector)
-        for index in range(length):
-            mul_vectors[index] *= vector[index]
-    return sum(mul_vectors)
+    ##### check
+    if not any_vectors:
+        raise ValueError("Expect at least one argument. got nothing.")
+    length = check_is_length_obj(len(any_vectors[0]), *any_vectors)
+    ##### end check
+    def func_mul(index):
+        result = 1
+        for v in any_vectors:
+            result *= v[index]
+        return result
+    return sum(map(func_mul, range(length)))
 
 
 def distance_vectors_sq(from_v1, to_v2):
