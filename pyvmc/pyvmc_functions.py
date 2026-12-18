@@ -1835,6 +1835,28 @@ def vector_direction(from_v1, to_v2):
     return map(lambda x1, x2: x1 - x2, from_v1, to_v2)
 
 
+def vector_reflect_vector(any_vector, normal_vector):
+    """Return Reflect any Vector with Normal Vector.
+    formula used for Reflect is ``v - 2(v·n)n``.
+
+    Warning: in case Vectors doesn't have same length. it will raise IndexError.
+
+    Info: https://en.wikipedia.org/wiki/Reflection_(mathematics)
+
+    Examples:
+
+    >>> v1, n1 = [10, 2], [0.5, 0]
+    >>> print(list(vector_reflect_vector(v1, n1)))
+    [5.0, 2.0]
+    >>> v2, n2 = [5, 0.4, -1], (0.5, -1, 2)  # work with any Sequence
+    >>> print(list(vector_reflect_vector(v2, n2)))
+    [4.9, 0.6, -1.4]
+    """
+    check_is_length_obj(len(any_vector), normal_vector)
+    v_dot_n = sum(map(lambda v, n: v*n, any_vector, normal_vector))
+    return map(lambda v, n: v - (2 * v_dot_n * n), any_vector, normal_vector)
+
+
 def vector_midpoint(v1, v2):
     """Return Coordinate of midpoint between 2 Points/Vectors.
 
