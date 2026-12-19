@@ -2932,8 +2932,14 @@ def string_format_matrix(any_matrix, format_spec):
 
 
 def size_matrix(any_matrix):
-    """Return size of any Matrix as Tuple (Rows, Columns)."""
-    return len(any_matrix), len(any_matrix[0])
+    """Return size of any Matrix as Tuple (Rows, Columns).
+
+    Warning: if Matrix is not valid. it will raise ValueError.
+    """
+    num_column = len(any_matrix[0])
+    if any(map(lambda v: num_column != len(v), any_matrix)):
+        raise ValueError("Not Valid Matrix.")
+    return len(any_matrix), num_column
 
 
 def trace_matrix(any_matrix):
