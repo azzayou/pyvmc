@@ -1707,7 +1707,7 @@ class Matrix(FixList):
     __repr__ = __str__
 
     def __format__(self, format_spec):
-        return string_format_matrix(self, format_spec)
+        return string_format_matrix(self._data, format_spec)
 
     def __getitem__(self, index):
         if isinstance(index, tuple):
