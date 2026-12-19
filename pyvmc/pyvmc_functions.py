@@ -2583,10 +2583,7 @@ def matrix_getitem(any_matrix, index):
             if isinstance(index2, int):
                 return any_matrix[index1][index2]
             else:  # second index are slice
-                item = any_matrix[index1][index2]
-                if isinstance(item, Iterable):
-                    return iter(item)
-                return item  # got one item
+                return iter(any_matrix[index1][index2])
         ## first index are slice
         return map(lambda v: v[index2], any_matrix[index1])
     return iter(any_matrix[index])
