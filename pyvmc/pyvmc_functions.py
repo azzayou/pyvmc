@@ -1611,11 +1611,11 @@ def is_vector_close_value(any_vector, value, rel_tol=1e-09, abs_tol=0.0):
             any_vector))
 
 
-def is_vector_close_zero(any_vector):
+def is_vector_close_zero(any_vector, abs_tol=epsilon):
     """Return True if All value of vector are Close To 0.
     Otherwise, Return False.
     """
-    return all(map(lambda x: isclose(x, 0, abs_tol=epsilon), any_vector))
+    return all(map(lambda x: isclose(x, 0, abs_tol=abs_tol), any_vector))
 
 
 ################## Vector is NaN or Inf

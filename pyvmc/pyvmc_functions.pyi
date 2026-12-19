@@ -362,7 +362,8 @@ def is_vector_close_value(any_vector: _AnyVector, value: _Numbers,
     rel_tol: _Numbers = 1e-09, abs_tol: _Numbers = 0.0) -> bool: ...
 
 
-def is_vector_close_zero(any_vector: _AnyVector) -> bool: ...
+def is_vector_close_zero(any_vector: _AnyVector, abs_tol: _Numbers = epsilon
+                         ) -> bool: ...
 
 
 ################## Vector is NaN or Inf
