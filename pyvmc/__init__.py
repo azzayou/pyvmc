@@ -1710,22 +1710,16 @@ class Matrix(FixList):
         return string_format_matrix(self._data, format_spec)
 
     def __getitem__(self, index):
+        item = matrix_getitem(self._data, index)
         if isinstance(index, tuple):
-            check_is_index(index)
-            index1, index2 = index
-            item1 = super(Matrix, self).__getitem__(index1)
-            if isinstance(index1, int):
-                item2 = item1[index2]
-                if isinstance(item2, Iterable):
-                    return Vector(item2)
-                return item2  # got one item
-            ## first index are slice
-            if isinstance(index2, int):
-                return Vector(map(lambda v: v[index2], item1))
-            return Matrix(map(lambda v: v[index2], item1))
+            if isinstance(index[0], int):
+                if isinstance(item, Iterable):
+                    return Vector(item)
+                return item
+            return Matrix(item)
         elif isinstance(index, slice):
-            return Matrix(super(Matrix, self).__getitem__(index))
-        return Vector(super(Matrix, self).__getitem__(index))
+            return Matrix(item)
+        return Vector(item)
 
     def __setitem__(self, index, new_value):
         self.change_data(matrix_setitem(self, index, new_value))
