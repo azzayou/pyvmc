@@ -2926,9 +2926,9 @@ def string_format_matrix(any_matrix, format_spec):
     [[  1,   2,   3],
      [  4,   5,   6]]
     """
-    func_format = lambda vector: "[%s]" % ", ".join([format(x, format_spec)
-                                                     for x in vector])
-    return "[%s]" % ",\n ".join([func_format(row) for row in any_matrix])
+    func_format = lambda vector: "[%s]" % ", ".join(format(x, format_spec)
+                                                    for x in vector)
+    return "[%s]" % ",\n ".join(func_format(row) for row in any_matrix)
 
 
 def size_matrix(any_matrix):
