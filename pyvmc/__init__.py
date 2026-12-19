@@ -1702,7 +1702,7 @@ class Matrix(FixList):
         super(Matrix, self).__init__(map(lambda v: list(v), iterable_vectors))
 
     def __str__(self):
-        return string_matrix(super(Matrix, self).__str__())
+        return string_matrix(str(self._data))
 
     __repr__ = __str__
 
