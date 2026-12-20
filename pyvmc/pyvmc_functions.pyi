@@ -236,7 +236,7 @@ def is_matrix(obj: Any, specific_rows: Optional[int] = None,
               specific_columns: Optional[int] = None) -> bool: ...
 
 
-########################## Simple Operation Functions ##########################
+############################### Vector Functions ###############################
 def vector_add_vectors(*any_vectors: _AnyVector) -> _IterableNumbers: ...
 
 
@@ -296,7 +296,7 @@ def vector_divmod_value(any_vector: _AnyVector, value: _Numbers,
                         reverse: bool = False) -> Iterable[_Tuple2Numbers]: ...
 
 
-########################## Simple Comparison Functions #########################
+################# Compassion With Vector
 def is_vector_lt_vector(v1: _AnyVector, v2: _AnyVector) -> bool: ...
 
 
@@ -315,7 +315,7 @@ def is_vector_gt_vector(v1: _AnyVector, v2: _AnyVector) -> bool: ...
 def is_vector_ge_vector(v1: _AnyVector, v2: _AnyVector) -> bool: ...
 
 
-############# Compare Vector with Number
+################## Compassion With Value
 def is_vector_lt_value(any_vector: _IterableNumbers, value: _Numbers) -> bool: ...
 
 
@@ -334,7 +334,7 @@ def is_vector_gt_value(any_vector: _IterableNumbers, value: _Numbers) -> bool: .
 def is_vector_ge_value(any_vector: _IterableNumbers, value: _Numbers) -> bool: ...
 
 
-############# Compare Vector with 0
+################### Compassion With Zero
 def is_vector_negative_not_zero(any_vector: _IterableNumbers) -> bool: ...
 
 
@@ -353,7 +353,7 @@ def is_vector_positive_not_zero(any_vector: _IterableNumbers) -> bool: ...
 def is_vector_positive(any_vector: _IterableNumbers) -> bool: ...
 
 
-################## Vector isclose
+##################### Compassion isclose
 def is_vector_close_vector(v1: _AnyVector, v2: _AnyVector,
     rel_tol: _Numbers = 1e-09, abs_tol: _Numbers = 0.0) -> bool: ...
 
@@ -366,7 +366,7 @@ def is_vector_close_zero(any_vector: _AnyVector, abs_tol: _Numbers = epsilon
                          ) -> bool: ...
 
 
-################## Vector is NaN or Inf
+############################# Nan or Inf
 def is_vector_nan_or_inf(any_vector: _AnyVector, is_any: bool = False
                          ) -> bool: ...
 
@@ -380,7 +380,7 @@ def is_vector_nan(any_vector: _AnyVector, is_any: bool = False) -> bool: ...
 def is_vector_inf(any_vector: _AnyVector, is_any: bool = False) -> bool: ...
 
 
-######################### Specific Operation Functions #########################
+######################## Math Operations
 def dot_product_vectors(*any_vectors: _AnyVector) -> _Numbers: ...
 
 
@@ -451,7 +451,7 @@ def vector_from_matrix(any_matrix: Iterable[Iterable[_Numbers]]
 def string_format_vector(any_vector: _AnyVector, format_spec: str) -> str: ...
 
 
-#################################### Vector2 ###################################
+############################## Vector2 Functions ###############################
 def cross_product_v2(v1: _AnyVector2, v2: _AnyVector2
                      ) -> Tuple[Literal[0], Literal[0], _Numbers]: ...
 
@@ -460,7 +460,7 @@ def angle_v2(v1: _AnyVector2, v2: _AnyVector2,
              center: Optional[_AnyVector2] = None) -> _Numbers: ...
 
 
-#################################### Vector3 ###################################
+############################## Vector3 Functions ###############################
 def cross_product_v3(v1: _AnyVector3, v2: _AnyVector3) -> _Tuple3Numbers: ...
 
 
@@ -495,7 +495,7 @@ def euler_from_euler(yaw: _Numbers, pitch: _Numbers, roll: _Numbers,
                      output_order: _EulerAnglesOrders) -> _Tuple3Numbers: ...
 
 
-############################## Vector4/Quaternion ##############################
+############################## Vector4 Functions ###############################
 def quaternion_identity() -> Tuple[
     Literal[0], Literal[0], Literal[0], Literal[1]]: ...
 
@@ -549,6 +549,30 @@ def string_format_matrix(any_matrix: _AnyMatrix, format_spec: str) -> str: ...
 def size_matrix(any_matrix: Sequence[Sized]) -> Tuple[int, int]: ...
 
 
+############### Matrix Simple Operations
+def matrix_add_matrices(*any_matrices: _AnyMatrix) -> _IterableListNumbers: ...
+
+
+def matrix_sub_matrices(*any_matrices: _AnyMatrix) -> _IterableListNumbers: ...
+
+
+def matrix_mul_matrix(matrix1: _AnyMatrix, matrix2: _AnyMatrix
+                      ) -> _IterableListNumbers: ...
+
+
+def matrix_mul_vector(any_vector: _AnyVector, any_matrix: _AnyMatrix
+                      ) -> _IterableNumbers: ...
+
+
+def matrix_mul_value(value: _Numbers, any_matrix: _AnyMatrix
+                     ) -> _IterableListNumbers: ...
+
+
+def matrix_truediv_matrix(any_matrix1: _AnyMatrix, any_matrix2: _AnyMatrix
+                          ) -> _IterableListNumbers: ...
+
+
+######################## Math Operations
 def trace_matrix(any_matrix: _AnyMatrix) -> _Numbers: ...
 
 
@@ -623,30 +647,7 @@ def matrix_abs(any_matrix: _AnyMatrix) -> _IterableListNumbers: ...
 def matrix_zero(size: _2Int) -> Iterable[List[Literal[0]]]: ...
 
 
-############### Matrix Simple Operations
-def matrix_add_matrices(*any_matrices: _AnyMatrix) -> _IterableListNumbers: ...
-
-
-def matrix_sub_matrices(*any_matrices: _AnyMatrix) -> _IterableListNumbers: ...
-
-
-def matrix_mul_matrix(matrix1: _AnyMatrix, matrix2: _AnyMatrix
-                      ) -> _IterableListNumbers: ...
-
-
-def matrix_mul_vector(any_vector: _AnyVector, any_matrix: _AnyMatrix
-                      ) -> _IterableNumbers: ...
-
-
-def matrix_mul_value(value: _Numbers, any_matrix: _AnyMatrix
-                     ) -> _IterableListNumbers: ...
-
-
-def matrix_truediv_matrix(any_matrix1: _AnyMatrix, any_matrix2: _AnyMatrix
-                          ) -> _IterableListNumbers: ...
-
-
-############################# Matrix 2x2
+############################ Matrix (2x2) Functions ############################
 def matrix_2x2_from_scale(scale_v2: _AnyVector2) -> _ListOfListNumbers: ...
 
 
@@ -654,7 +655,7 @@ def matrix_2x2_from_direction_scale(direction_v2: _AnyVector2, scale: _Numbers
                                     ) -> _ListOfListNumbers: ...
 
 
-############################# Matrix 3x3
+############################ Matrix (3x3) Functions ############################
 def matrix_3x3_from_x_rotation(angle: _Numbers, transpose: bool = False
                                ) -> _ListOfListNumbers: ...
 
@@ -686,7 +687,7 @@ def matrix_3x3_from_direction_scale(direction_v3: _AnyVector3, scale: _Numbers
                                     ) -> _ListOfListNumbers: ...
 
 
-############################# Matrix 4x4
+############################ Matrix (4x4) Functions ############################
 def matrix_4x4_look_at(eye: _AnyVector3, target: _AnyVector3, up: _AnyVector3,
                        transpose: bool = False) -> _ListOfListNumbers: ...
 
@@ -715,7 +716,7 @@ def matrix_4x4_from_translation(translation_v3: _AnyVector3,
                                 transpose: bool = False) -> _ListOfListNumbers: ...
 
 
-############################# Check Collisions 2D ##############################
+############################# Collisions Functions #############################
 def is_collision_point_line_2d(point: _AnyVector2,
     start_line: _AnyVector2, end_line: _AnyVector2) -> bool: ...
 

@@ -994,7 +994,7 @@ def is_matrix(obj, specific_rows=None, specific_columns=None):
     return False
 
 
-########################## Simple Operation Functions ##########################
+############################### Vector Functions ###############################
 def vector_add_vectors(*any_vectors):
     """Addition between Vectors (Must have same length).
 
@@ -1449,7 +1449,7 @@ def vector_divmod_value(any_vector, value, reverse=False):
     return map(lambda x: divmod(x, value), any_vector)
 
 
-########################## Simple Comparison Functions #########################
+################# Compassion With Vector
 def is_vector_lt_vector(v1, v2):
     """Return True if All values in First Vector are Less Than Second Vector,
     Otherwise False.
@@ -1510,7 +1510,7 @@ def is_vector_ge_vector(v1, v2):
     return all(map(lambda x1, x2: x1 >= x2, v1, v2))
 
 
-############# Comparison With Value
+################## Compassion With Value
 def is_vector_lt_value(any_vector, value):
     """Return True if all value of vector are Less Than specific Number.
     Otherwise, Return False.
@@ -1553,7 +1553,7 @@ def is_vector_ge_value(any_vector, value):
     return all(map(lambda x: x >= value, any_vector))
 
 
-############# Compare Vector with 0
+################### Compassion With Zero
 def is_vector_negative_not_zero(any_vector):
     """Return True if all value of vector are Less Than 0.
     Otherwise, Return False.
@@ -1596,7 +1596,7 @@ def is_vector_positive(any_vector):
     return all(map(lambda x: x >= 0, any_vector))
 
 
-################## Vector isclose
+##################### Compassion isclose
 def is_vector_close_vector(v1, v2, rel_tol=1e-09, abs_tol=0.0):
     """Return True if All value in First Vector are Close To Second Vector.
     Otherwise, Return False.
@@ -1625,7 +1625,7 @@ def is_vector_close_zero(any_vector, abs_tol=epsilon):
     return all(map(lambda x: isclose(x, 0, abs_tol=abs_tol), any_vector))
 
 
-################## Vector is NaN or Inf
+############################# Nan or Inf
 def is_vector_nan_or_inf(any_vector, is_any=False):
     """Return True if value of Vector is ``float("nan")`` (Not a Number) or
     ``float("inf")`` (Infinite). Otherwise, Return False.
@@ -1672,7 +1672,7 @@ def is_vector_inf(any_vector, is_any=False):
     return all(map(math.isinf, any_vector))
 
 
-######################### Specific Operation Functions #########################
+######################## Math Operations
 def dot_product_vectors(*any_vectors):
     """Return Dot Product between Vectors (Must have same length).
 
@@ -1966,7 +1966,7 @@ def string_format_vector(any_vector, format_spec):
     return "[%s]" % ", ".join(format(x, format_spec) for x in any_vector)
 
 
-#################################### Vector2 ###################################
+############################## Vector2 Functions ###############################
 def cross_product_v2(v1, v2):
     """Cross Product Between 2 Vector2 (x, y).
     Return a Tuple of 3 Numbers (First 2 Numbers are always zero 0).
@@ -2044,7 +2044,7 @@ def angle_v2(v1, v2, center=None):
                       sum(map(lambda x1, x2: x1 * x2, v1, v2)))  # dot product
 
 
-#################################### Vector3 ###################################
+############################## Vector3 Functions ###############################
 def cross_product_v3(v1, v2):
     """Cross Product Between 2 Vector3 (x, y, z). Return a Tuple of 3 Numbers.
 
@@ -2426,7 +2426,7 @@ def euler_from_euler(yaw, pitch, roll, input_order, output_order):
         return atan2(-a0_1, a1_1), asin(pitch_value), atan2(-a2_0, a2_2)
 
 
-############################## Vector4/Quaternion ##############################
+############################## Vector4 Functions ###############################
 def quaternion_identity():
     """Return identity of Quaternion (a.k.a. Vector4) as Tuple."""
     return 0, 0, 0, 1
@@ -2557,7 +2557,7 @@ def quaternion_from_matrix_3x3(any_matrix_3x3):
     return qx, qy, qz, qw
 
 
-#################################### Matrix ####################################
+############################### Matrix Functions ###############################
 def matrix_getitem(any_matrix, index):
     """Return items of Any Matrix from index (integer Or slice) Or
     Tuple of 2 index (int Or/And slice). similar to how NumPy array works.
@@ -2841,6 +2841,159 @@ def size_matrix(any_matrix):
     return len(any_matrix), num_column
 
 
+############### Matrix Simple Operations
+def matrix_add_matrices(*any_matrices):
+    """Addition between Matrices (all must have same sizes).
+
+    Warning: if all Matrices Don't have same size. it will raise IndexError.
+
+    Info: https://www.mathsisfun.com/algebra/matrix-introduction.html
+
+    Examples:
+
+    >>> m1 = [[3, 8], [4, 6]]
+    >>> m2 = [[4, 0], [1, -9]]
+    >>> print(list(matrix_add_matrices(m1, m2)))
+    [[7, 8], [5, -3]]
+    >>> m3 = [[2, -1, 4], [0, 13, -1]]
+    >>> m4 = [[4, 0, 10], [12, -19, 3]]
+    >>> print(list(matrix_add_matrices(m3, m4)))
+    [[6, -1, 14], [12, -6, 2]]
+    >>> m5 = [[1, 2], [3, 4]]
+    >>> print(list(matrix_add_matrices(m1, m2, m5)))
+    [[8, 10], [8, 1]]
+    """
+    num_rows, num_columns = len(any_matrices[0]), len(any_matrices[0][0])
+    func_add = lambda r, c: sum(map(lambda matrix: matrix[r][c], any_matrices))
+    return map(
+        lambda row: [func_add(row, column) for column in range(num_columns)],
+        range(num_rows))
+
+
+def matrix_sub_matrices(*any_matrices):
+    """Subtraction between Matrices. (all must have same sizes).
+
+    Warning: if all Matrices Don't have same size. it will raise IndexError.
+
+    Info: https://www.mathsisfun.com/algebra/matrix-introduction.html
+
+    Examples:
+
+    >>> m1 = [[3, 8], [4, 6]]
+    >>> m2 = [[4, 0], [1, -9]]
+    >>> print(list(matrix_sub_matrices(m1, m2)))
+    [[-1, 8], [3, 15]]
+    >>> m3 = [[2, -1, 4], [0, 13, -1]]
+    >>> m4 = [[4, 0, 10], [12, -19, 3]]
+    >>> print(list(matrix_sub_matrices(m3, m4)))
+    [[-2, -1, -6], [-12, 32, -4]]
+    >>> m5 = [[1, 2], [3, 4]]
+    >>> print(list(matrix_sub_matrices(m1, m2, m5)))
+    [[-2, 6], [0, 11]]
+    """
+    num_rows, num_columns = len(any_matrices[0]), len(any_matrices[0][0])
+    func_add = lambda r, c: sum(map(lambda matrix: matrix[r][c], any_matrices[1:]))
+    return map(
+        lambda row: [any_matrices[0][row][column] - func_add(row, column)
+                     for column in range(num_columns)],
+        range(num_rows))
+
+
+def matrix_mul_matrix(matrix1, matrix2):
+    """Multiplication between 2 Matrices.
+
+    Warning: if all Matrices Don't have same size. it will raise IndexError.
+
+    Info: https://www.mathsisfun.com/algebra/matrix-multiplying.html
+
+    Examples:
+
+    >>> m1 = [[1, 2, 3], [4, 5, 6]]
+    >>> m2 = [[7, 8], [9, 10], [11, 12]]
+    >>> print(list(matrix_mul_matrix(m1, m2)))
+    [[58, 64], [139, 154]]
+    >>> print(list(matrix_mul_matrix(m2, m1)))
+    [[39, 54, 69], [49, 68, 87], [59, 82, 105]]
+    >>> m3 = [[4], [5], [6]]
+    >>> m4 = [[1, 2, 3]]
+    >>> print(list(matrix_mul_matrix(m3, m4)))
+    [[4, 8, 12], [5, 10, 15], [6, 12, 18]]
+    """
+    max_length = max(len(matrix1), len(matrix2[0]))
+    get_column = lambda index: [row[index] for row in matrix2]
+    func_dot_product = lambda v1, v2: sum(map(lambda x1, x2: (x1 * x2), v1, v2))
+    return map(
+        lambda row: [func_dot_product(matrix1[row], get_column(column)) for
+                     column in range(max_length)], range(max_length))
+
+
+def matrix_mul_vector(any_vector, any_matrix):
+    """Multiplication between Vector and Matrix.
+
+    Warning: if number rows of Matrix not Equal To length of vector.
+    it will raise IndexError.
+
+    Info: https://www.mathsisfun.com/algebra/matrix-multiplying.html
+
+    Examples:
+
+    >>> v1 = [1, 2, 3]
+    >>> m1 = [[4], [5], [6]]
+    >>> print(list(matrix_mul_vector(v1, m1)))
+    [32]
+    """
+    num_columns = len(any_matrix[0])
+    get_column = lambda index: [row[index] for row in any_matrix]
+    func_dot_product = lambda v1, v2: sum(map(lambda x1, x2: (x1 * x2), v1, v2))
+    return map(lambda column: func_dot_product(any_vector, get_column(column)),
+               range(num_columns))
+
+
+def matrix_mul_value(value, any_matrix):
+    """Multiplication between a Number (float or integer) and Matrix.
+
+    Info: https://www.mathsisfun.com/algebra/matrix-multiplying.html
+
+    Examples:
+
+    >>> n1 = 10
+    >>> m1 = [[1, 2, 3], [4, 5, 6]]
+    >>> print(list(matrix_mul_value(n1, m1)))
+    [[10, 20, 30], [40, 50, 60]]
+    """
+    return map(lambda row: [column * value for column in row], any_matrix)
+
+
+def matrix_truediv_matrix(any_matrix1, any_matrix2):
+    """True Division between 2 Matrices.
+
+    Warning: if matrices Don't have same size. it will raise IndexError.
+
+    Warning: ``any_matrix2`` Must NOT be singular (don't have inverse)
+    that is in case its determinant Equal To 0. it will raise ValueError.
+
+    Info: https://www.mathsisfun.com/algebra/matrix-introduction.html
+
+    Examples:
+
+    >>> m1 = [[7, 8], [9, 10]]
+    >>> m2 = [[1, 2], [3, 4]]
+    >>> result1 = matrix_truediv_matrix(m1, m2)
+    >>> print(list(result1))
+    [[-2.0, 3.0], [-3.0, 4.0]]
+    >>> m3 = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+    >>> m4 = [[-2, 2, 0], [1, 1, 0], [4, 5, -1]]
+    >>> result2 = matrix_truediv_matrix(m3, m4)
+    >>> print(list(result2))
+    [[1.0, 15.0, -3.0], [1.75, 31.5, -6.0], [2.5, 48.0, -9.0]]
+    >>> result3 = matrix_truediv_matrix(m4, m4)
+    >>> print(list(result3))
+    [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+    """
+    return matrix_mul_matrix(any_matrix1, list(matrix_inv(any_matrix2)))
+
+
+######################## Math Operations
 def trace_matrix(any_matrix):
     """Return trace of any Matrix.
     The Trace in linear algebra is sum of the values diagonally on Matrix.
@@ -3297,159 +3450,7 @@ def matrix_zero(size):
     return map(lambda _: [0]*num_column, range(num_row))
 
 
-############### Matrix Simple Operations
-def matrix_add_matrices(*any_matrices):
-    """Addition between Matrices (all must have same sizes).
-
-    Warning: if all Matrices Don't have same size. it will raise IndexError.
-
-    Info: https://www.mathsisfun.com/algebra/matrix-introduction.html
-
-    Examples:
-
-    >>> m1 = [[3, 8], [4, 6]]
-    >>> m2 = [[4, 0], [1, -9]]
-    >>> print(list(matrix_add_matrices(m1, m2)))
-    [[7, 8], [5, -3]]
-    >>> m3 = [[2, -1, 4], [0, 13, -1]]
-    >>> m4 = [[4, 0, 10], [12, -19, 3]]
-    >>> print(list(matrix_add_matrices(m3, m4)))
-    [[6, -1, 14], [12, -6, 2]]
-    >>> m5 = [[1, 2], [3, 4]]
-    >>> print(list(matrix_add_matrices(m1, m2, m5)))
-    [[8, 10], [8, 1]]
-    """
-    num_rows, num_columns = len(any_matrices[0]), len(any_matrices[0][0])
-    func_add = lambda r, c: sum(map(lambda matrix: matrix[r][c], any_matrices))
-    return map(
-        lambda row: [func_add(row, column) for column in range(num_columns)],
-        range(num_rows))
-
-
-def matrix_sub_matrices(*any_matrices):
-    """Subtraction between Matrices. (all must have same sizes).
-
-    Warning: if all Matrices Don't have same size. it will raise IndexError.
-
-    Info: https://www.mathsisfun.com/algebra/matrix-introduction.html
-
-    Examples:
-
-    >>> m1 = [[3, 8], [4, 6]]
-    >>> m2 = [[4, 0], [1, -9]]
-    >>> print(list(matrix_sub_matrices(m1, m2)))
-    [[-1, 8], [3, 15]]
-    >>> m3 = [[2, -1, 4], [0, 13, -1]]
-    >>> m4 = [[4, 0, 10], [12, -19, 3]]
-    >>> print(list(matrix_sub_matrices(m3, m4)))
-    [[-2, -1, -6], [-12, 32, -4]]
-    >>> m5 = [[1, 2], [3, 4]]
-    >>> print(list(matrix_sub_matrices(m1, m2, m5)))
-    [[-2, 6], [0, 11]]
-    """
-    num_rows, num_columns = len(any_matrices[0]), len(any_matrices[0][0])
-    func_add = lambda r, c: sum(map(lambda matrix: matrix[r][c], any_matrices[1:]))
-    return map(
-        lambda row: [any_matrices[0][row][column] - func_add(row, column)
-                     for column in range(num_columns)],
-        range(num_rows))
-
-
-def matrix_mul_matrix(matrix1, matrix2):
-    """Multiplication between 2 Matrices.
-
-    Warning: if all Matrices Don't have same size. it will raise IndexError.
-
-    Info: https://www.mathsisfun.com/algebra/matrix-multiplying.html
-
-    Examples:
-
-    >>> m1 = [[1, 2, 3], [4, 5, 6]]
-    >>> m2 = [[7, 8], [9, 10], [11, 12]]
-    >>> print(list(matrix_mul_matrix(m1, m2)))
-    [[58, 64], [139, 154]]
-    >>> print(list(matrix_mul_matrix(m2, m1)))
-    [[39, 54, 69], [49, 68, 87], [59, 82, 105]]
-    >>> m3 = [[4], [5], [6]]
-    >>> m4 = [[1, 2, 3]]
-    >>> print(list(matrix_mul_matrix(m3, m4)))
-    [[4, 8, 12], [5, 10, 15], [6, 12, 18]]
-    """
-    max_length = max(len(matrix1), len(matrix2[0]))
-    get_column = lambda index: [row[index] for row in matrix2]
-    func_dot_product = lambda v1, v2: sum(map(lambda x1, x2: (x1 * x2), v1, v2))
-    return map(
-        lambda row: [func_dot_product(matrix1[row], get_column(column)) for
-                     column in range(max_length)], range(max_length))
-
-
-def matrix_mul_vector(any_vector, any_matrix):
-    """Multiplication between Vector and Matrix.
-
-    Warning: if number rows of Matrix not Equal To length of vector.
-    it will raise IndexError.
-
-    Info: https://www.mathsisfun.com/algebra/matrix-multiplying.html
-
-    Examples:
-
-    >>> v1 = [1, 2, 3]
-    >>> m1 = [[4], [5], [6]]
-    >>> print(list(matrix_mul_vector(v1, m1)))
-    [32]
-    """
-    num_columns = len(any_matrix[0])
-    get_column = lambda index: [row[index] for row in any_matrix]
-    func_dot_product = lambda v1, v2: sum(map(lambda x1, x2: (x1 * x2), v1, v2))
-    return map(lambda column: func_dot_product(any_vector, get_column(column)),
-               range(num_columns))
-
-
-def matrix_mul_value(value, any_matrix):
-    """Multiplication between a Number (float or integer) and Matrix.
-
-    Info: https://www.mathsisfun.com/algebra/matrix-multiplying.html
-
-    Examples:
-
-    >>> n1 = 10
-    >>> m1 = [[1, 2, 3], [4, 5, 6]]
-    >>> print(list(matrix_mul_value(n1, m1)))
-    [[10, 20, 30], [40, 50, 60]]
-    """
-    return map(lambda row: [column * value for column in row], any_matrix)
-
-
-def matrix_truediv_matrix(any_matrix1, any_matrix2):
-    """True Division between 2 Matrices.
-
-    Warning: if matrices Don't have same size. it will raise IndexError.
-
-    Warning: ``any_matrix2`` Must NOT be singular (don't have inverse)
-    that is in case its determinant Equal To 0. it will raise ValueError.
-
-    Info: https://www.mathsisfun.com/algebra/matrix-introduction.html
-
-    Examples:
-
-    >>> m1 = [[7, 8], [9, 10]]
-    >>> m2 = [[1, 2], [3, 4]]
-    >>> result1 = matrix_truediv_matrix(m1, m2)
-    >>> print(list(result1))
-    [[-2.0, 3.0], [-3.0, 4.0]]
-    >>> m3 = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
-    >>> m4 = [[-2, 2, 0], [1, 1, 0], [4, 5, -1]]
-    >>> result2 = matrix_truediv_matrix(m3, m4)
-    >>> print(list(result2))
-    [[1.0, 15.0, -3.0], [1.75, 31.5, -6.0], [2.5, 48.0, -9.0]]
-    >>> result3 = matrix_truediv_matrix(m4, m4)
-    >>> print(list(result3))
-    [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
-    """
-    return matrix_mul_matrix(any_matrix1, list(matrix_inv(any_matrix2)))
-
-
-############################# Matrix 2x2
+############################ Matrix (2x2) Functions ############################
 def matrix_2x2_from_scale(scale_v2):
     """Return identity Matrix (2x2) as List with scale."""
     return [[scale_v2[0], 0], [0, scale_v2[1]]]
@@ -3463,7 +3464,7 @@ def matrix_2x2_from_direction_scale(direction_v2, scale):
     return [[1 + (scale * x * x), scale_x_y], [scale_x_y, 1 + (scale * y * y)]]
 
 
-############################# Matrix 3x3
+############################ Matrix (3x3) Functions ############################
 def matrix_3x3_from_x_rotation(angle, transpose=False):
     """Return Matrix (3x3) as List from Angle (in radians) rotation in X-axis.
 
@@ -3621,7 +3622,7 @@ def matrix_3x3_from_direction_scale(direction_v3, scale):
             [scale_x_z, scale_y_z, 1 + (scale * z * z)]]
 
 
-############################# Matrix 4x4
+############################ Matrix (4x4) Functions ############################
 def matrix_4x4_look_at(eye, target, up, transpose=False):
     """Return View Matrix (4x4) as List according to OpenGL standards.
 
@@ -3786,7 +3787,7 @@ def matrix_4x4_from_translation(translation_v3, transpose=False):
             [translation_v3[0], translation_v3[1], translation_v3[2], 1]]
 
 
-############################# Check Collisions 2D ##############################
+############################# Collisions Functions #############################
 def is_collision_point_line_2d(point, start_line, end_line):
     """Return True if Point is collided with Line in 2D space.
     Otherwise, Return False.
