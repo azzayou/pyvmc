@@ -3288,8 +3288,16 @@ def matrix_transpose(any_matrix):
     >>> print(list(matrix_transpose(m1_t)))
     [[6, 4, 24], [1, -9, 8]]
     """
-    return iter([column for row in any_matrix for i, column in enumerate(row) if c==i]
-                for c in range(max(len(r) for r in any_matrix)))
+    def func_t():
+        """Return Generator of transposed Matrix."""
+        c = 0
+        while True:
+            item = [column for row in any_matrix for i, column in enumerate(row) if c==i]
+            if not item:
+                break
+            yield item
+            c+=1
+    return iter(func_t())
 
 
 def matrix_inv(any_matrix):
