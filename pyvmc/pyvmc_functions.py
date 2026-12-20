@@ -1646,7 +1646,7 @@ is_vector_inf_or_nan = is_vector_nan_or_inf  # :D
 
 def is_vector_nan(any_vector, is_any=False):
     """Return True if value of Vector is ``float("nan")`` (Not a Number).
-     Otherwise, Return False.
+    Otherwise, Return False.
 
     Note: if ``is_any`` is True. Return True if Any value in Vector is
     ``float("nan")``. Otherwise, Return False.
@@ -1660,7 +1660,7 @@ def is_vector_nan(any_vector, is_any=False):
 
 def is_vector_inf(any_vector, is_any=False):
     """Return True if value of Vector is ``float("inf")`` (Infinite).
-     Otherwise, Return False.
+    Otherwise, Return False.
 
     Note: if ``is_any`` is True. Return True if Any value in Vector is
     ``float("inf")``. Otherwise, Return False.
@@ -2134,9 +2134,9 @@ def axis_angle_from_quaternion(quaternion):
     """Return Axis and Angle (in radians [0, 2*pi]) in Tuple from Quaternion."""
     axis, w = quaternion[:3], quaternion[3]
     angle = 2 * math.acos(w)
-    num = (1 - w ** 2) ** 0.5
-    if num:
-        return tuple(map(lambda x: x / num, axis)), angle
+    num_sq = 1 - pow(w, 2)
+    if num_sq:
+        return tuple(x / (num_sq ** 0.5) for x in axis), angle
     return axis, angle
 
 
@@ -2165,9 +2165,9 @@ def axis_angle_from_matrix_3x3(any_matrix_3x3):
         w = (a1_0 - a0_1) / s
     w = max(-1, max(w, 1))
     angle = 2 * math.acos(w)
-    num = (1 - w ** 2) ** 0.5
-    if num:
-        return tuple(map(lambda x: x / num, axis)), angle
+    num_sq = 1 - pow(w, 2)
+    if num_sq:
+        return tuple(x / (num_sq ** 0.5) for x in axis), angle
     return axis, angle
 
 
@@ -2203,9 +2203,9 @@ def axis_angle_from_euler(yaw, pitch, roll, order):
         x, y, z, w = quaternion_mul_quaternions(qz(yaw), qy(pitch), qx(roll))
     axis, w = (x, y, z), max(-1, min(w, 1))
     angle = 2 * math.acos(w)
-    num = (1 - w ** 2) ** 0.5
-    if num:
-        return tuple(map(lambda x1: x1 / num, axis)), angle
+    num_sq = 1 - pow(w, 2)
+    if num_sq:
+        return tuple(x1 / (num_sq ** 0.5) for x1 in axis), angle
     return axis, angle
 
 
@@ -2492,7 +2492,7 @@ def quaternion_from_axis_angle(axis, angle):
     """Return Quaternion (x, y, z, w) as Tuple from Axis and Angle."""
     angle = (angle % tau) / 2
     sin_angle = math.sin(angle)
-    x, y, z = [v * sin_angle for v in axis]
+    x, y, z = (v * sin_angle for v in axis)
     return x, y, z, math.cos(angle)
 
 
