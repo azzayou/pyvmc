@@ -961,29 +961,29 @@ def is_matrix(obj, specific_rows=None, specific_columns=None):
     Examples:
 
     >>> not_matrix1 = [[1,2,3], [1,2], [1,2,3]]  #all rows Must have same length
-    >>> not_matrix2 = [[1,], [1,], [1,2]]  #all rows Must have same length
+    >>> is_matrix(not_matrix1)
+    False
     >>> matrix1 = [[1,2,3], [1,2,3], [1,2,3]]
+    >>> is_matrix(matrix1)
+    True
+    >>> not_matrix2 = [[1,], [1,], [1,2]]  #all rows Must have same length
+    >>> is_matrix(not_matrix2)
+    False
     >>> matrix2 = [[1,], [1,], [1,]]
-    >>> print(is_matrix(not_matrix1))
+    >>> is_matrix(matrix2)
+    True
+    >>> matrix3 = [[1,2,3,4], [1,2,3,4], [1,2,3,4]]  # it has 3 rows, 4 columns.
+    >>> is_matrix(matrix3, specific_rows=3)
+    True
+    >>> is_matrix(matrix3, specific_rows=4)
     False
-    >>> print(is_matrix(matrix1))
+    >>> is_matrix(matrix3, specific_columns=4)  # you also can specify one only.
     True
-    >>> print(is_matrix(not_matrix2))
+    >>> is_matrix(matrix3, specific_columns=3)
     False
-    >>> print(is_matrix(matrix2))
+    >>> is_matrix(matrix3, specific_rows=3, specific_columns=4)
     True
-    >>> matrix3 = [[1,2,3,4], [1,2,3,4], [1,2,3,4]]  # it has 3 rows, 4 columns
-    >>> print(is_matrix(matrix3, specific_rows=3))
-    True
-    >>> print(is_matrix(matrix3, specific_rows=4))
-    False
-    >>> print(is_matrix(matrix3, specific_columns=4))
-    True
-    >>> print(is_matrix(matrix3, specific_columns=3))
-    False
-    >>> print(is_matrix(matrix3, specific_rows=3, specific_columns=4))
-    True
-    >>> print(is_matrix(matrix3, specific_rows=3, specific_columns=3))
+    >>> is_matrix(matrix3, specific_rows=3, specific_columns=3)
     False
     """
     if is_sequence(obj):
