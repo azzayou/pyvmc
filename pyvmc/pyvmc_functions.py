@@ -3009,15 +3009,8 @@ def trace_matrix(any_matrix):
     >>> print(trace_matrix(m2))
     0.5
     """
-    result = any_matrix[0][0]
-    i = 1
-    while True:
-        try:
-            result += any_matrix[i][i]
-            i += 1
-        except IndexError:
-            break
-    return result
+    return sum(c for i, row in enumerate(any_matrix) for j, c in enumerate(row)
+               if i==j)
 
 
 def determinant_matrix(any_matrix):
