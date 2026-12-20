@@ -3288,7 +3288,7 @@ def matrix_transpose(any_matrix):
     >>> print(list(matrix_transpose(m1_t)))
     [[6, 4, 24], [1, -9, 8]]
     """
-    return iter([row[c] for row in any_matrix if c<len(row)]
+    return iter([column for row in any_matrix for i, column in enumerate(row) if c==i]
                 for c in range(max(len(r) for r in any_matrix)))
 
 
