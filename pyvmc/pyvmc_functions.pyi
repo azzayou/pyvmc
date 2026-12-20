@@ -4,7 +4,7 @@
 #### Import Python Library
 from collections.abc import Sequence, Iterable, Sized
 from typing import (Any, Optional, Literal, Union, Final, TypeVar, Type,
-                    Tuple, List, Protocol)
+                    Tuple, List, Protocol, overload)
 from types import FunctionType
 
 Sequence = Sequence  # this because are imported in `.py`
@@ -522,14 +522,21 @@ def quaternion_from_matrix_3x3(any_matrix_3x3: _AnyMatrix_3x3
 
 
 ############################### Matrix Functions ###############################
-# TODO add overload here
+@overload
 def matrix_getitem(any_matrix: _AnyMatrix,
-                   index: Union[_AnyIndex, Tuple[_AnyIndex, _AnyIndex]]
-                   ) -> Union[_IterableListNumbers, _IterableNumbers, _Numbers]: ...
+                   index: Union[slice, Tuple[slice, slice]]
+                   ) -> _IterableListNumbers: ...
+@overload
+def matrix_getitem(any_matrix: _AnyMatrix,
+                   index: Union[int, Tuple[int, slice], Tuple[slice, int]]
+                   ) -> _IterableNumbers: ...
+@overload
+def matrix_getitem(any_matrix: _AnyMatrix, index: Tuple[int, int]
+                   ) -> _Numbers: ...
 
 
 def matrix_setitem(
-    any_matrix: _AnyMatrix, index: Union[_AnyIndex, _Tuple2Index],
+    any_matrix: _AnyMatrix, index: Union[int, slice, _Tuple2Index],
     new_value: Union[_Numbers, _AnyVector, _AnyMatrix]) -> None: ...
 
 

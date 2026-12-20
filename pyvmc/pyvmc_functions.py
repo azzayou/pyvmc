@@ -2591,7 +2591,7 @@ def matrix_getitem(any_matrix, index):
                 return any_matrix[index1][index2]
             else:  # second index are slice
                 return iter(any_matrix[index1][index2])
-        ## first index are slice
+        ## index1 are slice
         return map(lambda v: v[index2], any_matrix[index1])
     return iter(any_matrix[index])
 
