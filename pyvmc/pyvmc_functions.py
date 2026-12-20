@@ -1941,7 +1941,7 @@ def vector_from_matrix(any_matrix):
     >>> print(list(vector_from_matrix(matrix2)))
     [0, 1, 0, -4, 0, 1, 2, 3, 1, 2, 7, 10, 9, 7, -1, 0]
     """
-    return iter([column for row in any_matrix for column in row])
+    return iter(column for row in any_matrix for column in row)
 
 
 def string_format_vector(any_vector, format_spec):
@@ -1956,7 +1956,7 @@ def string_format_vector(any_vector, format_spec):
     >>> print(string_format_vector(vector2, "3d"))
     [  1,   2,   3,   4,   5,   6]
     """
-    return "[%s]" % ", ".join(map(lambda x: format(x, format_spec), any_vector))
+    return "[%s]" % ", ".join(format(x, format_spec) for x in any_vector)
 
 
 #################################### Vector2 ###################################
