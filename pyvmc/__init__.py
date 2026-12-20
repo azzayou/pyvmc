@@ -1722,7 +1722,7 @@ class Matrix(FixList):
         return Vector(item)
 
     def __setitem__(self, index, new_value):
-        self.change_data(matrix_setitem(self, index, new_value))
+        matrix_setitem(self._data, index, new_value)
 
     def __getattr__(self, name):
         if re.match(MATRIX_PATTERN_ATTRIB, name):

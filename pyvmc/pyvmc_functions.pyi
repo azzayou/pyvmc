@@ -91,7 +91,7 @@ nan: Final[float]
 def check_is_order_euler_supported(order: str) -> str: ...
 
 
-def check_is_index(index: Tuple) -> _Tuple2Index: ...
+def check_is_tuple_index(index: Tuple) -> _Tuple2Index: ...
 
 
 def check_is_size_matrix(expected_size: _2Int, any_matrix: _AnyMatrix
@@ -521,26 +521,16 @@ def quaternion_from_matrix_3x3(any_matrix_3x3: _AnyMatrix_3x3
                                ) -> _Tuple4Numbers: ...
 
 
-#################################### Matrix ####################################
+############################### Matrix Functions ###############################
 # TODO add overload here
 def matrix_getitem(any_matrix: _AnyMatrix,
                    index: Union[_AnyIndex, Tuple[_AnyIndex, _AnyIndex]]
                    ) -> Union[_IterableListNumbers, _IterableNumbers, _Numbers]: ...
 
 
-def _matrix_setitem_from_index(
-        any_matrix: _AnyMatrix, index: _AnyIndex,
-        new_value: Union[_Numbers, _AnyVector, _AnyMatrix]) -> _IterableListNumbers: ...
-
-
-def _matrix_setitem_from_tuple(
-        any_matrix: _AnyMatrix, tuple_index: _Tuple2Index,
-        new_value: Union[_Numbers, _AnyVector, _AnyMatrix]) -> _IterableListNumbers: ...
-
-
-def matrix_setitem(any_matrix: _AnyMatrix,
-    index: Union[_AnyIndex, _Tuple2Index],
-    new_value: Union[_Numbers, _AnyVector, _AnyMatrix]) -> _IterableListNumbers: ...
+def matrix_setitem(
+    any_matrix: _AnyMatrix, index: Union[_AnyIndex, _Tuple2Index],
+    new_value: Union[_Numbers, _AnyVector, _AnyMatrix]) -> None: ...
 
 
 def string_matrix(str_matrix: str) -> str: ...

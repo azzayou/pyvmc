@@ -60,7 +60,7 @@ def check_is_order_euler_supported(order):
     return order
 
 
-def check_is_index(index):
+def check_is_tuple_index(index):
     """Check if index is a Tuple of 2 integer Or/And slices. if it is Return it.
     Otherwise, Raise IndexError.
     """
@@ -2585,7 +2585,7 @@ def matrix_getitem(any_matrix, index):
     [[2, 3], [6, 7], [10, 11]]
     """
     if isinstance(index, tuple):
-        index1, index2 = check_is_index(index)
+        index1, index2 = check_is_tuple_index(index)
         if isinstance(index1, int):
             if isinstance(index2, int):
                 return any_matrix[index1][index2]
@@ -2596,306 +2596,201 @@ def matrix_getitem(any_matrix, index):
     return iter(any_matrix[index])
 
 
-def _matrix_setitem_from_index(any_matrix, index, new_value):
-    """Return a new Matrix after changes from an index (int or slice).
-    similar to how NumPy array works. :]
-
-    Examples:
-
-    >>> m1 = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]]
-    >>> result1 = _matrix_setitem_from_index(m1, 2, 1)
-    >>> print(list(result1))
-    [[1, 2, 3, 4], [5, 6, 7, 8], [1, 1, 1, 1], [13, 14, 15, 16]]
-    >>> result2 = _matrix_setitem_from_index(m1, 2, [100, 10, 140, 300])
-    >>> print(list(result2))
-    [[1, 2, 3, 4], [5, 6, 7, 8], [100, 10, 140, 300], [13, 14, 15, 16]]
-    >>> result3 = _matrix_setitem_from_index(m1, 2, [[80, 10, 40, 30]])
-    >>> print(list(result3))
-    [[1, 2, 3, 4], [5, 6, 7, 8], [80, 10, 40, 30], [13, 14, 15, 16]]
-    >>> result4 = _matrix_setitem_from_index(m1, 2, [[80], [10], [40], [30]])
-    >>> print(list(result4))
-    [[1, 2, 3, 4], [5, 6, 7, 8], [80, 10, 40, 30], [13, 14, 15, 16]]
-    >>>  ############### Slice
-    >>> result5 = _matrix_setitem_from_index(m1, slice(None, 2), 1)
-    >>> print(list(result5))
-    [[1, 1, 1, 1], [1, 1, 1, 1], [9, 10, 11, 12], [13, 14, 15, 16]]
-    >>> result6 = _matrix_setitem_from_index(m1, slice(None, 2),
-    ... [10, 10, 140, 300])
-    >>> print(list(result6))
-    [[10, 10, 140, 300], [10, 10, 140, 300], [9, 10, 11, 12], [13, 14, 15, 16]]
-    >>> m2 = [[8, 10, 40, 30], [9.1, 10.5, 3.33, 1.9]]
-    >>> result7 = _matrix_setitem_from_index(m1, slice(None, 2), m2)
-    >>> print(list(result7))
-    [[8, 10, 40, 30], [9.1, 10.5, 3.33, 1.9], [9, 10, 11, 12], [13, 14, 15, 16]]
-    >>> m1  # untouch :D
-    [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]]
-    >>> m2  # untouch :D
-    [[8, 10, 40, 30], [9.1, 10.5, 3.33, 1.9]]
-    """
-    num_rows = len(any_matrix)
-    num_columns = len(any_matrix[0])
-    ##
-    return_matrix = lambda special_case, special_replace: map(lambda r: [
-        (special_replace(r, c) if special_case(r) else any_matrix[r][c]) for c in
-        range(num_columns)], range(num_rows))
-    """return matrix for result.
-
-    Note: ``special_case`` Must be lambda function accept 1 argument:
-     ``row`` is from range number rows of matrix Then return bool.
-
-    Note: ``special_result`` Must be lambda function accept 2 argument:
-     `row` is from ``range_rows`` and `column` is from ``range_columns``.
-     and return Number (float or integer)
-    """
-    ##
-    if isinstance(index, int):
-        is_in_case = lambda row: row == index
-        if isinstance(new_value, Numbers_Tuple):
-            return return_matrix(is_in_case, lambda *args: new_value)
-        elif isinstance(new_value, Sequence):
-            if is_contain_only(new_value, Numbers_Tuple):  # Vector
-                check_is_length_obj(num_columns, new_value)
-                return return_matrix(is_in_case,
-                                     lambda _, column: new_value[column])
-            else:  # Matrix
-                length_value = len(new_value)
-                columns_value = len(new_value[0])
-                is_1_row = (length_value == 1 and columns_value == num_columns)
-                is_1_col = (length_value == num_columns and columns_value == 1)
-                ##### check
-                if not (is_1_row or is_1_col):
-                    valid_sizes = "(1x%i) or (%ix1)" % ((num_columns,) * 2)
-                    got = "(%ix%i) `%s`" % (length_value, columns_value,
-                                            str(new_value))
-                    raise ValueError("Expect size of new value be either %s,"
-                                     " got: %s" % (valid_sizes, got))
-                ##### end check
-                if is_1_row:
-                    return return_matrix(is_in_case,
-                                         lambda _, column: new_value[0][column])
-                else:  # 1 column
-                    return return_matrix(is_in_case,
-                                         lambda _, column: new_value[column][0])
-        raise TypeError("Unsupported type %s of `%s` while index `%s`" % (
-            type(new_value), new_value, index))
-    else:  # index is slice
-        range_rows = range(num_rows)[index]
-        is_in_case = lambda row: row in range_rows
-        if isinstance(new_value, Numbers_Tuple):
-            return return_matrix(is_in_case, lambda *args: new_value)
-        elif isinstance(new_value, Sequence):
-            if is_contain_only(new_value, Numbers_Tuple):  # Vector
-                check_is_length_obj(num_columns, new_value)
-                return return_matrix(is_in_case,
-                                     lambda _, column: new_value[column])
-            else:  # Matrix
-                check_is_size_matrix((len(range_rows), num_columns), new_value)
-                return return_matrix(is_in_case,
-                                     lambda row, column: new_value[row][column])
-        raise TypeError("Unsupported type %s of `%s` while index `%s`" % (
-            type(new_value), new_value, index))
-
-
-def _matrix_setitem_from_tuple(any_matrix, tuple_index, new_value):
-    """Return a new Matrix after changing values from tuple of 2 index
-     (int Or/And slices). similar to how NumPy array works. :]
-
-    Examples:
-
-    >>> m1 = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
-    >>> result1 = _matrix_setitem_from_tuple(m1, (2, 1), 100)
-    >>> print(list(result1))
-    [[1, 2, 3], [4, 5, 6], [7, 100, 9]]
-    >>> result2 = _matrix_setitem_from_tuple(m1, (2, slice(None, 2)), 100)
-    >>> print(list(result2))
-    [[1, 2, 3], [4, 5, 6], [100, 100, 9]]
-    >>> result3 = _matrix_setitem_from_tuple(m1, (2, slice(None, 2)), [-1, 9.4])
-    >>> print(list(result3))
-    [[1, 2, 3], [4, 5, 6], [-1, 9.4, 9]]
-    >>> ########## First Slice
-    >>> result4 = _matrix_setitem_from_tuple(m1, (slice(None, 2), 1), -0.5)
-    >>> print(list(result4))
-    [[1, -0.5, 3], [4, -0.5, 6], [7, 8, 9]]
-    >>> result5 = _matrix_setitem_from_tuple(m1, (slice(None, 2), 1), [90, -90])
-    >>> print(list(result5))
-    [[1, 90, 3], [4, -90, 6], [7, 8, 9]]
-    >>> result6 = _matrix_setitem_from_tuple(m1, (slice(None, 2), 1),
-    ...                                      [[0.33], [0]])
-    >>> print(list(result6))
-    [[1, 0.33, 3], [4, 0, 6], [7, 8, 9]]
-    >>> result7 = _matrix_setitem_from_tuple(m1,
-    ...                                      (slice(None, 2), slice(None, 3)),
-    ...                                      -1)
-    >>> print(list(result7))
-    [[-1, -1, -1], [-1, -1, -1], [7, 8, 9]]
-    >>> result8 = _matrix_setitem_from_tuple(m1,
-    ...                                      (slice(None, 2), slice(None, 3)),
-    ...                                      [-1, -2, -3])
-    >>> print(list(result8))
-    [[-1, -2, -3], [-1, -2, -3], [7, 8, 9]]
-    >>> result9 = _matrix_setitem_from_tuple(m1,
-    ...                                      (slice(None, 2), slice(None, 3)),
-    ...                                      [[100, 9.3, 53], [8, -6, -1.1]])
-    >>> print(list(result9))
-    [[100, 9.3, 53], [8, -6, -1.1], [7, 8, 9]]
-    >>> m1  # untouch :D
-    [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
-    """
-    num_rows, num_columns = len(any_matrix), len(any_matrix[0])
-    ##
-    make_matrix = lambda special_case, special_replace: map(lambda r: [
-        (any_matrix[r][c] if not special_case(r, c) else special_replace(r, c))
-        for c in range(num_columns)], range(num_rows))
-    """make matrix for result.
-
-    Note: ``special_case`` Must be lambda function accept 2 arguments:
-     ``row`` is from range number rows of matrix and
-     ``column`` is from range number columns of matrix,
-     Then return bool.
-
-    Note: ``special_result`` Must be lambda function accept 2 argument:
-     `row` is from ``range_rows`` and `column` is from ``range_columns``.
-     and return Number (float or integer)
-    """
-    index1, index2 = check_is_index(tuple_index)
-    if isinstance(index1, int):
-        if isinstance(index2, int):
-            is_in_case = lambda row, column: row == index1 and column == index2
-            if isinstance(new_value, Numbers_Tuple):
-                return make_matrix(is_in_case, lambda *args: new_value)
-            raise TypeError("Unsupported type %s of `%s` while index `%s`" % (
-                type(new_value), new_value, tuple_index))
-        else:  # second index are slice
-            range_columns = range(num_columns)[index2]
-            is_in_case = lambda row, column: row == index1 and (
-                    column in range_columns)
-            if isinstance(new_value, Numbers_Tuple):
-                return make_matrix(is_in_case, lambda *args: new_value)
-            elif isinstance(new_value, Sequence):
-                if is_contain_only(new_value, Numbers_Tuple):  # Vector
-                    check_is_length_obj(len(range_columns), new_value)
-                    return make_matrix(is_in_case, lambda _, column: new_value[
-                        range_columns.index(column)])
-                else:  # Matrix
-                    check_is_size_matrix((1, len(range_columns)), new_value)
-                    return make_matrix(is_in_case,
-                                       lambda _, column: new_value[0][
-                                           range_columns.index(column)])
-            raise TypeError("Unsupported type %s of `%s` while index `%s`" % (
-                type(new_value), new_value, tuple_index))
-    else:  # first index are slice
-        range_rows = range(num_rows)[index1]
-        if isinstance(index2, int):
-            is_in_case = lambda row, column: (row in range_rows) and (
-                    column == index2)
-            if isinstance(new_value, Numbers_Tuple):
-                return make_matrix(is_in_case, lambda *args: new_value)
-            elif isinstance(new_value, Sequence):
-                if is_contain_only(new_value, Numbers_Tuple):  # Vector
-                    check_is_length_obj(len(range_rows), new_value)
-                    return make_matrix(is_in_case, lambda row, _: new_value[
-                        range_rows.index(row)])
-                else:  # Matrix
-                    check_is_size_matrix((len(range_rows), 1), new_value)
-                    return make_matrix(is_in_case,
-                        lambda row, _: new_value[range_rows.index(row)][0])
-            raise TypeError("Unsupported type %s of `%s` while index `%s`" % (
-                type(new_value), new_value, tuple_index))
-        else:  # second index are slice
-            range_columns = range(num_columns)[index2]
-            is_in_case = lambda row, column: (row in range_rows) and (
-                    column in range_columns)
-            if isinstance(new_value, Numbers_Tuple):
-                return make_matrix(is_in_case, lambda *args: new_value)
-            elif isinstance(new_value, Sequence):
-                if is_contain_only(new_value, Numbers_Tuple):  # Vector
-                    check_is_length_obj(len(range_columns), new_value)
-                    return make_matrix(is_in_case, lambda _, column: new_value[
-                        range_columns.index(column)])
-                else:  # Matrix
-                    check_is_size_matrix((len(range_rows), len(range_columns)),
-                                         new_value)
-                    return make_matrix(is_in_case, lambda row, column:
-                    new_value[range_rows.index(row)][
-                        range_columns.index(column)])
-            raise TypeError("Unsupported type %s of `%s` while index `%s`" % (
-                type(new_value), new_value, tuple_index))
-
-
 def matrix_setitem(any_matrix, index, new_value):
     """Return a new Matrix after changing values from index (integer Or slice)
     tuple of 2 index (integers Or/And slices).
     similar to how NumPy array works. :]
 
+    Warning: if ``any_matrix`` is immutable object. it will raise TypeError.
+
     Examples:
 
     >>> m1 = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]]
-    >>> result1 = matrix_setitem(m1, 2, 1)
-    >>> print(list(result1))
+    >>> matrix_setitem(m1, 2, 1)
+    >>> m1
     [[1, 2, 3, 4], [5, 6, 7, 8], [1, 1, 1, 1], [13, 14, 15, 16]]
-    >>> result2 = matrix_setitem(m1, 2, [100, 10, 140, 300])
-    >>> print(list(result2))
+    >>> m1 = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]]
+    >>> matrix_setitem(m1, 2, [100, 10, 140, 300])
+    >>> m1
     [[1, 2, 3, 4], [5, 6, 7, 8], [100, 10, 140, 300], [13, 14, 15, 16]]
-    >>> result3 = matrix_setitem(m1, 2, [[80, 10, 40, 30]])
-    >>> print(list(result3))
+    >>> m1 = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]]
+    >>> matrix_setitem(m1, 2, [[80, 10, 40, 30]])
+    >>> m1
     [[1, 2, 3, 4], [5, 6, 7, 8], [80, 10, 40, 30], [13, 14, 15, 16]]
-    >>> result4 = matrix_setitem(m1, 2, [[80], [10], [40], [30]])
-    >>> print(list(result4))
+    >>> m1 = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]]
+    >>> matrix_setitem(m1, 2, [[80], [10], [40], [30]])
+    >>> m1
     [[1, 2, 3, 4], [5, 6, 7, 8], [80, 10, 40, 30], [13, 14, 15, 16]]
-    >>>  ############### Slice
-    >>> result5 = matrix_setitem(m1, slice(None, 2), 1)
-    >>> print(list(result5))
+    >>> m1 = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]]
+    >>> matrix_setitem(m1, slice(None, 2), 1)
+    >>> m1
     [[1, 1, 1, 1], [1, 1, 1, 1], [9, 10, 11, 12], [13, 14, 15, 16]]
-    >>> result6 = matrix_setitem(m1, slice(None, 2), [10, 10, 140, 300])
-    >>> print(list(result6))
+    >>> m1 = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]]
+    >>> matrix_setitem(m1, slice(None, 2), [10, 10, 140, 300])
+    >>> m1
     [[10, 10, 140, 300], [10, 10, 140, 300], [9, 10, 11, 12], [13, 14, 15, 16]]
-    >>> m2 = [[8, 10, 40, 30], [9.1, 10.5, 3.33, 1.9]]
-    >>> result7 = matrix_setitem(m1, slice(None, 2), m2)
-    >>> print(list(result7))
+    >>> m1 = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]]
+    >>> matrix_setitem(m1, slice(None, 2), [[8, 10, 40, 30], [9.1, 10.5, 3.33, 1.9]])
+    >>> m1
     [[8, 10, 40, 30], [9.1, 10.5, 3.33, 1.9], [9, 10, 11, 12], [13, 14, 15, 16]]
-    >>> m1  # untouch :D
-    [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]]
-    >>> m2  # untouch :D
-    [[8, 10, 40, 30], [9.1, 10.5, 3.33, 1.9]]
-    >>> ##### Tuple Index
-    >>> m1 = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
-    >>> result1 = matrix_setitem(m1, (2, 1), 100)
-    >>> print(list(result1))
+    >>> m2 = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+    >>> matrix_setitem(m2, (2, 1), 100)
+    >>> m2
     [[1, 2, 3], [4, 5, 6], [7, 100, 9]]
-    >>> result2 = matrix_setitem(m1, (2, slice(None, 2)), 100)
-    >>> print(list(result2))
+    >>> m2 = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+    >>> matrix_setitem(m2, (2, slice(None, 2)), 100)
+    >>> m2
     [[1, 2, 3], [4, 5, 6], [100, 100, 9]]
-    >>> result3 = matrix_setitem(m1, (2, slice(None, 2)), [-1, 9.4])
-    >>> print(list(result3))
+    >>> m2 = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+    >>> matrix_setitem(m2, (2, slice(None, 2)), [-1, 9.4])
+    >>> m2
     [[1, 2, 3], [4, 5, 6], [-1, 9.4, 9]]
-    >>> ########## First Slice
-    >>> result4 = matrix_setitem(m1, (slice(None, 2), 1), -0.5)
-    >>> print(list(result4))
+    >>> m2 = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+    >>> matrix_setitem(m2, (slice(None, 2), 1), -0.5)
+    >>> m2
     [[1, -0.5, 3], [4, -0.5, 6], [7, 8, 9]]
-    >>> result5 = matrix_setitem(m1, (slice(None, 2), 1), [90, -90])
-    >>> print(list(result5))
+    >>> m2 = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+    >>> matrix_setitem(m2, (slice(None, 2), 1), [90, -90])
+    >>> m2
     [[1, 90, 3], [4, -90, 6], [7, 8, 9]]
-    >>> result6 = matrix_setitem(m1, (slice(None, 2), 1), [[0.33], [0]])
-    >>> print(list(result6))
+    >>> m2 = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+    >>> matrix_setitem(m2, (slice(None, 2), 1), [[0.33], [0]])
+    >>> m2
     [[1, 0.33, 3], [4, 0, 6], [7, 8, 9]]
-    >>> result7 = matrix_setitem(m1, (slice(None, 2), slice(None, 3)), -1)
-    >>> print(list(result7))
+    >>> m2 = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+    >>> matrix_setitem(m2, (slice(None, 2), slice(None, 3)), -1)
+    >>> m2
     [[-1, -1, -1], [-1, -1, -1], [7, 8, 9]]
-    >>> result8 = matrix_setitem(m1, (slice(None, 2), slice(None, 3)),
-    ...                          [-1, -2, -3])
-    >>> print(list(result8))
+    >>> m2 = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+    >>> matrix_setitem(m2, (slice(None, 2), slice(None, 3)), [-1, -2, -3])
+    >>> m2
     [[-1, -2, -3], [-1, -2, -3], [7, 8, 9]]
-    >>> result9 = matrix_setitem(m1, (slice(None, 2), slice(None, 3)),
-    ...                          [[100, 9.3, 53], [8, -6, -1.1]])
-    >>> print(list(result9))
+    >>> m2 = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+    >>> matrix_setitem(m2, (slice(None, 2), slice(None, 3)), [[100, 9.3, 53], [8, -6, -1.1]])
+    >>> m2
     [[100, 9.3, 53], [8, -6, -1.1], [7, 8, 9]]
-    >>> m1  # untouch :D
-    [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
     """
+    num_column = len(any_matrix[0])
     if isinstance(index, tuple):
-        return _matrix_setitem_from_tuple(any_matrix, index, new_value)
-    ##
-    return _matrix_setitem_from_index(any_matrix, index, new_value)
+        index1, index2 = check_is_tuple_index(index)
+        if isinstance(index1, slice):
+            range_row_selected = range(len(any_matrix))[index1]
+            if isinstance(index2, slice):
+                range_column_selected = range(num_column)[index2]
+                if isinstance(new_value, Numbers_Tuple):
+                    for r in range_row_selected:
+                        for c in range_column_selected:
+                            any_matrix[r][c] = new_value
+                    return None
+                elif is_vector(new_value):
+                    check_is_length_obj(len(range_column_selected), new_value)
+                    for r in range_row_selected:
+                        for i, c in enumerate(range_column_selected):
+                            any_matrix[r][c] = new_value[i]
+                    return None
+                elif is_matrix(new_value):
+                    check_is_size_matrix((len(range_row_selected),
+                                          len(range_column_selected)),
+                                         new_value)
+                    for i, r in enumerate(range_row_selected):
+                        for j, c in enumerate(range_column_selected):
+                            any_matrix[r][c] = new_value[i][j]
+                    return None
+                raise TypeError(
+                    "Unsupported type %s while index `%s`" % (
+                        type(new_value), index))
+            ## index2 is integer
+            if isinstance(new_value, Numbers_Tuple):
+                for r in range_row_selected:
+                    any_matrix[r][index2] = new_value
+                return None
+            elif is_vector(new_value):
+                check_is_length_obj(len(range_row_selected), new_value)
+                for i, r in enumerate(range_row_selected):
+                    any_matrix[r][index2] = new_value[i]
+                return None
+            elif is_matrix(new_value):
+                check_is_size_matrix((len(range_row_selected), 1),
+                                     new_value)
+                for i, r in enumerate(range_row_selected):
+                    any_matrix[r][index2] = new_value[i][0]
+                return None
+            raise TypeError("Unsupported type %s while index `%s`" % (
+                type(new_value), index))
+        ## index1 is integer
+        if isinstance(index2, slice):
+            range_column_selected = range(num_column)[index2]
+            if isinstance(new_value, Numbers_Tuple):
+                for c in range_column_selected:
+                    any_matrix[index1][c] = new_value
+                return None
+            elif is_vector(new_value):
+                check_is_length_obj(len(range_column_selected), new_value)
+                for i, c in enumerate(range_column_selected):
+                    any_matrix[index1][c] = new_value[i]
+                return None
+            elif is_matrix(new_value):
+                check_is_size_matrix((1, len(range_column_selected)),
+                                     new_value)
+                for i, c in enumerate(range_column_selected):
+                    any_matrix[index1][c] = new_value[0][i]
+                return None
+            raise TypeError("Unsupported type %s while index `%s`" % (
+                type(new_value), index))
+        ## index1 and index2 are integers
+        if isinstance(new_value, Numbers_Tuple):
+            any_matrix[index1][index2] = new_value
+            return None
+        elif is_vector(new_value):
+            check_is_length_obj(1, new_value)
+            any_matrix[index1][index2] = new_value[0]
+            return None
+        elif is_matrix(new_value):
+            check_is_size_matrix((1, 1), new_value)
+            any_matrix[index1][index2] = new_value[0][0]
+            return None
+        raise TypeError("Unsupported type %s while index `%s`" % (
+            type(new_value), index))
+    ###################### single index
+    elif isinstance(index, slice):
+        range_selected = range(len(any_matrix))[index]
+        if isinstance(new_value, Numbers_Tuple):
+            for r in range_selected:
+                for c in range(num_column):
+                    any_matrix[r][c] = new_value
+            return None
+        elif is_vector(new_value):
+            for r in range_selected:
+                for i in range(check_is_length_obj(num_column, new_value)):
+                    any_matrix[r][i] = new_value[i]
+            return None
+        elif is_matrix(new_value):
+            check_is_size_matrix((len(range_selected), num_column), new_value)
+            for i, r in enumerate(range_selected):
+                for j in range(num_column):  # both starts
+                    any_matrix[r][j] = new_value[i][j]
+            return None
+        raise TypeError("Unsupported type %s while index `%s`" % (
+            type(new_value), index))
+    ## index is integer
+    if isinstance(new_value, Numbers_Tuple):
+        for c in range(num_column):
+            any_matrix[index][c] = new_value
+        return None
+    elif is_vector(new_value):
+        for i in range(check_is_length_obj(num_column, new_value)):
+            any_matrix[index][i] = new_value[i]
+        return None
+    elif is_matrix(new_value):
+        if len(new_value) == 1:
+            for i in range(check_is_length_obj(num_column, new_value[0])):
+                any_matrix[index][i] = new_value[0][i]
+            return None
+        for i in range(check_is_length_obj(num_column, new_value)):
+            any_matrix[index][i] = new_value[i][0]
+        return None
+    raise TypeError("Unsupported type %s while index `%s`" % (
+        type(new_value), index))
 
 
 def string_matrix(str_matrix):
