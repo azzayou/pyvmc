@@ -998,6 +998,8 @@ def is_matrix(obj, specific_rows=None, specific_columns=None):
 def vector_add_vectors(*any_vectors):
     """Addition between Vectors (Must have same length).
 
+    Warning: if no argument is giving. it will raise ValueError.
+
     Warning: in case vector doesn't have same length. it will raise IndexError.
 
     Examples:
@@ -1016,13 +1018,12 @@ def vector_add_vectors(*any_vectors):
     ...     print("Those Vectors Don't Have Same Length >:C")
     Those Vectors Don't Have Same Length >:C
     """
-    length = len(any_vectors[0])
-    result = list(any_vectors[0])
-    for vector in any_vectors[1:]:
-        check_is_length_obj(length, vector)
-        for index in range(length):
-            result[index] += vector[index]
-    return iter(result)
+    ##### check
+    if not any_vectors:
+        raise ValueError("Expect at least on argument. got Nothing.")
+    length = check_is_length_obj(len(any_vectors[0]), *any_vectors[1:])
+    ##### check
+    return map(lambda i: sum(map(lambda v: v[i], any_vectors)), range(length))
 
 
 def vector_add_values(any_vector, values):
@@ -1047,6 +1048,8 @@ def vector_add_values(any_vector, values):
 def vector_sub_vectors(*any_vectors):
     """Subtract between Vectors (Must have same length).
 
+    Warning: if no argument is giving. it will raise ValueError.
+
     Warning: in case vector doesn't have same length. it will raise IndexError.
 
     Examples:
@@ -1065,17 +1068,17 @@ def vector_sub_vectors(*any_vectors):
     ...     print("Those Vectors Don't Have Same Length.")
     Those Vectors Don't Have Same Length.
     """
-    length = len(any_vectors[0])
-    result = list(any_vectors[0])
-    for vector in any_vectors[1:]:
-        check_is_length_obj(length, vector)
-        for index in range(length):
-            result[index] -= vector[index]
-    return iter(result)
+    ##### check
+    if not any_vectors:
+        raise ValueError("Expect at least on argument. got Nothing.")
+    length = check_is_length_obj(len(any_vectors[0]), *any_vectors[1:])
+    ##### check
+    func_sum = lambda index: sum(map(lambda v: v[index], any_vectors[1:]))
+    return map(lambda i: any_vectors[0][i] - func_sum(i), range(length))
 
 
 def vector_sub_values(any_vector, values, reverse=False):
-    """Subtract between a Vector and sequence of Numbers (float or integer).
+    """Subtract between a Vector and values.
 
     Note: if ``reverse`` is True the operation order will be (vector - values).
     Otherwise, the operation order will be (values - vector).
@@ -1111,6 +1114,8 @@ def vector_sub_values(any_vector, values, reverse=False):
 def vector_mul_vectors(*any_vectors):
     """Multiplication between Vectors (Must have same length).
 
+    Warning: if no argument is giving. it will raise ValueError.
+
     Warning: in case vector doesn't have same length. it will raise IndexError.
 
     Examples:
@@ -1129,17 +1134,21 @@ def vector_mul_vectors(*any_vectors):
     ...     print("Those Vectors Don't Have Same Length.")
     Those Vectors Don't Have Same Length.
     """
-    length = len(any_vectors[0])
-    result = list(any_vectors[0])
-    for vector in any_vectors[1:]:
-        check_is_length_obj(length, vector)
-        for index in range(length):
-            result[index] *= vector[index]
-    return iter(result)
+    ##### check
+    if not any_vectors:
+        raise ValueError("Expect at least on argument. got Nothing.")
+    length = check_is_length_obj(len(any_vectors[0]), *any_vectors[1:])
+    ##### check
+    def func_mul(index):
+        result = 1
+        for v in any_vectors:
+            result *= v[index]
+        return result
+    return map(func_mul, range(length))
 
 
 def vector_mul_values(any_vector, values):
-    """Multiplication between Vector and sequence of Numbers (float or integer).
+    """Multiplication between Vector and values.
 
     Examples:
 
