@@ -284,7 +284,7 @@ def isqrt(n):
         raise ValueError("Expect n to be Positive or Zero integer (>=0).")
     ##### end check
     result = n ** 0.5
-    while result.is_integer():
+    while not result.is_integer():
         n -= 1
         result = n ** 0.5
     return int(result)
