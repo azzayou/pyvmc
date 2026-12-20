@@ -1100,9 +1100,7 @@ def vector_sub_values(any_vector, values, reverse=False):
     if reverse:
         if isinstance(values, Iterable):
             iterator = iter(values)
-            value = next(iterator)
-            for n in iterator:
-                value -= n
+            value = next(iterator) - sum(iterator)
             return map(lambda x: value - x, any_vector)
         return map(lambda x: values - x, any_vector)
     if isinstance(values, Iterable):
