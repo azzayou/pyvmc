@@ -30,9 +30,13 @@ import math  # for: cos, acos, sin, asin, tan, atan2, copysign, isinf, isnan,
 
 
 try:
-    from collections import Sequence, Iterable
-except ImportError:
-    from collections.abc import Sequence, Iterable
+    collections_module = __import__("collections.abc").abc
+except ImportError:  # fall back to Python 2
+    collections_module = __import__("collections")
+
+
+Sequence = collections_module.Sequence
+Iterable = collections_module.Iterable
 
 # no class.
 # functions.
