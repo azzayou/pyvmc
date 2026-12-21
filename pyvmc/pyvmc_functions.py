@@ -212,13 +212,19 @@ def dist(p, q):
 
     Info: added for backwork compatibility.
     """
-    copy_p, copy_q = list(p), list(q)
-    ##### check
-    if len(copy_p) != len(copy_q):
-        raise ValueError("Expect both have same length, got:"
-                         " len(p)=%i, len(q)=%i" % (len(copy_p), len(copy_q)))
-    ##### end check
-    return sum(map(lambda x1, x2: (x1 - x2) ** 2, copy_p, copy_q)) ** 0.5
+    def func_sub_sq():
+        iter_p, iter_q = iter(p), iter(q)
+        while True:
+            x1, x2 = next(iter_p, None), next(iter_q, None)
+            ##### check
+            if (x1 is None) and (x2 is None):
+                break
+            elif (x1 is None) or (x2 is None):
+                message = "both points must have the same number of dimensions"
+                raise ValueError(message)
+            ##### end check
+            yield pow(x1 - x2, 2)
+    return sum(func_sub_sq()) ** 0.5
 
 
 @_math_backwork
