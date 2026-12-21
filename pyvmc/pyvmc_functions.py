@@ -778,10 +778,27 @@ def is_same_sign(a, b, *c):
 
 
 def is_sequence(obj):
-    """Return True if object is instance of Sequence And NOT (str Or bytes Or
-    bytearray). Otherwise, Return False.
+    """Return True if object is instance of Sequence And
+    Not (str, unicode (if in Python 2), bytes, bytearray).
+    Otherwise, Return False.
+
+    Examples:
+
+    >>> sequence1, sequence2, sequence3 = [1, 2, 3], (1, 2, 4, 5), range(10)
+    >>> is_sequence(sequence1), is_sequence(sequence2), is_sequence(sequence3)
+    (True, True, True)
+    >>> not_sequence1 = map(lambda x: x**0.5, range(10))
+    >>> ## in Python 2 ``map`` is return list is Sequence.
+    >>> ## But Python 3 ``map`` return instance of ``map``  is Not Sequence.
+    >>> iterator = iter(x for x in range(4))
+    >>> is_sequence(iterator)
+    False
     """
-    not_wanted = (str, bytes, bytearray)
+    try:
+        ## use `eval` for avoid Warning from type checkers and IDEs
+        not_wanted = eval("(str, unicode, bytes, bytearray)")
+    except NameError:
+        not_wanted = (str, bytes, bytearray)
     return isinstance(obj, Sequence) and not isinstance(obj, not_wanted)
 
 
