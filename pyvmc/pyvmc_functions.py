@@ -68,8 +68,7 @@ def check_is_tuple_index(index):
     """Check if index is a Tuple of 2 integer Or/And slices. if it is Return it.
     Otherwise, Raise IndexError.
     """
-    func_isnt_index = lambda x: not isinstance(x, AnyIndex_Tuple)
-    if any(map(func_isnt_index, index)) or len(index) != 2:
+    if any(not isinstance(x, AnyIndex_Tuple) for x in index) or len(index) != 2:
         raise IndexError("Expect tuple of 2 index (integers or/and slices),"
                          " got: %s" % str(index))
     return index
@@ -79,9 +78,10 @@ def check_is_size_matrix(expected_size, any_matrix):
     """Check if Matrix has same size as expected. if it is Return the size.
     Otherwise, Raise IndexError.
     """
-    if any(map(lambda row: expected_size[1] != len(row), any_matrix)) or len(any_matrix) != expected_size[0]:
-        raise IndexError("Expect size of value be %s." % str(tuple(expected_size)))
-    return tuple(expected_size)  # expected_length == size_matrix
+    num_r, num_c = expected_size
+    if any(num_c != len(r) for r in any_matrix) or len(any_matrix) != num_r:
+        raise IndexError("Expect size of matrix be (%ix%i)." % (num_r, num_c))
+    return num_r, num_c
 
 
 def check_is_length_obj(expected_length, *sized_obj):
@@ -92,7 +92,7 @@ def check_is_length_obj(expected_length, *sized_obj):
     """
     if not sized_obj:
         raise ValueError("Expect at least one argument.")
-    if any(map(lambda obj: len(obj) != expected_length, sized_obj)):
+    if any(len(obj) != expected_length for obj in sized_obj):
         raise IndexError("Expect length to be %i." % expected_length)
     return expected_length
 
@@ -102,9 +102,9 @@ def check_is_square_matrix(any_matrix):
     Otherwise, Raise IndexError.
     """
     num_row = len(any_matrix)
-    if any(map(lambda row: num_row != len(row), any_matrix)):
+    if any(num_row != len(row) for row in any_matrix):
         raise IndexError("Expect square of matrix NxN.")
-    return num_row  # num_row == num_column
+    return num_row
 
 
 ## `EM` / `em` stand for ``Error Message``
@@ -537,9 +537,9 @@ def remap(value, from_range, to_range):
     y_min, y_max = to_range
     ##### check
     if x_min > x_max:
-        raise ValueError("Invalid range `%s`" % from_range)
+        raise ValueError("Invalid range `%s`" % str(from_range))
     if y_min > y_max:
-        raise ValueError("Invalid range `%s`" % to_range)
+        raise ValueError("Invalid range `%s`" % str(to_range))
     if not (x_min <= value <= x_max):
         raise ValueError(
             "Value `%s` is Out of Range between %s" % (value, str(from_range)))
@@ -761,9 +761,9 @@ def is_same_sign(a, b, *c):
     """
     if c:
         # in case of zero Or all has same value
-        is_all_eq = all(map(lambda x: (a == b == x), c))
-        is_all_pos = all(map(lambda x: (a > 0) and (b > 0) and (x > 0), c))
-        is_all_neg = all(map(lambda x: (a < 0) and (b < 0) and (x < 0), c))
+        is_all_eq = all((a == b == x) for x in c)
+        is_all_pos = all(((a > 0) and (b > 0) and (x > 0)) for x in c)
+        is_all_neg = all(((a < 0) and (b < 0) and (x < 0)) for x in c)
     else:
         is_all_eq = (a == b) # in case of zero Or all has same value
         is_all_pos = (a > 0 and b > 0)
@@ -787,8 +787,8 @@ def is_has_only(iterable, expect_value, use_is=False):
     use `==` for checking if All values are expected values.
     """
     if use_is:
-        return all(map(lambda item: item is expect_value, iterable))
-    return all(map(lambda item: item == expect_value, iterable))
+        return all(value is expect_value for value in iterable)
+    return all(value == expect_value for value in iterable)
 
 
 def is_contain_only(iterable, expect_types, use_issubclass=False):
@@ -800,9 +800,8 @@ def is_contain_only(iterable, expect_types, use_issubclass=False):
     expected values.
     """
     if use_issubclass:
-        return all(
-            map(lambda item: issubclass(type(item), expect_types), iterable))
-    return all(map(lambda item: isinstance(item, expect_types), iterable))
+        return all(issubclass(type(obj), expect_types) for obj in iterable)
+    return all(isinstance(obj, expect_types) for obj in iterable)
 
 
 def is_number(obj, not_nan=False, not_inf=False):
@@ -878,8 +877,7 @@ def is_all_numbers(iterable, not_nan=False, not_inf=False):
     >>> print(is_all_numbers(all_numbers, not_inf=True))
     False
     """
-    func_is_number = lambda o: is_number(o, not_nan=not_nan, not_inf=not_inf)
-    return all(map(func_is_number, iterable))
+    return all(is_number(x, not_nan=not_nan, not_inf=not_inf) for x in iterable)
 
 
 def is_all_same_length(iterable, specific_length=None):
@@ -887,10 +885,10 @@ def is_all_same_length(iterable, specific_length=None):
     ``specific_length`` if specified. Otherwise, Return False.
     """
     if specific_length is not None:
-        return all(map(lambda obj: specific_length == len(obj), iterable))
+        return all(specific_length == len(obj) for obj in iterable)
     iterator = iter(iterable)
     length = len(next(iterator))
-    return all(map(lambda obj: length == len(obj), iterator))
+    return all(length == len(obj) for obj in iterator)
 
 
 def is_vector(obj, specific_length=None):
@@ -930,10 +928,12 @@ def is_vector(obj, specific_length=None):
     >>> vector4 = range(10)
     >>> is_vector(vector4)  # range also are Sequence
     True
-    >>> not_vector = map(lambda x: x**2, range(100))  # event it has only number
+    >>> not_vector1 = map(lambda x: x**2, range(100))
     >>> ## in Python 2 ``map`` is return list (Sequence).
     >>> ## But Python 3 ``map`` return instance of ``map`` (not Sequence)
-    >>> is_vector(not_vector)
+    >>> # is_vector(not_vector1) # output in Python2: True | but Python3: False
+    >>> not_vector2 = (x**2 for x in range(100))  # Generator is Not Sequence
+    >>> is_vector(not_vector2)
     False
     >>> NOT_VECTOR = "12344"  # ARE YOU KIDDING MEE !!?!
     >>> is_vector(NOT_VECTOR)
@@ -942,9 +942,8 @@ def is_vector(obj, specific_length=None):
     False
     """
     if is_sequence(obj):
-        is_same_length = (True if specific_length is None
-                          else (len(obj) == specific_length))
-        return is_all_numbers(obj) and is_same_length
+        expected_len = len(obj) if specific_length is None else specific_length
+        return is_all_numbers(obj) and (len(obj) == expected_len)
     return False
 
 
@@ -993,8 +992,8 @@ def is_matrix(obj, specific_rows=None, specific_columns=None):
     if is_sequence(obj):
         len_row = len(obj) if specific_rows is None else specific_rows
         len_col = len(obj[0]) if specific_columns is None else specific_columns
-        func_check_len_vec = lambda v: is_vector(v, specific_length=len_col)
-        return all(map(func_check_len_vec, obj)) and (len(obj) == len_row)
+        return (all(is_vector(v, specific_length=len_col) for v in obj)
+                and (len(obj) == len_row))
     return False
 
 
@@ -1027,7 +1026,7 @@ def vector_add_vectors(*any_vectors):
         raise ValueError("Expect at least on argument. got Nothing.")
     length = check_is_length_obj(len(any_vectors[0]), *any_vectors[1:])
     ##### check
-    return map(lambda i: sum(map(lambda v: v[i], any_vectors)), range(length))
+    return iter(sum(v[i] for v in any_vectors) for i in range(length))
 
 
 def vector_add_values(any_vector, values):
@@ -1045,8 +1044,8 @@ def vector_add_values(any_vector, values):
     [3, 12]
     """
     if isinstance(values, Iterable):
-        return map(lambda x: x + sum(values), any_vector)
-    return map(lambda x: x + values, any_vector)
+        return iter(x + sum(values) for x in any_vector)
+    return iter(x + values for x in any_vector)
 
 
 def vector_sub_vectors(*any_vectors):
@@ -1077,8 +1076,8 @@ def vector_sub_vectors(*any_vectors):
         raise ValueError("Expect at least on argument. got Nothing.")
     length = check_is_length_obj(len(any_vectors[0]), *any_vectors[1:])
     ##### check
-    func_sum = lambda index: sum(map(lambda v: v[index], any_vectors[1:]))
-    return map(lambda i: any_vectors[0][i] - func_sum(i), range(length))
+    return iter(any_vectors[0][i] - sum(v[i] for v in any_vectors[1:])
+                for i in range(length))
 
 
 def vector_sub_values(any_vector, values, reverse=False):
@@ -1108,11 +1107,11 @@ def vector_sub_values(any_vector, values, reverse=False):
         if isinstance(values, Iterable):
             iterator = iter(values)
             value = next(iterator) - sum(iterator)
-            return map(lambda x: value - x, any_vector)
-        return map(lambda x: values - x, any_vector)
+            return iter(value - x for x in any_vector)
+        return iter(values - x for x in any_vector)
     if isinstance(values, Iterable):
-        return map(lambda x: x - sum(values), any_vector)
-    return map(lambda x: x - values, any_vector)
+        return iter(x - sum(values) for x in any_vector)
+    return iter(x - values for x in any_vector)
 
 
 def vector_mul_vectors(*any_vectors):
@@ -1148,7 +1147,7 @@ def vector_mul_vectors(*any_vectors):
         for v in any_vectors:
             result *= v[index]
         return result
-    return map(func_mul, range(length))
+    return iter(func_mul(i) for i in range(length))
 
 
 def vector_mul_values(any_vector, values):
@@ -1169,8 +1168,8 @@ def vector_mul_values(any_vector, values):
         value = 1
         for n in values:
             value *= n
-        return map(lambda x: x * value, any_vector)
-    return map(lambda x: x * values, any_vector)
+        return iter(x * value for x in any_vector)
+    return iter(x * values for x in any_vector)
 
 
 def vector_truediv_vector(v1, v2):
@@ -1228,12 +1227,12 @@ def vector_truediv_value(any_vector, value, reverse=False):
         if not all(any_vector):
             raise EM_ZERO_DIVISION
         ##### end check
-        return map(lambda x: value / x, any_vector)
+        return iter(value / x for x in any_vector)
     ##### check
     if value == 0:
         raise EM_ZERO_DIVISION
     ##### end check
-    return map(lambda x: x / value, any_vector)
+    return iter(x / value for x in any_vector)
 
 
 def vector_floordiv_vector(v1, v2):
@@ -1291,12 +1290,12 @@ def vector_floordiv_value(any_vector, value, reverse=False):
         if not all(any_vector):
             raise EM_ZERO_DIVISION
         ##### end check
-        return map(lambda x: value // x, any_vector)
+        return iter(value // x for x in any_vector)
     ##### check
     if value == 0:
         raise EM_ZERO_DIVISION
     ##### end check
-    return map(lambda x: x // value, any_vector)
+    return iter(x // value for x in any_vector)
 
 
 def vector_mod_vector(v1, v2):
@@ -1352,12 +1351,12 @@ def vector_mod_value(any_vector, value, reverse=False):
         if not all(any_vector):
             raise EM_ZERO_MOD
         ##### end check
-        return map(lambda x: value % x, any_vector)
+        return iter(value % x for x in any_vector)
     ##### check
     if value == 0:
         raise EM_ZERO_MOD
     ##### end check
-    return map(lambda x: x % value, any_vector)
+    return iter(x % value for x in any_vector)
 
 
 def vector_pow_vector(v1, v2, mod=None):
@@ -1404,8 +1403,8 @@ def vector_pow_value(any_vector, value, mod=None, reverse=False):
     [125, 25]
     """
     if reverse:
-        return map(lambda x: pow(value, x, mod=mod), any_vector)
-    return map(lambda x: pow(x, value, mod=mod), any_vector)
+        return iter(pow(value, x, mod=mod) for x in any_vector)
+    return iter(pow(x, value, mod=mod) for x in any_vector)
 
 
 def vector_divmod_vector(v1, v2):
@@ -1426,7 +1425,11 @@ def vector_divmod_vector(v1, v2):
     ...     print("Those Vectors Don't Have Same Length.")
     Those Vectors Don't Have Same Length.
     """
+    ##### check
     check_is_length_obj(len(v1), v2)
+    if not all(v2):
+        raise EM_ZERO_DIVISION
+    ##### end check
     return map(divmod, v1, v2)
 
 
@@ -1449,8 +1452,16 @@ def vector_divmod_value(any_vector, value, reverse=False):
     [(0, 5), (0, 5)]
     """
     if reverse:
-        return map(lambda x: divmod(value, x), any_vector)
-    return map(lambda x: divmod(x, value), any_vector)
+        ##### check
+        if not all(any_vector):
+            raise EM_ZERO_DIVISION
+        ##### end check
+        return iter(divmod(value, x) for x in any_vector)
+    ##### check
+    if value == 0:
+        raise EM_ZERO_DIVISION
+    ##### end check
+    return iter(divmod(x, value) for x in any_vector)
 
 
 ################# Compassion With Vector
@@ -1519,42 +1530,42 @@ def is_vector_lt_value(any_vector, value):
     """Return True if all value of vector are Less Than specific Number.
     Otherwise, Return False.
     """
-    return all(map(lambda x: x < value, any_vector))
+    return all(x < value for x in any_vector)
 
 
 def is_vector_le_value(any_vector, value):
     """Return True if all value of vector are Less Than Or Equal To a Number.
     Otherwise, Return False.
     """
-    return all(map(lambda x: x <= value, any_vector))
+    return all(x <= value for x in any_vector)
 
 
 def is_vector_eq_value(any_vector, value):
     """Return True if all value of vector are Equal To specific Number.
     Otherwise, Return False.
     """
-    return all(map(lambda x: x == value, any_vector))
+    return all(x == value for x in any_vector)
 
 
 def is_vector_ne_value(any_vector, value):
     """Return True if all value of vector are Not Equal To specific Number.
     Otherwise, Return False.
     """
-    return all(map(lambda x: x != value, any_vector))
+    return all(x != value for x in any_vector)
 
 
 def is_vector_gt_value(any_vector, value):
     """Return True if all value of vector are Greater Than specific Number.
     Otherwise, Return False.
     """
-    return all(map(lambda x: x > value, any_vector))
+    return all(x > value for x in any_vector)
 
 
 def is_vector_ge_value(any_vector, value):
     """Return True if all value of vector are Greater Than Or Equal To a Number.
     Otherwise, Return False.
     """
-    return all(map(lambda x: x >= value, any_vector))
+    return all(x >= value for x in any_vector)
 
 
 ################### Compassion With Zero
@@ -1562,42 +1573,42 @@ def is_vector_negative_not_zero(any_vector):
     """Return True if all value of vector are Less Than 0.
     Otherwise, Return False.
     """
-    return all(map(lambda x: x < 0, any_vector))
+    return all(x < 0 for x in any_vector)
 
 
 def is_vector_negative(any_vector):
     """Return True if all value of vector are Less Than Or Equal To 0.
     Otherwise, Return False.
     """
-    return all(map(lambda x: x <= 0, any_vector))
+    return all(x <= 0 for x in any_vector)
 
 
 def is_vector_eq_zero(any_vector):
     """Return True if All value of vector are Equal To 0.
     Otherwise, Return False.
     """
-    return all(map(lambda x: x == 0, any_vector))
+    return all(x == 0 for x in any_vector)
 
 
 def is_vector_ne_zero(any_vector):
     """Return True if All value of vector are NOT Equal To 0.
     Otherwise, Return False.
     """
-    return all(map(lambda x: x != 0, any_vector))
+    return all(x != 0 for x in any_vector)
 
 
 def is_vector_positive_not_zero(any_vector):
     """Return True if All value of vector are Greater Than 0.
     Otherwise, Return False.
     """
-    return all(map(lambda x: x > 0, any_vector))
+    return all(x > 0 for x in any_vector)
 
 
 def is_vector_positive(any_vector):
     """Return True if All value of vector are Greater Than Or Equal To 0.
     Otherwise, Return False.
     """
-    return all(map(lambda x: x >= 0, any_vector))
+    return all(x >= 0 for x in any_vector)
 
 
 ##################### Compassion isclose
@@ -1617,16 +1628,15 @@ def is_vector_close_value(any_vector, value, rel_tol=1e-09, abs_tol=0.0):
     """Return True if All value of vector are Close To specific Number.
     Otherwise, Return False.
     """
-    return all(
-        map(lambda x: isclose(x, value, rel_tol=rel_tol, abs_tol=abs_tol),
-            any_vector))
+    return all(isclose(x, value, rel_tol=rel_tol, abs_tol=abs_tol)
+               for x in any_vector)
 
 
 def is_vector_close_zero(any_vector, abs_tol=epsilon):
     """Return True if All value of vector are Close To 0.
     Otherwise, Return False.
     """
-    return all(map(lambda x: isclose(x, 0, abs_tol=abs_tol), any_vector))
+    return all(isclose(x, 0, abs_tol=abs_tol) for x in any_vector)
 
 
 ############################# Nan or Inf
@@ -1639,10 +1649,9 @@ def is_vector_nan_or_inf(any_vector, is_any=False):
     if ``is_any`` is False. Return True if All value in Vector is
     ``float("nan")`` Or ``float("inf")``. Otherwise, Return False.
     """
-    is_nan_or_inf = lambda x: math.isnan(x) or math.isinf(x)
     if is_any:
-        return any(map(is_nan_or_inf, any_vector))
-    return all(map(is_nan_or_inf, any_vector))
+        return any((math.isnan(x) or math.isinf(x)) for x in any_vector)
+    return all((math.isnan(x) or math.isinf(x)) for x in any_vector)
 
 
 is_vector_inf_or_nan = is_vector_nan_or_inf  # :D
@@ -1658,8 +1667,8 @@ def is_vector_nan(any_vector, is_any=False):
     ``float("nan")``. Otherwise, Return False.
     """
     if is_any:
-        return any(map(math.isnan, any_vector))
-    return all(map(math.isnan, any_vector))
+        return any(math.isnan(x) for x in any_vector)
+    return all(math.isnan(x) for x in any_vector)
 
 
 def is_vector_inf(any_vector, is_any=False):
@@ -1672,8 +1681,8 @@ def is_vector_inf(any_vector, is_any=False):
     ``float("inf")``. Otherwise, Return False.
     """
     if is_any:
-        return any(map(math.isinf, any_vector))
-    return all(map(math.isinf, any_vector))
+        return any(math.isinf(x) for x in any_vector)
+    return all(math.isinf(x) for x in any_vector)
 
 
 ######################## Math Operations
@@ -1705,7 +1714,7 @@ def dot_product_vectors(*any_vectors):
         for v in any_vectors:
             result *= v[index]
         return result
-    return sum(map(func_mul, range(length)))
+    return sum(func_mul(i) for i in range(length))
 
 
 def distance_vectors_sq(from_v1, to_v2):
@@ -1765,7 +1774,7 @@ def magnitude_vector_sq(any_vector):
     >>> print(round(result, 15))
     0.29
     """
-    return sum(map(lambda x: x ** 2, any_vector))
+    return sum(x ** 2 for x in any_vector)
 
 
 def magnitude_vector(any_vector):
@@ -1784,7 +1793,7 @@ def magnitude_vector(any_vector):
     >>> print(magnitude_vector(v3))
     0.0
     """
-    return sum(map(lambda x: x ** 2, any_vector)) ** 0.5
+    return sum(x ** 2 for x in any_vector) ** 0.5
 
 
 def vector_normalize(any_vector):
@@ -1810,14 +1819,14 @@ def vector_normalize(any_vector):
     [0, 0]
     """
     if any(any_vector):
-        magnitude = sum(map(lambda x: x ** 2, any_vector)) ** 0.5
-        return map(lambda x: x / magnitude, any_vector)
+        magnitude = sum(x ** 2 for x in any_vector) ** 0.5
+        return iter(x / magnitude for x in any_vector)
     return any_vector
 
 
 def is_vector_normalized(any_vector):
     """Return True if vector is normalized, Otherwise Return False."""
-    return isclose(sum(map(lambda x: x ** 2, any_vector)), 1)
+    return isclose(sum(x ** 2 for x in any_vector), 1)
 
 
 def vector_direction(from_v1, to_v2):
@@ -1892,7 +1901,7 @@ def vector_midpoint(v1, v2):
 
 def vector_clamp_values(any_vector, min_value, max_value):
     """Return Clamp of Vector."""
-    return map(lambda x: max(min_value, min(x, max_value)), any_vector)
+    return iter(max(min_value, min(x, max_value)) for x in any_vector)
 
 
 def vector_clamp_vectors(any_vector, min_vector, max_vector):
@@ -1908,31 +1917,31 @@ def vector_clamp_vectors(any_vector, min_vector, max_vector):
 
 def vector_round(any_vector, ndigits=None):
     """Return Round Vector."""
-    return map(lambda x: round(x, ndigits=ndigits), any_vector)
+    return iter(round(x, ndigits=ndigits) for x in any_vector)
 
 
 def vector_ceil(any_vector):
     """Return Ceiling of Vector."""
-    return map(math.ceil, any_vector)
+    return iter(math.ceil(x) for x in any_vector)
 
 
 def vector_floor(any_vector):
     """Return Floor of Vector."""
-    return map(math.floor, any_vector)
+    return iter(math.floor(x) for x in any_vector)
 
 def vector_trunc(any_vector):
     """Return Truncates of Vector."""
-    return map(math.trunc, any_vector)
+    return iter(math.trunc(x) for x in any_vector)
 
 
 def vector_negative(any_vector):
     """Return negative (changing sign) of Vector."""
-    return map(lambda x: -x, any_vector)
+    return iter(-x for x in any_vector)
 
 
 def vector_abs(any_vector):
     """Return absolute of Vector."""
-    return map(abs, any_vector)
+    return iter(abs(x) for x in any_vector)
 
 
 def vector_zero(n):
@@ -2130,7 +2139,7 @@ def angle_v3(v1, v2, center=None):
     cross_product = ((v1[1] * v2[2]) - (v1[2] * v2[1]),
                      (v1[2] * v2[0]) - (v1[0] * v2[2]),
                      (v1[0] * v2[1]) - (v1[1] * v2[0]))
-    return math.atan2(sum(map(lambda x: x ** 2, cross_product)) ** 0.5,
+    return math.atan2(sum(x ** 2 for x in cross_product) ** 0.5,
                       sum(map(lambda x1, x2: x1 * x2, v1, v2)))  # dot product
 
 
@@ -2596,7 +2605,7 @@ def matrix_getitem(any_matrix, index):
             else:  # second index are slice
                 return iter(any_matrix[index1][index2])
         ## index1 are slice
-        return map(lambda v: v[index2], any_matrix[index1])
+        return iter(v[index2] for v in any_matrix[index1])
     return iter(any_matrix[index])
 
 
@@ -2829,9 +2838,9 @@ def string_format_matrix(any_matrix, format_spec):
     [[  1,   2,   3],
      [  4,   5,   6]]
     """
-    func_format = lambda vector: "[%s]" % ", ".join(format(x, format_spec)
+    func_format_vec = lambda vector: "[%s]" % ", ".join(format(x, format_spec)
                                                     for x in vector)
-    return "[%s]" % ",\n ".join(func_format(row) for row in any_matrix)
+    return "[%s]" % ",\n ".join(func_format_vec(row) for row in any_matrix)
 
 
 def size_matrix(any_matrix):
@@ -2840,7 +2849,7 @@ def size_matrix(any_matrix):
     Warning: if Matrix is not valid. it will raise ValueError.
     """
     num_column = len(any_matrix[0])
-    if any(map(lambda v: num_column != len(v), any_matrix)):
+    if any(num_column != len(v) for v in any_matrix):
         raise ValueError("Not Valid Matrix.")
     return len(any_matrix), num_column
 
@@ -2868,10 +2877,9 @@ def matrix_add_matrices(*any_matrices):
     [[8, 10], [8, 1]]
     """
     num_rows, num_columns = len(any_matrices[0]), len(any_matrices[0][0])
-    func_add = lambda r, c: sum(map(lambda matrix: matrix[r][c], any_matrices))
-    return map(
-        lambda row: [func_add(row, column) for column in range(num_columns)],
-        range(num_rows))
+    return iter([sum(matrix[r][c] for matrix in any_matrices)
+                 for c in range(num_columns)]
+                for r in range(num_rows))
 
 
 def matrix_sub_matrices(*any_matrices):
@@ -2896,11 +2904,9 @@ def matrix_sub_matrices(*any_matrices):
     [[-2, 6], [0, 11]]
     """
     num_rows, num_columns = len(any_matrices[0]), len(any_matrices[0][0])
-    func_add = lambda r, c: sum(map(lambda matrix: matrix[r][c], any_matrices[1:]))
-    return map(
-        lambda row: [any_matrices[0][row][column] - func_add(row, column)
-                     for column in range(num_columns)],
-        range(num_rows))
+    return iter([any_matrices[0][r][c] - sum(mat[r][c] for mat in any_matrices[1:])
+                 for c in range(num_columns)]
+                for r in range(num_rows))
 
 
 def matrix_mul_matrix(matrix1, matrix2):
@@ -2923,12 +2929,11 @@ def matrix_mul_matrix(matrix1, matrix2):
     >>> print(list(matrix_mul_matrix(m3, m4)))
     [[4, 8, 12], [5, 10, 15], [6, 12, 18]]
     """
-    max_length = max(len(matrix1), len(matrix2[0]))
-    get_column = lambda index: [row[index] for row in matrix2]
+    range_max_len = range(max(len(matrix1), len(matrix2[0])))
     func_dot_product = lambda v1, v2: sum(map(lambda x1, x2: (x1 * x2), v1, v2))
-    return map(
-        lambda row: [func_dot_product(matrix1[row], get_column(column)) for
-                     column in range(max_length)], range(max_length))
+    return iter([func_dot_product(matrix1[r], [row[c] for row in matrix2])
+                 for c in range_max_len]
+                for r in range_max_len)
 
 
 def matrix_mul_vector(any_vector, any_matrix):
@@ -2947,10 +2952,9 @@ def matrix_mul_vector(any_vector, any_matrix):
     [32]
     """
     num_columns = len(any_matrix[0])
-    get_column = lambda index: [row[index] for row in any_matrix]
     func_dot_product = lambda v1, v2: sum(map(lambda x1, x2: (x1 * x2), v1, v2))
-    return map(lambda column: func_dot_product(any_vector, get_column(column)),
-               range(num_columns))
+    return iter(func_dot_product(any_vector, [row[c] for row in any_matrix])
+                for c in range(num_columns))
 
 
 def matrix_mul_value(value, any_matrix):
@@ -2965,7 +2969,7 @@ def matrix_mul_value(value, any_matrix):
     >>> print(list(matrix_mul_value(n1, m1)))
     [[10, 20, 30], [40, 50, 60]]
     """
-    return map(lambda row: [column * value for column in row], any_matrix)
+    return iter([column * value for column in row] for row in any_matrix)
 
 
 def matrix_truediv_matrix(any_matrix1, any_matrix2):
@@ -3043,13 +3047,13 @@ def determinant_matrix(any_matrix):
     """
     ## Info: https://rosettacode.org/wiki/Determinant_and_permanent#Python
     range_length = range(check_is_square_matrix(any_matrix))
-    result = 0
+    determinant = 0
     for i, sigma in enumerate(permutations(range_length)):
         s = 1
         for j in range_length:
             s *= any_matrix[j][sigma[j]]
-        result += pow(-1, i) * s
-    return result
+        determinant += pow(-1, i) * s
+    return determinant
 
 
 def minor_matrix(any_matrix, rows=None, columns=None):
@@ -3091,15 +3095,14 @@ def minor_matrix(any_matrix, rows=None, columns=None):
     else:
         sub_matrix = [[c for i, c in enumerate(row) if i != columns]
                       for row in lst_rows]
-    ## Determinant
     range_length = range(check_is_square_matrix(sub_matrix))
-    det = 0
+    determinant = 0
     for i, sigma in enumerate(permutations(range_length)):
         s = 1
         for j in range_length:
             s *= sub_matrix[j][sigma[j]]
-        det += pow(-1, i) * s
-    return det
+        determinant += pow(-1, i) * s
+    return determinant
 
 
 def cofactor_matrix(any_matrix, row, column):
@@ -3145,14 +3148,13 @@ def cofactor_matrix(any_matrix, row, column):
     sub_matrix = [[c for j, c in enumerate(r) if j != column]
                   for i, r in enumerate(any_matrix) if i != row]
     range_length = range(check_is_square_matrix(sub_matrix))
-    ## Determinant
-    det = 0
+    determinant = 0
     for i, sigma, in enumerate(permutations(range_length)):
         s = 1
         for j in range_length:
             s *= sub_matrix[j][sigma[j]]
-        det += pow(-1, i) * s
-    return pow(-1, row + column) * det
+        determinant += pow(-1, i) * s
+    return pow(-1, row + column) * determinant
 
 
 def matrix_cofactor(any_matrix):
@@ -3172,20 +3174,19 @@ def matrix_cofactor(any_matrix):
     >>> print(list(matrix_cofactor(mat2)))
     [[1.9, 9], [-2, 1]]
     """
-    range_length = range(check_is_square_matrix(any_matrix))
-    def cofactor(row, column):
+    range_len = range(check_is_square_matrix(any_matrix))
+    def func_cofactor(row, column):
         sub_matrix = [[c for j, c in enumerate(r) if j != column] for i, r in
                       enumerate(any_matrix) if i != row]
         range_sub = range(len(sub_matrix))
-        ## Determinant
-        det = 0
+        determinant = 0
         for i, sigma, in enumerate(permutations(range_sub)):
             s = 1
             for j in range_sub:
                 s *= sub_matrix[j][sigma[j]]
-            det += pow(-1, i) * s
-        return pow(-1, row + column) * det
-    return map(lambda r: [cofactor(r, c) for c in range_length], range_length)
+            determinant += pow(-1, i) * s
+        return pow(-1, row + column) * determinant
+    return iter([func_cofactor(r, c) for c in range_len] for r in range_len)
 
 
 def matrix_from_vector(vector, size):
@@ -3213,8 +3214,8 @@ def matrix_from_vector(vector, size):
     """
     num_rows, num_columns = size
     check_is_length_obj(num_rows * num_columns, vector)
-    return map(lambda i: vector[i:i + num_columns],
-               range(0, num_rows * num_columns, num_columns))
+    return iter(vector[i:i + num_columns]
+                for i in range(0, num_rows * num_columns, num_columns))
 
 
 def matrix_identity(n):
@@ -3261,20 +3262,19 @@ def matrix_adjugate(any_matrix):
     >>> print(list(matrix_adjugate(mat2)))
     [[-8, 18, -4], [-5, 12, -1], [4, -6, 2]]
     """
-    range_length = range(check_is_square_matrix(any_matrix))
-    def cofactor(row, column):
+    range_len = range(check_is_square_matrix(any_matrix))
+    def func_cofactor(row, column):
         sub_matrix = [[c for j, c in enumerate(r) if j != column] for i, r in
                       enumerate(any_matrix) if i != row]
         range_sub = range(len(sub_matrix))
-        ## Determinant
-        det = 0
+        determinant = 0
         for i, sigma, in enumerate(permutations(range_sub)):
             s = 1
             for j in range_sub:
                 s *= sub_matrix[j][sigma[j]]
-            det += pow(-1, i) * s
-        return pow(-1, row + column) * det
-    return map(lambda r: [cofactor(c, r) for c in range_length], range_length)
+            determinant += pow(-1, i) * s
+        return pow(-1, row + column) * determinant
+    return iter([func_cofactor(c, r) for c in range_len] for r in range_len)
 
 
 def matrix_transpose(any_matrix):
@@ -3294,13 +3294,13 @@ def matrix_transpose(any_matrix):
     """
     def func_t():
         """Return Generator of transposed Matrix."""
-        c = 0
+        i = 0
         while True:
-            item = [column for row in any_matrix for i, column in enumerate(row) if c==i]
+            item = [c for r in any_matrix for j, c in enumerate(r) if i == j]
             if not item:
                 break
             yield item
-            c+=1
+            i += 1
     return iter(func_t())
 
 
@@ -3312,25 +3312,24 @@ def matrix_inv(any_matrix):
     raise IndexError in case Matrix is NOT a Square Matrix NxN.
     """
     range_length = range(check_is_square_matrix(any_matrix))
-    ## Determinant
-    det = 0
+    determinant = 0
     for i, sigma in enumerate(permutations(range_length)):
         s = 1
         for j in range_length:
             s *= any_matrix[j][sigma[j]]
-        det += pow(-1, i) * s
+        determinant += pow(-1, i) * s
     ##### check
-    if det == 0:
+    if not determinant:
         raise ValueError("Matrix is singular (determinant=0) no inverse exist.")
     ##### end check
-    return map(lambda row: [(column / det) for column in row],
-               matrix_adjugate(any_matrix))
+    return iter([(column / determinant) for column in row]
+                for row in matrix_adjugate(any_matrix))
 
 
 def matrix_clamp_values(any_matrix, min_value, max_value):
     """Return Clamp of Matrix."""
-    return map(lambda row: [max(min_value, min(c, max_value)) for c in row],
-               any_matrix)
+    return iter([max(min_value, min(c, max_value)) for c in r]
+                for r in any_matrix)
 
 
 def matrix_clamp_vectors(any_matrix, min_vector, max_vector):
@@ -3342,9 +3341,9 @@ def matrix_clamp_vectors(any_matrix, min_vector, max_vector):
     length = len(any_matrix[0])
     check_is_length_obj(length, min_vector)
     check_is_length_obj(length, max_vector)
-    func_clamp = lambda n, min_n, max_n: max(min_n, min(n, max_n))
-    return map(lambda row: list(map(func_clamp, row, min_vector, max_vector)),
-               any_matrix)
+    func_clamp = lambda c, min_c, max_c: max(min_c, min(c, max_c))
+    return iter(list(map(func_clamp, row, min_vector, max_vector))
+               for row in any_matrix)
 
 
 def matrix_clamp_matrices(any_matrix, min_matrix, max_matrix):
@@ -3355,10 +3354,9 @@ def matrix_clamp_matrices(any_matrix, min_matrix, max_matrix):
     size_mat = (len(any_matrix), len(any_matrix[0]))
     check_is_size_matrix(size_mat, min_matrix)
     check_is_size_matrix(size_mat, max_matrix)
-    func_clamp = lambda n, min_n, max_n: max(min_n, min(n, max_n))
-    return map(lambda row, min_row, max_row: list(map(func_clamp, row, min_row,
-                                                      max_row)),
-               any_matrix, min_matrix, max_matrix)
+    func_clamp = lambda r, min_r, max_r: list(
+        map(lambda c, min_c, max_c: max(min_c, min(c, max_c)), r, min_r, max_r))
+    return map(func_clamp, any_matrix, min_matrix, max_matrix)
 
 
 def submatrix(any_matrix, rows=None, columns=None):
@@ -3382,38 +3380,36 @@ def submatrix(any_matrix, rows=None, columns=None):
     [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]]
     """
     if rows is None:
-        lst_rows = any_matrix[:]
+        lst_rows = [r for r in any_matrix]
     elif isinstance(rows, slice):
         lst_rows = [r for r in any_matrix if r not in any_matrix[rows]]
     else:
         lst_rows = [r for i, r in enumerate(any_matrix) if i != rows]
     if columns is None:
-        return map(lambda row: [c for c in row], lst_rows)
+        return iter([c for c in row] for row in lst_rows)
     elif isinstance(columns, slice):
-        return map(lambda row: [c for c in row if c not in row[columns]],
-                   lst_rows)
-    return map(lambda row: [c for i, c in enumerate(row) if i != columns],
-               lst_rows)
+        return iter([c for c in row if c not in row[columns]] for row in lst_rows)
+    return iter([c for i, c in enumerate(row) if i != columns] for row in lst_rows)
 
 
 def matrix_round(any_matrix, ndigits=None):
     """Return Round Matrix."""
-    return map(lambda row: [round(c, ndigits=ndigits) for c in row], any_matrix)
+    return iter([round(c, ndigits=ndigits) for c in row] for row in any_matrix)
 
 
 def matrix_ceil(any_matrix):
     """Return Ceil of Matrix."""
-    return map(lambda row: [math.ceil(c) for c in row], any_matrix)
+    return iter([math.ceil(c) for c in row] for row in any_matrix)
 
 
 def matrix_floor(any_matrix):
     """Return Floor of Matrix."""
-    return map(lambda row: [math.floor(c) for c in row], any_matrix)
+    return iter([math.floor(c) for c in row] for row in any_matrix)
 
 
 def matrix_trunc(any_matrix):
     """Return Truncates Matrix."""
-    return map(lambda row: [math.trunc(c) for c in row], any_matrix)
+    return iter([math.trunc(c) for c in row] for row in any_matrix)
 
 
 def matrix_negative(any_matrix):
@@ -3430,7 +3426,7 @@ def matrix_negative(any_matrix):
     >>> print(list(matrix_negative(m2)))
     [[-2, 1, -4], [0, -13, 1]]
     """
-    return map(lambda row: [-column for column in row], any_matrix)
+    return iter([-column for column in row] for row in any_matrix)
 
 
 def matrix_abs(any_matrix):
@@ -3445,13 +3441,16 @@ def matrix_abs(any_matrix):
     >>> print(list(matrix_abs(m2)))
     [[2, 1, 4], [0, 13, 1]]
     """
-    return map(lambda row: [abs(column) for column in row], any_matrix)
+    return iter([abs(column) for column in row] for row in any_matrix)
 
 
 def matrix_zero(size):
     """Return Matrix full of 0 of giving size (Row x Columns)."""
-    num_row, num_column = size
-    return map(lambda _: [0]*num_column, range(num_row))
+    def func_zero(num_times):
+        while num_times <= 0:
+            yield [0] * size[1]  # number column
+            num_times -= 1
+    return iter(func_zero(size[0]))  # number row
 
 
 ############################ Matrix (2x2) Functions ############################
@@ -3632,18 +3631,18 @@ def matrix_4x4_look_at(eye, target, up, transpose=False):
 
     Note: if ``transpose`` is True, Return transpose of OpenGL standards.
     """
-    cross_product = lambda v1, v2: [(v1[1] * v2[2]) - (v1[2] * v2[1]),
+    func_cross_product = lambda v1, v2: [(v1[1] * v2[2]) - (v1[2] * v2[1]),
                                     (v1[2] * v2[0]) - (v1[0] * v2[2]),
                                     (v1[0] * v2[1]) - (v1[1] * v2[0])]
-    def normalize(any_vector):
+    def func_normalize(any_vector):
         if any(any_vector):
-            magnitude = sum(map(lambda x: x ** 2, any_vector)) ** 0.5
+            magnitude = sum(x ** 2 for x in any_vector) ** 0.5
             return [x / magnitude for x in any_vector]
         return any_vector
 
-    forward = normalize([eye[i] - target[i] for i in range(3)])
-    side = normalize(cross_product(up, forward))
-    up = normalize(cross_product(forward, side))
+    forward = func_normalize([eye[i] - target[i] for i in range(3)])
+    side = func_normalize(func_cross_product(up, forward))
+    up = func_normalize(func_cross_product(forward, side))
     ## dot product with eye
     side_eye = sum(map(lambda x1, x2: -x1 * x2, side, eye))
     up_eye = sum(map(lambda x1, x2: -x1 * x2, up, eye))
@@ -3809,13 +3808,13 @@ def is_collision_line_line_2d(start_line1, end_line1, start_line2, end_line2):
     Otherwise, Return False.
     """
     ## Info: https://www.jeffreythompson.org/collision-detection/line-line
-    get_cross_product = lambda v1, v2: (v1[0] * v2[1]) - (v1[1] * v2[0])
+    func_cross_product = lambda v1, v2: (v1[0] * v2[1]) - (v1[1] * v2[0])
     line_v1 = [end_line1[i] - start_line1[i] for i in range(2)]
     line_v2 = [end_line2[i] - start_line2[i] for i in range(2)]
     line_v3 = [start_line2[i] - start_line1[i] for i in range(2)]
-    c = get_cross_product(line_v1, line_v2)
-    a = get_cross_product(line_v3, line_v2)
-    b = get_cross_product(line_v3, line_v1)
+    c = func_cross_product(line_v1, line_v2)
+    a = func_cross_product(line_v3, line_v2)
+    b = func_cross_product(line_v3, line_v1)
     if c >= 0:  # avoid division using math :D
         return (0 <= a <= c) and (0 <= b <= c)
     return (0 >= a >= c) and (0 >= b >= c)
@@ -3894,13 +3893,13 @@ def is_collision_line_rect_2d(start_line, end_line, rect_topleft, rect_width,
                                    (rect_topright, rect_bottomright),
                                    (rect_bottomright, rect_bottomleft),
                                    (rect_bottomleft, rect_topleft)]:
-        get_cross_product = lambda v1, v2: (v1[0] * v2[1]) - (v1[1] * v2[0])
+        func_cross_product = lambda v1, v2: (v1[0] * v2[1]) - (v1[1] * v2[0])
         line_v1 = [end_line[i] - start_line[i] for i in range(2)]
         line_v2 = [end_line2[i] - start_line2[i] for i in range(2)]
         line_v3 = [start_line2[i] - start_line[i] for i in range(2)]
-        c = get_cross_product(line_v1, line_v2)
-        a = get_cross_product(line_v3, line_v2)
-        b = get_cross_product(line_v3, line_v1)
+        c = func_cross_product(line_v1, line_v2)
+        a = func_cross_product(line_v3, line_v2)
+        b = func_cross_product(line_v3, line_v1)
         if c >= 0:  # avoid division
             if (0 <= a <= c) and (0 <= b <= c):
                 return True
@@ -3947,10 +3946,10 @@ def is_collision_point_triangle_2d(point, p1_triangle, p2_triangle,
     point_v1 = [p1_triangle[i] - point[i] for i in range(2)]
     point_v2 = [p2_triangle[i] - point[i] for i in range(2)]
     point_v3 = [p3_triangle[i] - point[i] for i in range(2)]
-    get_cross_product = lambda v1, v2: (v1[0] * v2[1]) - (v1[1] * v2[0])
-    area1 = get_cross_product(point_v1, point_v2)
-    area2 = get_cross_product(point_v2, point_v3)
-    area3 = get_cross_product(point_v3, point_v1)
+    func_cross_product = lambda v1, v2: (v1[0] * v2[1]) - (v1[1] * v2[0])
+    area1 = func_cross_product(point_v1, point_v2)
+    area2 = func_cross_product(point_v2, point_v3)
+    area3 = func_cross_product(point_v3, point_v1)
     return area1 <= 0 and area2 <= 0 and area3 <= 0
 
 
@@ -3964,19 +3963,19 @@ def is_collision_line_triangle_2d(start_line, end_line, p1_triangle,
     point_v2 = [p2_triangle[i] - start_line[i] for i in range(2)]
     point_v3 = [p3_triangle[i] - start_line[i] for i in range(2)]
     ## check if any point of triangle is in other side of line
-    get_cross_product = lambda v1, v2: (v1[0] * v2[1]) - (v1[1] * v2[0])
-    s1 = get_cross_product(point_v1, line_v)
-    s2 = get_cross_product(point_v2, line_v)
-    s3 = get_cross_product(point_v3, line_v)
+    func_cross_product = lambda v1, v2: (v1[0] * v2[1]) - (v1[1] * v2[0])
+    s1 = func_cross_product(point_v1, line_v)
+    s2 = func_cross_product(point_v2, line_v)
+    s3 = func_cross_product(point_v3, line_v)
     ## see which point of triangle is in other direction of line
     # to skip check if all point of triangle are in one side of line
     # because it's impossible triangle to collide with line in this case
     if (s1 > 0 and s2 > 0 and s3 > 0) or (s1 < 0 and s2 < 0 and s3 < 0):
         return False
     ## check one point of line if it's inside of triangle
-    area1 = get_cross_product(point_v1, point_v2)
-    area2 = get_cross_product(point_v2, point_v3)
-    area3 = get_cross_product(point_v3, point_v1)
+    area1 = func_cross_product(point_v1, point_v2)
+    area2 = func_cross_product(point_v2, point_v3)
+    area3 = func_cross_product(point_v3, point_v1)
     if ((area1 <= 0 and area2 <= 0 and area3 <= 0) or (
             area1 >= 0 and area2 >= 0 and area3 >= 0)):
         return True
@@ -3986,31 +3985,31 @@ def is_collision_line_triangle_2d(start_line, end_line, p1_triangle,
     if ((s1 <= 0 <= s2 and s3 >= 0) or (
             s1 >= 0 >= s2 and s3 <= 0)):  # p1_triangle
         t1_v = [p2_triangle[i] - p1_triangle[i] for i in range(2)]
-        a1 = get_cross_product(point_v1, t1_v)
+        a1 = func_cross_product(point_v1, t1_v)
         t2_v = [p3_triangle[i] - p1_triangle[i] for i in range(2)]
-        a2 = get_cross_product(point_v1, t2_v)
+        a2 = func_cross_product(point_v1, t2_v)
         b = s1
     elif ((s1 >= 0 >= s2 and s3 >= 0) or (
             s1 <= 0 <= s2 and s3 <= 0)):  # p2_triangle
         t1_v = [p1_triangle[i] - p2_triangle[i] for i in range(2)]
-        a1 = get_cross_product(point_v2, t1_v)
+        a1 = func_cross_product(point_v2, t1_v)
         t2_v = [p3_triangle[i] - p2_triangle[i] for i in range(2)]
-        a2 = get_cross_product(point_v2, t2_v)
+        a2 = func_cross_product(point_v2, t2_v)
         b = s2
     else:  # p3_triangle
         t1_v = [p1_triangle[i] - p3_triangle[i] for i in range(2)]
-        a1 = get_cross_product(point_v3, t1_v)
+        a1 = func_cross_product(point_v3, t1_v)
         t2_v = [p2_triangle[i] - p3_triangle[i] for i in range(2)]
-        a2 = get_cross_product(point_v3, t2_v)
+        a2 = func_cross_product(point_v3, t2_v)
         b = s3
     ## First line of triangle
-    c1 = get_cross_product(line_v, t1_v)
+    c1 = func_cross_product(line_v, t1_v)
     if c1 >= 0:  # avoid division
         is_collide1 = (0 <= a1 <= c1) and (0 <= b <= c1)
     else:
         is_collide1 = (0 >= a1 >= c1) and (0 >= b >= c1)
     ## Second line of triangle
-    c2 = get_cross_product(line_v, t2_v)
+    c2 = func_cross_product(line_v, t2_v)
     if c2 >= 0:  # avoid division
         is_collide2 = (0 <= a2 <= c2) and (0 <= b <= c2)
     else:
@@ -4026,10 +4025,10 @@ def is_collision_circle_triangle_2d(circle_center, radius, p1_triangle,
     point_v1 = [p1_triangle[i] - circle_center[i] for i in range(2)]
     point_v2 = [p2_triangle[i] - circle_center[i] for i in range(2)]
     point_v3 = [p3_triangle[i] - circle_center[i] for i in range(2)]
-    get_cross_product = lambda v1, v2: (v1[0] * v2[1]) - (v1[1] * v2[0])
-    area1 = get_cross_product(point_v1, point_v2)
-    area2 = get_cross_product(point_v2, point_v3)
-    area3 = get_cross_product(point_v3, point_v1)
+    func_cross_product = lambda v1, v2: (v1[0] * v2[1]) - (v1[1] * v2[0])
+    area1 = func_cross_product(point_v1, point_v2)
+    area2 = func_cross_product(point_v2, point_v3)
+    area3 = func_cross_product(point_v3, point_v1)
     ## First check if circle inside triangle
     if area1 <= 0 and area2 <= 0 and area3 <= 0:
         return True
@@ -4038,11 +4037,10 @@ def is_collision_circle_triangle_2d(circle_center, radius, p1_triangle,
                          (p3_triangle, p1_triangle)]
     for start_line, end_line in lines_of_triangle:
         line_v = [end_line[i] - start_line[i] for i in range(2)]
-        magnitude_sq = sum(map(lambda x: x ** 2, line_v))
+        magnitude_sq = sum(x ** 2 for x in line_v)
         if magnitude_sq:
             point_v = [circle_center[i] - start_line[i] for i in range(2)]
-            func_mul = lambda x1, x2: x1 * x2
-            t = sum(map(func_mul, line_v, point_v)) / magnitude_sq
+            t = sum(map(lambda x1, x2: x1 * x2, line_v, point_v)) / magnitude_sq
             t = max(0, min(1, t))
             closest_point = [start_line[i] + (t * line_v[i]) for i in range(2)]
         else:  # it's point not line
