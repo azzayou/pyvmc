@@ -29,7 +29,7 @@ import math  # for: cos, acos, sin, asin, tan, atan2, copysign, isinf, isnan,
 # ceil, floor, trunc
 
 
-try:
+try:  # use __import__ for avoid warning from type checkers and IDEs
     collections_module = __import__("collections.abc").abc
 except ImportError:  # fall back to Python 2
     collections_module = __import__("collections")
