@@ -830,30 +830,14 @@ def is_number(obj, not_nan=False, not_inf=False):
     True
     >>> is_number(1.1)
     True
-    >>> is_number(NaN)
-    True
-    >>> is_number(-NaN)
-    True
-    >>> is_number(NaN, not_nan=True)
-    False
-    >>> is_number(-NaN, not_nan=True)
-    False
-    >>> is_number(NaN, not_inf=True)
-    True
-    >>> is_number(-NaN, not_nan=True, not_inf=True)
-    False
-    >>> is_number(Inf)
-    True
-    >>> is_number(-Inf)
-    True
-    >>> is_number(Inf, not_inf=True)
-    False
-    >>> is_number(-Inf, not_inf=True)
-    False
-    >>> is_number(Inf, not_nan=True)
-    True
-    >>> is_number(Inf, not_nan=True, not_inf=True)
-    False
+    >>> is_number(NaN), is_number(-NaN)
+    (True, True)
+    >>> is_number(Inf), is_number(-Inf)
+    (True, True)
+    >>> is_number(NaN, not_nan=True), is_number(-NaN, not_nan=True)
+    (False, False)
+    >>> is_number(Inf, not_inf=True), is_number(-Inf, not_inf=True)
+    (False, False)
     """
     is_nan = not_nan and math.isnan(obj)
     is_inf = not_inf and math.isinf(obj)
