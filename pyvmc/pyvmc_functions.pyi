@@ -9,7 +9,7 @@ from types import FunctionType
 
 Sequence = Sequence  # this because are imported in `.py`
 Iterable = Iterable  # this because are imported in `.py`
-######################################## TypeAlias
+############################## TypeAlias
 _Numbers = Union[float, int]
 _AnyIndex = Union[slice, int]
 _AnyOrSequence = Union[Any, Sequence[Any]]
@@ -48,7 +48,7 @@ _AnyMatrix = Sequence[Sequence[_Numbers]]
 _AnyMatrix_3x3 = Union[_AnyMatrix, Sequence[_Tuple3Numbers]]
 _AnyMatrix_4x4 = Union[_AnyMatrix, Sequence[_Tuple4Numbers]]
 
-######################################## GenericType
+############################ GenericType
 _T = TypeVar("_T")
 _T_co = TypeVar("_T_co", covariant=True)
 _T_contra = TypeVar("_T_contra", contravariant=True)
@@ -87,6 +87,17 @@ epsilon: Final[float]
 inf: Final[float]
 nan: Final[float]
 
+## `EM` / `em` stand for ``Error Message``
+EM_UNSUPPORTED_EULER_ORDER: Final[str]
+EM_NOT_TUPLE_INDEX: Final[str]
+EM_WRONG_SIZE_MATRIX: Final[str]
+EM_WRONG_LENGTH_OBJ: Final[str]
+EM_NOT_SQUARE_MATRIX: Final[str]
+EM_NOT_SAME_LENGTH: Final[str]
+EM_ZERO_DIVISION: Final[str]
+EM_ZERO_MOD: Final[str]
+# EM_ZERO_POW_ZERO: Final[str]  # not used
+
 
 ############################### Check Functions ################################
 def check_is_order_euler_supported(order: str) -> str: ...
@@ -99,16 +110,11 @@ def check_is_size_matrix(expected_size: _2Int, any_matrix: _AnyMatrix
                          ) -> Tuple[int, int]: ...
 
 
-def check_is_length_obj(expected_length: int, *sized_obj: Sized) -> int: ...
+def check_is_length_obj(expected_length: int, sized_obj: Sized,
+                        *sized_objects: Sized) -> int: ...
 
 
 def check_is_square_matrix(any_matrix: _AnyMatrix) -> int: ...
-
-
-## `EM` / `em` stand for ``Error Message``
-EM_ZERO_DIVISION: Final[ZeroDivisionError]
-EM_ZERO_MOD: Final[ZeroDivisionError]
-# EM_ZERO_POW_ZERO: Final[ZeroDivisionError]  # not used
 
 
 ############################ Backwork Compatibility ############################
@@ -240,7 +246,8 @@ def is_matrix(obj: Any, specific_rows: Optional[int] = None,
 
 
 ############################### Vector Functions ###############################
-def vector_add_vectors(*any_vectors: _AnyVector) -> _IteratorNumbers: ...
+def vector_add_vectors(any_vector: _AnyVector, *more_vectors: _AnyVector
+                       ) -> _IteratorNumbers: ...
 
 
 def vector_add_values(any_vector: _IterableNumbers,
@@ -248,7 +255,8 @@ def vector_add_values(any_vector: _IterableNumbers,
                       ) -> _IteratorNumbers: ...
 
 
-def vector_sub_vectors(*any_vectors: _AnyVector) -> _IteratorNumbers: ...
+def vector_sub_vectors(any_vector: _AnyVector, *more_vectors: _AnyVector
+                       ) -> _IteratorNumbers: ...
 
 
 def vector_sub_values(any_vector: _IterableNumbers,
@@ -256,7 +264,8 @@ def vector_sub_values(any_vector: _IterableNumbers,
                       reverse: bool = False) -> _IteratorNumbers: ...
 
 
-def vector_mul_vectors(*any_vectors: _AnyVector) -> _IteratorNumbers: ...
+def vector_mul_vectors(any_vector: _AnyVector, *more_vectors: _AnyVector
+                       ) -> _IteratorNumbers: ...
 
 
 def vector_mul_values(any_vector: _IterableNumbers,

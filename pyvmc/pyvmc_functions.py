@@ -52,6 +52,19 @@ epsilon = 1e-15
 inf = float('inf')
 nan = float('nan')
 
+## `EM` / `em` stand for ``Error Message``
+EM_UNSUPPORTED_EULER_ORDER = (
+    ("Support Tait–Bryan Angles Only like one of %s," % str(EulerAnglesOrders))
+    + " But Not %s")
+EM_NOT_TUPLE_INDEX = "Expect tuple of 2 index (integers or/and slices), got: %s"
+EM_WRONG_SIZE_MATRIX = "Expect size of matrix be (%ix%i)."
+EM_WRONG_LENGTH_OBJ = "Expect length of object be %i."
+EM_NOT_SQUARE_MATRIX = "Expect square of matrix NxN."
+EM_NOT_SAME_LENGTH = "Expect all object has same length."
+EM_ZERO_DIVISION = "Division By Zero."
+EM_ZERO_MOD = "Modulo By Zero."
+# EM_ZERO_POW_ZERO = "Undefined Zero Power of Zero"  # not used
+
 
 ############################### Check Functions ################################
 def check_is_order_euler_supported(order):
@@ -59,8 +72,7 @@ def check_is_order_euler_supported(order):
     Otherwise, Raise ValueError.
     """
     if order not in EulerAnglesOrders:
-        raise ValueError("Support Tait–Bryan Angles Only like one of %s,"
-                         " But Not %s." % (str(EulerAnglesOrders), order))
+        raise ValueError(EM_UNSUPPORTED_EULER_ORDER % order)
     return order
 
 
@@ -69,8 +81,7 @@ def check_is_tuple_index(index):
     Otherwise, Raise IndexError.
     """
     if any(not isinstance(x, AnyIndex_Tuple) for x in index) or len(index) != 2:
-        raise IndexError("Expect tuple of 2 index (integers or/and slices),"
-                         " got: %s" % str(index))
+        raise IndexError(EM_NOT_TUPLE_INDEX % str(index))
     return index
 
 
@@ -80,37 +91,30 @@ def check_is_size_matrix(expected_size, any_matrix):
     """
     num_r, num_c = expected_size
     if any(num_c != len(r) for r in any_matrix) or len(any_matrix) != num_r:
-        raise IndexError("Expect size of matrix be (%ix%i)." % (num_r, num_c))
+        raise IndexError(EM_WRONG_SIZE_MATRIX % (num_r, num_c))
     return num_r, num_c
 
 
-def check_is_length_obj(expected_length, *sized_obj):
+def check_is_length_obj(expected_length, sized_obj, *sized_objects):
     """Check if all object has same length as expected. if it is Return length.
     Otherwise, Raise IndexError.
-
-    Warning: if argument `sized_obj` is empty. raise ValueError.
     """
-    if not sized_obj:
-        raise ValueError("Expect at least one argument.")
-    if any(len(obj) != expected_length for obj in sized_obj):
-        raise IndexError("Expect length to be %i." % expected_length)
+    if expected_length != len(sized_obj):
+        raise IndexError(EM_WRONG_LENGTH_OBJ % expected_length)
+    if sized_objects:
+        if any(expected_length != len(obj) for obj in sized_objects):
+            raise IndexError(EM_WRONG_LENGTH_OBJ % expected_length)
     return expected_length
 
 
 def check_is_square_matrix(any_matrix):
-    """Check if Matrix is Square Size. if it is Return number of row/column.
+    """Check if Matrix is Square Matrix. if it is Return number of row/column.
     Otherwise, Raise IndexError.
     """
     num_row = len(any_matrix)
     if any(num_row != len(row) for row in any_matrix):
-        raise IndexError("Expect square of matrix NxN.")
+        raise IndexError(EM_NOT_SQUARE_MATRIX)
     return num_row
-
-
-## `EM` / `em` stand for ``Error Message``
-EM_ZERO_DIVISION = ZeroDivisionError("Division By Zero")
-EM_ZERO_MOD = ZeroDivisionError("Modulo By Zero")
-# EM_ZERO_POW_ZERO = ZeroDivisionError("Undefined Zero Power of Zero")# not used
 
 
 ############################ Backwork Compatibility ############################
@@ -1005,10 +1009,8 @@ def is_matrix(obj, specific_rows=None, specific_columns=None):
 
 
 ############################### Vector Functions ###############################
-def vector_add_vectors(*any_vectors):
+def vector_add_vectors(any_vector, *more_vectors):
     """Addition between Vectors (Must have same length).
-
-    Warning: if no argument is giving. it will raise ValueError.
 
     Warning: in case vector doesn't have same length. it will raise IndexError.
 
@@ -1028,12 +1030,10 @@ def vector_add_vectors(*any_vectors):
     ...     print("Those Vectors Don't Have Same Length >:C")
     Those Vectors Don't Have Same Length >:C
     """
-    ##### check
-    if not any_vectors:
-        raise ValueError("Expect at least on argument. got Nothing.")
-    length = check_is_length_obj(len(any_vectors[0]), *any_vectors[1:])
-    ##### check
-    return iter(sum(v[i] for v in any_vectors) for i in range(length))
+    length = check_is_length_obj(len(any_vector), any_vector, *more_vectors)
+    if more_vectors:
+        return iter(any_vector[i] + sum(v[i] for v in more_vectors) for i in range(length))
+    return iter(any_vector)
 
 
 def vector_add_values(any_vector, values):
@@ -1055,10 +1055,8 @@ def vector_add_values(any_vector, values):
     return iter(x + values for x in any_vector)
 
 
-def vector_sub_vectors(*any_vectors):
+def vector_sub_vectors(any_vector, *more_vectors):
     """Subtract between Vectors (Must have same length).
-
-    Warning: if no argument is giving. it will raise ValueError.
 
     Warning: in case vector doesn't have same length. it will raise IndexError.
 
@@ -1078,13 +1076,10 @@ def vector_sub_vectors(*any_vectors):
     ...     print("Those Vectors Don't Have Same Length.")
     Those Vectors Don't Have Same Length.
     """
-    ##### check
-    if not any_vectors:
-        raise ValueError("Expect at least on argument. got Nothing.")
-    length = check_is_length_obj(len(any_vectors[0]), *any_vectors[1:])
-    ##### check
-    return iter(any_vectors[0][i] - sum(v[i] for v in any_vectors[1:])
-                for i in range(length))
+    length = check_is_length_obj(len(any_vector), any_vector, *more_vectors)
+    if more_vectors:
+        return iter(any_vector[i] - sum(v[i] for v in more_vectors) for i in range(length))
+    return iter(any_vector)
 
 
 def vector_sub_values(any_vector, values, reverse=False):
@@ -1121,10 +1116,8 @@ def vector_sub_values(any_vector, values, reverse=False):
     return iter(x - values for x in any_vector)
 
 
-def vector_mul_vectors(*any_vectors):
+def vector_mul_vectors(any_vector, *more_vectors):
     """Multiplication between Vectors (Must have same length).
-
-    Warning: if no argument is giving. it will raise ValueError.
 
     Warning: in case vector doesn't have same length. it will raise IndexError.
 
@@ -1144,17 +1137,15 @@ def vector_mul_vectors(*any_vectors):
     ...     print("Those Vectors Don't Have Same Length.")
     Those Vectors Don't Have Same Length.
     """
-    ##### check
-    if not any_vectors:
-        raise ValueError("Expect at least on argument. got Nothing.")
-    length = check_is_length_obj(len(any_vectors[0]), *any_vectors[1:])
-    ##### check
-    def func_mul(index):
-        result = 1
-        for v in any_vectors:
-            result *= v[index]
-        return result
-    return iter(func_mul(i) for i in range(length))
+    length = check_is_length_obj(len(any_vector), any_vector, *more_vectors)
+    if more_vectors:
+        def func_mul(index):
+            result = 1
+            for v in more_vectors:
+                result *= v[index]
+            return result
+        return iter(any_vector[i] * func_mul(i) for i in range(length))
+    return iter(any_vector)
 
 
 def vector_mul_values(any_vector, values):
@@ -1207,7 +1198,7 @@ def vector_truediv_vector(v1, v2):
     ##### check
     check_is_length_obj(len(v1), v2)
     if not all(v2):
-        raise EM_ZERO_DIVISION
+        raise ZeroDivisionError(EM_ZERO_DIVISION)
     ##### end check
     return map(lambda x1, x2: x1 / x2, v1, v2)
 
@@ -1232,12 +1223,12 @@ def vector_truediv_value(any_vector, value, reverse=False):
     if reverse:
         ##### check
         if not all(any_vector):
-            raise EM_ZERO_DIVISION
+            raise ZeroDivisionError(EM_ZERO_DIVISION)
         ##### end check
         return iter(value / x for x in any_vector)
     ##### check
     if value == 0:
-        raise EM_ZERO_DIVISION
+        raise ZeroDivisionError(EM_ZERO_DIVISION)
     ##### end check
     return iter(x / value for x in any_vector)
 
@@ -1270,7 +1261,7 @@ def vector_floordiv_vector(v1, v2):
     ##### check
     check_is_length_obj(len(v1), v2)
     if not all(v2):
-        raise EM_ZERO_DIVISION
+        raise ZeroDivisionError(EM_ZERO_DIVISION)
     ##### end check
     return map(lambda x1, x2: x1 // x2, v1, v2)
 
@@ -1295,12 +1286,12 @@ def vector_floordiv_value(any_vector, value, reverse=False):
     if reverse:
         ##### check
         if not all(any_vector):
-            raise EM_ZERO_DIVISION
+            raise ZeroDivisionError(EM_ZERO_DIVISION)
         ##### end check
         return iter(value // x for x in any_vector)
     ##### check
     if value == 0:
-        raise EM_ZERO_DIVISION
+        raise ZeroDivisionError(EM_ZERO_DIVISION)
     ##### end check
     return iter(x // value for x in any_vector)
 
@@ -1331,7 +1322,7 @@ def vector_mod_vector(v1, v2):
     ##### check
     check_is_length_obj(len(v1), v2)
     if not all(v2):
-        raise EM_ZERO_MOD
+        raise ZeroDivisionError(EM_ZERO_MOD)
     ##### end check
     return map(lambda x1, x2: x1 % x2, v1, v2)
 
@@ -1356,12 +1347,12 @@ def vector_mod_value(any_vector, value, reverse=False):
     if reverse:
         ##### check
         if not all(any_vector):
-            raise EM_ZERO_MOD
+            raise ZeroDivisionError(EM_ZERO_MOD)
         ##### end check
         return iter(value % x for x in any_vector)
     ##### check
     if value == 0:
-        raise EM_ZERO_MOD
+        raise ZeroDivisionError(EM_ZERO_MOD)
     ##### end check
     return iter(x % value for x in any_vector)
 
@@ -1435,7 +1426,7 @@ def vector_divmod_vector(v1, v2):
     ##### check
     check_is_length_obj(len(v1), v2)
     if not all(v2):
-        raise EM_ZERO_DIVISION
+        raise ZeroDivisionError(EM_ZERO_DIVISION)
     ##### end check
     return map(divmod, v1, v2)
 
@@ -1461,12 +1452,12 @@ def vector_divmod_value(any_vector, value, reverse=False):
     if reverse:
         ##### check
         if not all(any_vector):
-            raise EM_ZERO_DIVISION
+            raise ZeroDivisionError(EM_ZERO_DIVISION)
         ##### end check
         return iter(divmod(value, x) for x in any_vector)
     ##### check
     if value == 0:
-        raise EM_ZERO_DIVISION
+        raise ZeroDivisionError(EM_ZERO_DIVISION)
     ##### end check
     return iter(divmod(x, value) for x in any_vector)
 
@@ -1476,60 +1467,120 @@ def is_vector_lt_vector(v1, v2):
     """Return True if All values in First Vector are Less Than Second Vector,
     Otherwise False.
 
-    Warning: in case vector doesn't have same length. it will raise IndexError.
+    Warning: in case vector doesn't have same length. it will raise ValueError.
     """
-    check_is_length_obj(len(v1), v2)
-    return all(map(lambda x1, x2: x1 < x2, v1, v2))
+    def func_lt():
+        iter_v1, iter_v2 = iter(v1), iter(v2)
+        while True:
+            x1, x2 = next(iter_v1, None), next(iter_v2, None)
+            ##### check
+            if (x1 is None) and (x2 is None):
+                break
+            elif (x1 is None) or (x2 is None):
+                raise ValueError(EM_NOT_SAME_LENGTH)
+            ##### check
+            yield x1 < x2
+    return all(func_lt())
 
 
 def is_vector_le_vector(v1, v2):
     """Return True if All values in First Vector are Less Than Or Equal To
     Second Vector, Otherwise False.
 
-    Warning: in case vector doesn't have same length. it will raise IndexError.
+    Warning: in case vector doesn't have same length. it will raise ValueError.
     """
-    check_is_length_obj(len(v1), v2)
-    return all(map(lambda x1, x2: x1 <= x2, v1, v2))
+    def func_le():
+        iter_v1, iter_v2 = iter(v1), iter(v2)
+        while True:
+            x1, x2 = next(iter_v1, None), next(iter_v2, None)
+            ##### check
+            if (x1 is None) and (x2 is None):
+                break
+            elif (x1 is None) or (x2 is None):
+                raise ValueError(EM_NOT_SAME_LENGTH)
+            ##### check
+            yield x1 <= x2
+    return all(func_le())
 
 
 def is_vector_eq_vector(v1, v2):
     """Return True if All values in First Vector are Equal To Second Vector.
     Otherwise, Return False.
 
-    Warning: in case vectors doesn't have same length. it will raise IndexError.
+    Warning: in case vectors doesn't have same length. it will raise ValueError.
     """
-    check_is_length_obj(len(v1), v2)
-    return all(map(lambda x1, x2: x1 == x2, v1, v2))
+    def func_eq():
+        iter_v1, iter_v2 = iter(v1), iter(v2)
+        while True:
+            x1, x2 = next(iter_v1, None), next(iter_v2, None)
+            ##### check
+            if (x1 is None) and (x2 is None):
+                break
+            elif (x1 is None) or (x2 is None):
+                raise ValueError(EM_NOT_SAME_LENGTH)
+            ##### check
+            yield x1 == x2
+    return all(func_eq())
 
 
 def is_vector_ne_vector(v1, v2):
     """Return True if All values in First Vector are Not Equal To Second Vector.
     Otherwise, Return False.
 
-    Warning: in case vectors doesn't have same length. it will raise IndexError.
+    Warning: in case vectors doesn't have same length. it will raise ValueError.
     """
-    check_is_length_obj(len(v1), v2)
-    return all(map(lambda x1, x2: x1 != x2, v1, v2))
+    def func_ne():
+        iter_v1, iter_v2 = iter(v1), iter(v2)
+        while True:
+            x1, x2 = next(iter_v1, None), next(iter_v2, None)
+            ##### check
+            if (x1 is None) and (x2 is None):
+                break
+            elif (x1 is None) or (x2 is None):
+                raise ValueError(EM_NOT_SAME_LENGTH)
+            ##### check
+            yield x1 != x2
+    return all(func_ne())
 
 
 def is_vector_gt_vector(v1, v2):
     """Return True if All values in First Vector are Greater Than Second Vector.
     Otherwise, Return False.
 
-    Warning: in case vectors doesn't have same length. it will raise IndexError.
+    Warning: in case vectors doesn't have same length. it will raise ValueError.
     """
-    check_is_length_obj(len(v1), v2)
-    return all(map(lambda x1, x2: x1 > x2, v1, v2))
+    def func_gt():
+        iter_v1, iter_v2 = iter(v1), iter(v2)
+        while True:
+            x1, x2 = next(iter_v1, None), next(iter_v2, None)
+            ##### check
+            if (x1 is None) and (x2 is None):
+                break
+            elif (x1 is None) or (x2 is None):
+                raise ValueError(EM_NOT_SAME_LENGTH)
+            ##### check
+            yield x1 > x2
+    return all(func_gt())
 
 
 def is_vector_ge_vector(v1, v2):
     """Return True if All values in First Vector are Greater Than Or Equal To
     Second Vector. Otherwise, Return False.
 
-    Warning: in case vectors doesn't have same length. it will raise IndexError.
+    Warning: in case vectors doesn't have same length. it will raise ValueError.
     """
-    check_is_length_obj(len(v1), v2)
-    return all(map(lambda x1, x2: x1 >= x2, v1, v2))
+    def func_ge():
+        iter_v1, iter_v2 = iter(v1), iter(v2)
+        while True:
+            x1, x2 = next(iter_v1, None), next(iter_v2, None)
+            ##### check
+            if (x1 is None) and (x2 is None):
+                break
+            elif (x1 is None) or (x2 is None):
+                raise ValueError(EM_NOT_SAME_LENGTH)
+            ##### check
+            yield x1 >= x2
+    return all(func_ge())
 
 
 ################## Compassion With Value
@@ -1623,12 +1674,20 @@ def is_vector_close_vector(v1, v2, rel_tol=1e-09, abs_tol=0.0):
     """Return True if All value in First Vector are Close To Second Vector.
     Otherwise, Return False.
 
-    Warning: in case vector doesn't have same length. it will raise IndexError.
+    Warning: in case vector doesn't have same length. it will raise ValueError.
     """
-    check_is_length_obj(len(v1), v2)
-    return all(
-        map(lambda x1, x2: isclose(x1, x2, rel_tol=rel_tol, abs_tol=abs_tol),
-            v1, v2))
+    def func_isclose():
+        iter_v1, iter_v2 = iter(v1), iter(v2)
+        while True:
+            x1, x2 = next(iter_v1, None), next(iter_v2, None)
+            ##### check
+            if (x1 is None) and (x2 is None):
+                break
+            elif (x1 is None) or (x2 is None):
+                raise ValueError(EM_NOT_SAME_LENGTH)
+            ##### check
+            yield isclose(x1, x2, rel_tol=rel_tol, abs_tol=abs_tol)
+    return all(func_isclose())
 
 
 def is_vector_close_value(any_vector, value, rel_tol=1e-09, abs_tol=0.0):
@@ -1916,10 +1975,9 @@ def vector_clamp_vectors(any_vector, min_vector, max_vector):
 
     Warning: in case vectors doesn't have same length. it will raise IndexError.
     """
-    check_is_length_obj(len(any_vector), min_vector)
-    check_is_length_obj(len(any_vector), max_vector)
-    func_clamp = lambda n, min_n, max_n: max(min_n, min(n, max_n))
-    return map(func_clamp, any_vector, min_vector, max_vector)
+    check_is_length_obj(len(any_vector), min_vector, max_vector)
+    return map(lambda x, min_x, max_x: max(min_x, min(x, max_x)), any_vector,
+               min_vector, max_vector)
 
 
 def vector_round(any_vector, ndigits=None):
@@ -3346,8 +3404,7 @@ def matrix_clamp_vectors(any_matrix, min_vector, max_vector):
     it will raise IndexError.
     """
     length = len(any_matrix[0])
-    check_is_length_obj(length, min_vector)
-    check_is_length_obj(length, max_vector)
+    check_is_length_obj(length, min_vector, max_vector)
     func_clamp = lambda c, min_c, max_c: max(min_c, min(c, max_c))
     return iter(list(map(func_clamp, row, min_vector, max_vector))
                for row in any_matrix)
