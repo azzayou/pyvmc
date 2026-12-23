@@ -724,8 +724,8 @@ def int_from_str_or_bytes(str_or_bytes, base, default_int_max_str=1000):
     if not hasattr(sys, "get_int_max_str_digits"):
         length_str = len(str_or_bytes)
         if length_str > default_int_max_str:
-            raise ValueError("Exceeds the limit (%ld) for integer"
-                             " string/bytes length of: %ld" % (
+            raise ValueError("Exceeds the limit (%d) for integer"
+                             " string/bytes length of: %d" % (
                 length_str, default_int_max_str))
     ##### end check
     try:  # for str/bytes like: "0xff", "ff", "0o70"
