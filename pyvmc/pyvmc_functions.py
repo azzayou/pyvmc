@@ -676,11 +676,13 @@ def mul_values(iterable):
     return result
 
 
-def int_from_str_or_bytes(str_or_bytes, base):
+def int_from_str_or_bytes(str_or_bytes, base, default_int_max_str=1000):
     """Convert string/bytes to integer.
 
-    Warning: ``str_or_bytes`` if it's Unicode string (e.g: "\xff", "\xef").
-    it will raise ValueError.
+    Note: ``default_int_max_str``: raise ValueError.
+    If length of ``str_or_bytes`` be Greater than ``default_int_max_str``.
+    But in new Python (3.11+) this will be handled by `int` builtin function.
+    check: https://nvd.nist.gov/vuln/detail/cve-2020-10735
 
     Examples:
 
@@ -688,11 +690,10 @@ def int_from_str_or_bytes(str_or_bytes, base):
     255
     >>> int_from_str_or_bytes("ff", base=16)
     255
-    >>> try:
-    ...     int_from_str_or_bytes("\xff", base=16)  # BAD it's Unicode
-    ... except ValueError as error:
-    ...     print(error)
-    invalid literal for int() with base 16: 'ÿ'
+    >>> int_from_str_or_bytes("\x3f", base=16)  # Unicode
+    63
+    >>> int_from_str_or_bytes("B", base=16)  # Unicode
+    11
     >>> int_from_str_or_bytes("0o77", base=8)
     63
     >>> int_from_str_or_bytes("77", base=8)
@@ -705,7 +706,10 @@ def int_from_str_or_bytes(str_or_bytes, base):
     255
     >>> int_from_str_or_bytes(b"ff", base=16)
     255
-    >>> # int_from_str_or_bytes(b"\xff", base=16)  # output: 255
+    >>> int_from_str_or_bytes(b"i", base=16)  # Unicode
+    105
+    >>> int_from_str_or_bytes(b"B", base=16)  # Unicode
+    11
     >>> int_from_str_or_bytes(b"0o77", base=8)
     63
     >>> int_from_str_or_bytes(b"77", base=8)
@@ -715,18 +719,26 @@ def int_from_str_or_bytes(str_or_bytes, base):
     >>> int_from_str_or_bytes(b"1011", base=2)
     11
     """
-    if str_or_bytes.isalnum():  # for str/bytes like: "0xff", "ff", "0o70"
+    ##### check
+    import sys  # for: CVE-2020-10735
+    if not hasattr(sys, "get_int_max_str_digits"):
+        length_str = len(str_or_bytes)
+        if length_str > default_int_max_str:
+            raise ValueError("Exceeds the limit (%ld) for integer"
+                             " string/bytes length of: %ld" % (
+                length_str, default_int_max_str))
+    ##### end check
+    try:  # for str/bytes like: "0xff", "ff", "0o70"
         return int(str_or_bytes, base=base)
-    else:  # hex code like: "\x0f" or b"\x0f"
+    except ValueError:  # hex code like: "\x0f" or b"\x0f"
         try:  # In Python 2 (both of `bytes` and `str` are same class/type)
             return int(str_or_bytes.encode("hex"), base=base)
         except (AttributeError, LookupError):
-            if isinstance(str_or_bytes, str):  # TODO find way to get hex code
-                message = ("Expect bytes of hex code Or str/bytes of number "
-                           "base %i, got: `%s`")
-                raise ValueError(message % (base, str_or_bytes))
+            if isinstance(str_or_bytes, str):
+                hex_code = "%x" % ord(str_or_bytes)
+                return int(hex_code, base=base)
             else:  # hex code bytes like: b"\x0f"
-                hex_code = "%02x" % str_or_bytes[0]
+                hex_code = "%x" % str_or_bytes[0]
                 return int(hex_code, base=base)
 
 
