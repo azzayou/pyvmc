@@ -26,7 +26,6 @@ from __future__ import division
 
 #### Import Python library
 import math  # for: cos, acos, sin, asin, tan, atan2, copysign, isinf, isnan,
-from dataclasses import dataclass
 # ceil, floor, trunc
 
 try:  # use `__import__` for avoid warning from type checkers and IDEs
