@@ -901,15 +901,16 @@ def permutations(iterable, algorithm=2):
     >>> lexicographic = permutations([1, 2, 3], algorithm=1)
     >>> steinhaus = permutations([1, 2, 3])
     >>> heaps = permutations([1, 2, 3], algorithm=3)
-    >>> all_algorithms = zip(lexicographic, steinhaus, heaps)
-    >>> for lex, stein, heap in all_algorithms:
-    ...     print(lex, " | ", stein, " | ", heap)
-    [1, 2, 3]  |  [1, 2, 3]  |  [1, 2, 3]
-    [1, 3, 2]  |  [1, 3, 2]  |  [2, 1, 3]
-    [2, 1, 3]  |  [3, 1, 2]  |  [3, 1, 2]
-    [2, 3, 1]  |  [3, 2, 1]  |  [1, 3, 2]
-    [3, 1, 2]  |  [2, 3, 1]  |  [2, 3, 1]
-    [3, 2, 1]  |  [2, 1, 3]  |  [3, 2, 1]
+    >>> ehrlichs = permutations([1, 2, 3], algorithm=4)
+    >>> all_algorithms = zip(lexicographic, steinhaus, heaps, ehrlichs)
+    >>> for lex, stein, heap, ehrlich in all_algorithms:
+    ...     print(lex, " | ", stein, " | ", heap, " | ", ehrlich)
+    [1, 2, 3]  |  [1, 2, 3]  |  [1, 2, 3]  |  [1, 2, 3]
+    [1, 3, 2]  |  [1, 3, 2]  |  [2, 1, 3]  |  [2, 1, 3]
+    [2, 1, 3]  |  [3, 1, 2]  |  [3, 1, 2]  |  [3, 1, 2]
+    [2, 3, 1]  |  [3, 2, 1]  |  [1, 3, 2]  |  [1, 3, 2]
+    [3, 1, 2]  |  [2, 3, 1]  |  [2, 3, 1]  |  [2, 3, 1]
+    [3, 2, 1]  |  [2, 1, 3]  |  [3, 2, 1]  |  [3, 2, 1]
     """
     result = []
     if algorithm == 1:  # Lexicographic ordering
@@ -963,7 +964,25 @@ def permutations(iterable, algorithm=2):
             else:
                 state[i] = 0
                 i += 1
-    elif algorithm == 4: pass  # TODO add Ehrlich's star-transposition algorithm
+    elif algorithm == 4:  # Ehrlich's star-transposition algorithm
+        ## Info: https://docs.rs/ecgen-rs/latest/src/ecgen/perm.rs.html
+        pool = list(iterable)
+        length = len(pool)
+        c = [0] * (length + 1)
+        b = list(range(length))
+        result.append(pool.copy())
+        while True:
+            k = 1
+            while c[k] == k:
+                c[k] = 0
+                k += 1
+            if k == length:
+                break
+            c[k] += 1
+            j = b[k]
+            pool[0], pool[j] = pool[j], pool[0]
+            b[1:k] = reversed(b[1:k])
+            result.append(pool.copy())
     elif algorithm == 5: pass  # TODO add Zaks' prefix reversal algorithm
     elif algorithm == 6: pass  # TODO add Sawada-Williams' algorithm
     elif algorithm == 7: pass  # TODO add Corbett's algorithm
