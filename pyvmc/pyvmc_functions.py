@@ -26,7 +26,7 @@ from __future__ import division
 
 #### Import Python library
 import math  # for: cos, acos, sin, asin, tan, atan2, copysign, isinf, isnan,
-# ceil, floor, trunc
+# ceil, floor, trunc, factorial
 
 try:  # use `__import__` for avoid warning from type checkers and IDEs
     builtins_module = __import__("builtins")
@@ -898,11 +898,10 @@ def permutations(iterable, algorithm=2):
 
     Examples:
 
-    >>> lexicographic_algorithm = permutations([1, 2, 3], algorithm=1)
-    >>> steinhaus_algorithm = permutations([1, 2, 3])
-    >>> heaps_algorithm = permutations([1, 2, 3], algorithm=3)
-    >>> all_algorithms = zip(lexicographic_algorithm,
-    ...     steinhaus_algorithm, heaps_algorithm)
+    >>> lexicographic = permutations([1, 2, 3], algorithm=1)
+    >>> steinhaus = permutations([1, 2, 3])
+    >>> heaps = permutations([1, 2, 3], algorithm=3)
+    >>> all_algorithms = zip(lexicographic, steinhaus, heaps)
     >>> for lex, stein, heap in all_algorithms:
     ...     print(lex, " | ", stein, " | ", heap)
     [1, 2, 3]  |  [1, 2, 3]  |  [1, 2, 3]
@@ -948,18 +947,17 @@ def permutations(iterable, algorithm=2):
                                else range(len(item), -1, -1))]
     elif algorithm == 3:  # Heap's algorithm
         ## Info: https://rosettacode.org/wiki/Permutations#C#
-        pool = tuple(iterable)
+        pool = list(iterable)
         length = len(pool)
-        indices = list(range(length))
         state = [0] * length
-        result.append([pool[i] for i in indices])
+        result.append(pool.copy())
 
         i = 0
         while i < length:
             if state[i] < i:
-                left = 0 if i % 2 == 0 else state[i]
-                indices[left], indices[i] = indices[i], indices[left]
-                result.append([pool[i] for i in indices])
+                left = (0 if i % 2 == 0 else state[i])
+                pool[left], pool[i] = pool[i], pool[left]
+                result.append(pool.copy())
                 state[i] += 1
                 i = 1
             else:
