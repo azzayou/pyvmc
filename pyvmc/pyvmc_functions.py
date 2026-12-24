@@ -898,19 +898,64 @@ def permutations(iterable, algorithm=2):
 
     Examples:
 
-    >>> lexicographic = permutations([1, 2, 3], algorithm=1)
-    >>> steinhaus = permutations([1, 2, 3])
-    >>> heaps = permutations([1, 2, 3], algorithm=3)
-    >>> ehrlichs = permutations([1, 2, 3], algorithm=4)
-    >>> all_algorithms = zip(lexicographic, steinhaus, heaps, ehrlichs)
-    >>> for lex, stein, heap, ehrlich in all_algorithms:
-    ...     print(lex, " | ", stein, " | ", heap, " | ", ehrlich)
-    [1, 2, 3]  |  [1, 2, 3]  |  [1, 2, 3]  |  [1, 2, 3]
-    [1, 3, 2]  |  [1, 3, 2]  |  [2, 1, 3]  |  [2, 1, 3]
-    [2, 1, 3]  |  [3, 1, 2]  |  [3, 1, 2]  |  [3, 1, 2]
-    [2, 3, 1]  |  [3, 2, 1]  |  [1, 3, 2]  |  [1, 3, 2]
-    [3, 1, 2]  |  [2, 3, 1]  |  [2, 3, 1]  |  [2, 3, 1]
-    [3, 2, 1]  |  [2, 1, 3]  |  [3, 2, 1]  |  [3, 2, 1]
+    >>> items = [1, 2, 3, 4]
+    >>> lexicographic = permutations(items, algorithm=1)
+    >>> steinhaus = permutations(items)
+    >>> heaps = permutations(items, algorithm=3)
+    >>> for lex, stein, heap in zip(lexicographic, steinhaus, heaps):
+    ...     print(lex, " | ", stein, " | ", heap)
+    [1, 2, 3, 4]  |  [1, 2, 3, 4]  |  [1, 2, 3, 4]
+    [1, 2, 4, 3]  |  [1, 2, 4, 3]  |  [2, 1, 3, 4]
+    [1, 3, 2, 4]  |  [1, 4, 2, 3]  |  [3, 1, 2, 4]
+    [1, 3, 4, 2]  |  [4, 1, 2, 3]  |  [1, 3, 2, 4]
+    [1, 4, 2, 3]  |  [4, 1, 3, 2]  |  [2, 3, 1, 4]
+    [1, 4, 3, 2]  |  [1, 4, 3, 2]  |  [3, 2, 1, 4]
+    [2, 1, 3, 4]  |  [1, 3, 4, 2]  |  [4, 2, 1, 3]
+    [2, 1, 4, 3]  |  [1, 3, 2, 4]  |  [2, 4, 1, 3]
+    [2, 3, 1, 4]  |  [3, 1, 2, 4]  |  [1, 4, 2, 3]
+    [2, 3, 4, 1]  |  [3, 1, 4, 2]  |  [4, 1, 2, 3]
+    [2, 4, 1, 3]  |  [3, 4, 1, 2]  |  [2, 1, 4, 3]
+    [2, 4, 3, 1]  |  [4, 3, 1, 2]  |  [1, 2, 4, 3]
+    [3, 1, 2, 4]  |  [4, 3, 2, 1]  |  [1, 3, 4, 2]
+    [3, 1, 4, 2]  |  [3, 4, 2, 1]  |  [3, 1, 4, 2]
+    [3, 2, 1, 4]  |  [3, 2, 4, 1]  |  [4, 1, 3, 2]
+    [3, 2, 4, 1]  |  [3, 2, 1, 4]  |  [1, 4, 3, 2]
+    [3, 4, 1, 2]  |  [2, 3, 1, 4]  |  [3, 4, 1, 2]
+    [3, 4, 2, 1]  |  [2, 3, 4, 1]  |  [4, 3, 1, 2]
+    [4, 1, 2, 3]  |  [2, 4, 3, 1]  |  [4, 3, 2, 1]
+    [4, 1, 3, 2]  |  [4, 2, 3, 1]  |  [3, 4, 2, 1]
+    [4, 2, 1, 3]  |  [4, 2, 1, 3]  |  [2, 4, 3, 1]
+    [4, 2, 3, 1]  |  [2, 4, 1, 3]  |  [4, 2, 3, 1]
+    [4, 3, 1, 2]  |  [2, 1, 4, 3]  |  [3, 2, 4, 1]
+    [4, 3, 2, 1]  |  [2, 1, 3, 4]  |  [2, 3, 4, 1]
+    >>> ehrlichs = permutations(items, algorithm=4)
+    >>> zaks = permutations(items, algorithm=5)
+    >>> for ehrlich, zak in zip(ehrlichs, zaks):
+    ...     print(ehrlich, " | ", zak)
+    [1, 2, 3, 4]  |  [1, 2, 3, 4]
+    [2, 1, 3, 4]  |  [2, 1, 3, 4]
+    [3, 1, 2, 4]  |  [3, 1, 2, 4]
+    [1, 3, 2, 4]  |  [1, 3, 2, 4]
+    [2, 3, 1, 4]  |  [2, 3, 1, 4]
+    [3, 2, 1, 4]  |  [3, 2, 1, 4]
+    [4, 2, 1, 3]  |  [4, 1, 2, 3]
+    [1, 2, 4, 3]  |  [1, 4, 2, 3]
+    [2, 1, 4, 3]  |  [2, 4, 1, 3]
+    [4, 1, 2, 3]  |  [4, 2, 1, 3]
+    [1, 4, 2, 3]  |  [1, 2, 4, 3]
+    [2, 4, 1, 3]  |  [2, 1, 4, 3]
+    [3, 4, 1, 2]  |  [3, 4, 1, 2]
+    [4, 3, 1, 2]  |  [4, 3, 1, 2]
+    [1, 3, 4, 2]  |  [1, 3, 4, 2]
+    [3, 1, 4, 2]  |  [3, 1, 4, 2]
+    [4, 1, 3, 2]  |  [4, 1, 3, 2]
+    [1, 4, 3, 2]  |  [1, 4, 3, 2]
+    [2, 4, 3, 1]  |  [2, 3, 4, 1]
+    [3, 4, 2, 1]  |  [3, 2, 4, 1]
+    [4, 3, 2, 1]  |  [4, 2, 3, 1]
+    [2, 3, 4, 1]  |  [2, 4, 3, 1]
+    [3, 2, 4, 1]  |  [3, 4, 2, 1]
+    [4, 2, 3, 1]  |  [4, 3, 2, 1]
     """
     result = []
     if algorithm == 1:  # Lexicographic ordering
@@ -918,9 +963,10 @@ def permutations(iterable, algorithm=2):
         pool = tuple(iterable)
         length = len(pool)
         indices = list(range(length))
+        result.append([pool[i] for i in indices])
         k = math.factorial(length)
         while k:
-            result.append([pool[i] for i in indices])
+            k -= 1
 
             i = length - 2
             while indices[i] > indices[i + 1]:
@@ -929,7 +975,6 @@ def permutations(iterable, algorithm=2):
             j = length - 1
             while indices[j] < indices[i]:
                 j -= 1
-
             indices[j], indices[i] = indices[i], indices[j]
             i += 1
 
@@ -937,7 +982,7 @@ def permutations(iterable, algorithm=2):
             while j > i:
                 indices[i], indices[j] = indices[j], indices[i]
                 i, j = i + 1, j - 1
-            k -= 1
+            result.append([pool[i] for i in indices])
     elif algorithm == 2:  # Steinhaus–Johnson–Trotter algorithm
         ## Info: https://rosettacode.org/wiki/Permutations_by_swapping#Python:_Iterative_version_of_the_recursive
         result = [[]]
@@ -950,9 +995,8 @@ def permutations(iterable, algorithm=2):
         ## Info: https://rosettacode.org/wiki/Permutations#C#
         pool = list(iterable)
         length = len(pool)
-        state = [0] * length
         result.append(pool.copy())
-
+        state = [0] * length
         i = 0
         while i < length:
             if state[i] < i:
@@ -968,9 +1012,9 @@ def permutations(iterable, algorithm=2):
         ## Info: https://docs.rs/ecgen-rs/latest/src/ecgen/perm.rs.html
         pool = list(iterable)
         length = len(pool)
+        result.append(pool.copy())
         c = [0] * length
         b = list(range(length))
-        result.append(pool.copy())
         while True:
             k = 1
             while c[k-1] == k:
@@ -979,11 +1023,26 @@ def permutations(iterable, algorithm=2):
             if k == length:
                 break
             c[k-1] += 1
-            j = b[k]
-            pool[0], pool[j] = pool[j], pool[0]
+            pool[0], pool[b[k]] = pool[b[k]], pool[0]
             b[1:k] = reversed(b[1:k])
             result.append(pool.copy())
-    elif algorithm == 5: pass  # TODO add Zaks' prefix reversal algorithm
+    elif algorithm == 5:  # Zaks' prefix reversal algorithm
+        ## like Ehrlich's algorithm But: for each step pool is reversed directly
+        pool = list(iterable)
+        length = len(pool)
+        result.append(pool.copy())
+        c = [0] * length
+        while True:
+            k = 1
+            while c[k-1] == k:
+                c[k-1] = 0
+                k += 1
+            if k == length:
+                break
+            c[k-1] += 1
+            pool[0], pool[k] = pool[k], pool[0]
+            pool[1:k] = reversed(pool[1:k])
+            result.append(pool.copy())
     elif algorithm == 6: pass  # TODO add Sawada-Williams' algorithm
     elif algorithm == 7: pass  # TODO add Corbett's algorithm
     elif algorithm == 8: pass  # TODO add Single-track ordering
