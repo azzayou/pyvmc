@@ -123,7 +123,6 @@ def check_is_square_matrix(any_matrix):
 
 
 ############################ Backwork Compatibility ############################
-PYVMC_FORCE_CUSTOM = True
 def _builtin_backwork(type_or_class):
     """Decorator for class/type and its name same name in builtins.
     for backwork compatibility.
