@@ -913,7 +913,7 @@ def permutations(iterable, algorithm=2):
     [3, 2, 1]  |  [2, 1, 3]  |  [3, 2, 1]
     """
     result = []
-    if algorithm == 1:
+    if algorithm == 1:  # Lexicographic ordering
         ## Info: https://rosettacode.org/wiki/Permutations#version_1
         pool = tuple(iterable)
         length = len(pool)
@@ -938,14 +938,15 @@ def permutations(iterable, algorithm=2):
                 indices[i], indices[j] = indices[j], indices[i]
                 i, j = i + 1, j - 1
             k -= 1
-    elif algorithm == 2:
+    elif algorithm == 2:  # Steinhaus–Johnson–Trotter algorithm
         ## Info: https://rosettacode.org/wiki/Permutations_by_swapping#Python:_Iterative_version_of_the_recursive
         result = [[]]
         for j in iterable:
             result = [item[:k] + [j] + item[k:]
                      for i, item in enumerate(result)
-                     for k in (range(len(item) + 1) if i%2 else range(len(item), -1, -1))]
-    elif algorithm == 3:
+                     for k in (range(len(item) + 1) if i%2
+                               else range(len(item), -1, -1))]
+    elif algorithm == 3:  # Heap's algorithm
         ## Info: https://rosettacode.org/wiki/Permutations#C#
         pool = tuple(iterable)
         length = len(pool)
