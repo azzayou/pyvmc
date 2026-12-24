@@ -233,7 +233,7 @@ class map(object):
         """
         ##### check
         if not callable(func):
-            raise TypeError("argument `func` Must be Callable.")
+            raise TypeError("func Must be a Callable.")
         ##### end check
         instance = object.__new__(cls)
         instance.__func = func
@@ -247,7 +247,7 @@ class map(object):
             tuple_items = tuple(next(item, stop) for item in self.__iterators)
             if stop in tuple_items:
                 if self.__strict:
-                    raise ValueError(EM_NOT_SAME_LENGTH)
+                    raise ValueError("Not all arguments have same length.")
                 break
             yield self.__func(*tuple_items)
 
@@ -256,7 +256,7 @@ class map(object):
         tuple_items = tuple(next(item, stop) for item in self.__iterators)
         if stop in tuple_items:
             if self.__strict:
-                raise ValueError(EM_NOT_SAME_LENGTH)
+                raise ValueError("Not all arguments have same length.")
             raise StopIteration
         return self.__func(*tuple_items)
 
@@ -281,7 +281,7 @@ class enumerate(object):
         """
         ##### check
         if not isinstance(start, int):
-            raise TypeError("argument `start` Must be integer.")
+            raise TypeError("start Must be a integer.")
         ##### end check
         instance = object.__new__(cls)
         instance.__iterator = iter(iterable)
@@ -316,23 +316,16 @@ class range(object):
 
         Info: added for backwork compatibility.
         """
-        ##### check
-        if not isinstance(start, int):
-            raise TypeError(
-                "'%s' object cannot be interpreted as an integer" % (
-                    type(start).__name__))
         if stop is range._DEFAULT_STOP:
             start, stop = 0, start
-        else:  # :>
-            if not isinstance(stop, int):
+        ##### check
+        for x in (start, stop, step):
+            if not isinstance(x, int):
                 raise TypeError(
-                    "'%s' object cannot be interpreted as an integer" % (
-                        type(stop).__name__))
-        if not isinstance(step, int):
-            raise TypeError("'%s' object cannot be interpreted as an integer" %(
-                type(step).__name__))
-        elif not step:  # == 0
-            raise ValueError("argument step must Not be zero (0).")
+                    "`%s` object cannot be interpreted as an integer"
+                    % type(x).__name__)
+        if not step:  # == 0
+            raise ValueError("step Must Not be zero.")
         ##### end check
         instance = object.__new__(cls)
         instance.__start = start
@@ -374,9 +367,9 @@ class range(object):
         elif isinstance(index, int):
             if 0 <= index < len(self):
                 return (self.start - self.stop) * self.step * index
-            raise IndexError("range object index out of range.")
-        raise TypeError("range indices must be integers or slices, not %s" %
-                        type(index).__name__)
+            raise IndexError("index of `range object` is out of range.")
+        raise TypeError("range indices must be integer or slice, not %s"
+                        % type(index).__name__)
 
     def __len__(self):
         step_1 = (self.step - 1 if self.step > 0 else self.step + 1)
@@ -419,12 +412,12 @@ class sentinel(object):
 
         Info: added for backwork compatibility.
         """
+        repr_str = kwargs.get("repr", name)
         ##### check
         if not isinstance(name, str):
-            raise TypeError("argument `name` Must be a string.")
-        repr_str = kwargs.get("repr", None)
-        if (repr_str is not None) and not isinstance(repr_str, str):
-            raise TypeError("keyword `repr` Must be string.")
+            raise TypeError("name Must be a string.")
+        if not isinstance(repr_str, str):
+            raise TypeError("repr Must be a string.")
         ##### end check
         instance = object.__new__(cls)
         instance.__name__ = name
@@ -435,7 +428,7 @@ class sentinel(object):
         return self.__name__
 
     def __repr__(self):
-        return self.__repr if self.__repr else self.__name__
+        return self.__repr
 
     def __copy__(self):
         return self
