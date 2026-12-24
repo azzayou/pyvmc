@@ -968,17 +968,17 @@ def permutations(iterable, algorithm=2):
         ## Info: https://docs.rs/ecgen-rs/latest/src/ecgen/perm.rs.html
         pool = list(iterable)
         length = len(pool)
-        c = [0] * (length + 1)
+        c = [0] * length
         b = list(range(length))
         result.append(pool.copy())
         while True:
             k = 1
-            while c[k] == k:
-                c[k] = 0
+            while c[k-1] == k:
+                c[k-1] = 0
                 k += 1
             if k == length:
                 break
-            c[k] += 1
+            c[k-1] += 1
             j = b[k]
             pool[0], pool[j] = pool[j], pool[0]
             b[1:k] = reversed(b[1:k])
