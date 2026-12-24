@@ -1005,9 +1005,9 @@ def permutations(iterable, algorithm=2):
                 result.append(pool.copy())
                 state[i] += 1
                 i = 1
-            else:
-                state[i] = 0
-                i += 1
+                continue
+            state[i] = 0
+            i += 1
     elif algorithm == 4:  # Ehrlich's star-transposition algorithm
         ## Info: https://docs.rs/ecgen-rs/latest/src/ecgen/perm.rs.html
         pool = list(iterable)
