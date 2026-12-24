@@ -2,13 +2,16 @@
 
 
 #### Import Python Library
-from collections.abc import Sequence, Iterable, Iterator, Sized
+from collections.abc import Sequence, Iterable, Iterator, Sized, Callable
 from typing import (Any, Optional, Literal, Union, Final, TypeVar, Type,
-                    Tuple, List, Protocol, overload)
-from types import FunctionType
+                    Tuple, List, Dict, Protocol, Generic, overload, final)
+from types import FunctionType, ModuleType
 
-Sequence = Sequence  # this because are imported in `.py`
-Iterable = Iterable  # this because are imported in `.py`
+## Imported in `.py` file
+Sequence = Sequence
+Iterable = Iterable
+collections_module: ModuleType
+builtins_module: ModuleType
 ############################## TypeAlias
 _Numbers = Union[float, int]
 _AnyIndex = Union[slice, int]
@@ -50,6 +53,10 @@ _AnyMatrix_4x4 = Union[_AnyMatrix, Sequence[_Tuple4Numbers]]
 
 ############################ GenericType
 _T = TypeVar("_T")
+_T1 = TypeVar("_T1")
+_T2 = TypeVar("_T2")
+_T3 = TypeVar("_T3")
+_S = TypeVar("_S")
 _T_co = TypeVar("_T_co", covariant=True)
 _T_contra = TypeVar("_T_contra", contravariant=True)
 
@@ -118,6 +125,105 @@ def check_is_square_matrix(any_matrix: _AnyMatrix) -> int: ...
 
 
 ############################ Backwork Compatibility ############################
+def _builtin_backwork(type_or_class: Type) -> Type: ...
+
+
+class zip(object, Generic[_T_co]):
+    @overload
+    def __new__(cls, *, strict: bool = False) -> zip: ...
+    @overload
+    def __new__(cls, iterable: Iterable[_T], /, *, strict: bool = False
+                ) -> zip[Tuple[_T]]: ...
+    @overload
+    def __new__(cls, iter1: Iterable[_T1], iter2: Iterable[_T2], /, *,
+                strict: bool = False) -> zip[Tuple[_T1, _T2]]: ...
+    @overload
+    def __new__(cls, iter1: Iterable[_T1], iter2: Iterable[_T2],
+                iter3: Iterable[_T3], /, *, strict: bool = False
+                ) -> zip[Tuple[_T1, _T2, _T3]]: ...
+    @overload
+    def __new__(cls, *iterables: Iterable[Any], strict: bool = False
+                ) -> zip[Tuple[Any, ...]]: ...
+
+    def __iter__(self) -> Iterator[Tuple[_T_co]]: ...
+    def __next__(self) -> Tuple[_T_co]: ...
+
+
+class map(object, Generic[_S]):
+    @overload
+    def __new__(cls, func: Callable[[_T], _S], iterable: Iterable[_T], /, *,
+                strict: bool = False) -> map[_S]: ...
+    @overload
+    def __new__(cls, func: Callable[[_T1, _T2], _S], iter1: Iterable[_T1],
+                iter2: Iterable[_T2], /, *, strict: bool = False
+                ) -> map[_S]: ...
+    @overload
+    def __new__(cls, func: Callable[[_T1, _T2, _T3], _S], iter1: Iterable[_T1],
+                iter2: Iterable[_T2], iter3: Iterable[_T3], /, *,
+                strict: bool = False) -> map[_S]: ...
+    @overload
+    def __new__(cls, func: Callable[..., _S], *iterables: Iterable[Any],
+                strict: bool = False) -> map[_S]: ...
+
+    def __iter__(self) -> Iterator[_S]: ...
+    def __next__(self) -> _S: ...
+
+
+class enumerate(object, Generic[_T]):
+    def __new__(cls, iterable: Iterable[_T], start: int = 0
+                ) -> enumerate[Tuple[int, _T]]: ...
+
+    def __iter__(self) -> Iterator[Tuple[int, _T]]: ...
+    def __next__(self) -> Tuple[int, _T]: ...
+
+
+@final
+class range(Sequence[int]):  # this subclass Only of object in `.py` file.
+    _DEFAULT_STOP: Final[object]
+
+    @overload
+    def __new__(cls, stop: int, /) -> range: ...
+    @overload
+    def __new__(cls, start: int, stop: int, /) -> range: ...
+    @overload
+    def __new__(cls, start: int, stop: int, step: int = 1, /) -> range: ...
+
+    @property
+    def start(self) -> int: ...
+    @property
+    def stop(self) -> int: ...
+    @property
+    def step(self) -> int: ...
+
+    def __str__(self) -> str: ...
+    def __repr__(self) -> str: ...
+
+    @overload
+    def __getitem__(self, key: int, /) -> int: ...
+    @overload
+    def __getitem__(self, key: slice, /) -> range: ...
+
+    def __len__(self) -> int: ...
+    def __iter__(self) -> Iterator[int]: ...
+    def __reversed__(self) -> Iterator[int]: ...
+
+
+
+@final
+class sentinel(object):
+    __name__: str
+
+    def __new__(cls, name: str, /, *, repr: Optional[str] = None
+                ) -> sentinel: ...
+
+    def __str__(self) -> str: ...
+    def __repr__(self) -> str: ...
+
+    def __copy__(self) -> sentinel: ...
+    def __deepcopy__(self, memo: Optional[Dict[int, Any]] = None
+                     ) -> sentinel: ...
+
+
 def _math_backwork(func: FunctionType) -> FunctionType: ...
 
 

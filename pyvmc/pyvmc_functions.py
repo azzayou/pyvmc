@@ -26,19 +26,24 @@ from __future__ import division
 
 #### Import Python library
 import math  # for: cos, acos, sin, asin, tan, atan2, copysign, isinf, isnan,
+from dataclasses import dataclass
 # ceil, floor, trunc
 
+try:  # use `__import__` for avoid warning from type checkers and IDEs
+    builtins_module = __import__("builtins")
+except ImportError:  # fall back to Python 2
+    builtins_module = __import__("__builtins__")
 
-try:  # use __import__ for avoid warning from type checkers and IDEs
-    collections_module = __import__("collections.abc").abc
+try:  # use `__import__` for avoid warning from type checkers and IDEs
+    collections_module = __import__("collections.abc")
+    Sequence = collections_module.abc.Sequence
+    Iterable = collections_module.abc.Iterable
 except ImportError:  # fall back to Python 2
     collections_module = __import__("collections")
+    Sequence = collections_module.Sequence
+    Iterable = collections_module.Iterable
 
-
-Sequence = collections_module.Sequence
-Iterable = collections_module.Iterable
-
-# no class.
+# classes only for backwork compatibility: zip, map, enumerate, range, sentinel
 # functions.
 
 Numbers_Tuple = (float, int)
@@ -118,6 +123,328 @@ def check_is_square_matrix(any_matrix):
 
 
 ############################ Backwork Compatibility ############################
+PYVMC_FORCE_CUSTOM = True
+def _builtin_backwork(type_or_class):
+    """Decorator for class/type and its name same name in builtins.
+    for backwork compatibility.
+
+    Warning: ``type_or_class`` Must be a class/type. Or it will raise TypeError.
+    Warning: raise ValueError. if global variable called
+    ``PYVMC_FORCE_BUILTIN`` and ``PYVMC_FORCE_CUSTOM`` both to be True.
+
+    Note: if define global variable called ``PYVMC_FORCE_BUILTIN`` to be True.
+    it will force if name of ``type_or_class`` exit in builtins return it
+    otherwise return None.
+
+    Note: if define global variable called ``PYVMC_FORCE_CUSTOM`` to be True.
+    it will force return ``type_or_class``.
+    """
+    ##### check
+    if not isinstance(type_or_class, type):
+        raise TypeError("Expect Type or Class Not `%s`." % str(type_or_class))
+    __force_builtins = globals().get("PYVMC_FORCE_BUILTIN", False)
+    __force_custom = globals().get("PYVMC_FORCE_CUSTOM", False)
+    if __force_builtins and __force_custom:
+        raise ValueError("CAN'T ENABLE BOTH"
+                         " `PYVMC_FORCE_BUILTIN` `PYVMC_FORCE_CUSTOM`.")
+    elif __force_builtins:
+        return getattr(builtins_module, type_or_class.__name__, None)
+    elif __force_custom:
+        return type_or_class
+    ##### end check
+    name_class = type_or_class.__name__
+    if (((name_class == "zip") or (name_class == "map"))
+            and hasattr(builtins_module, name_class)):
+        import inspect
+        builtin_class = getattr(builtins_module, name_class)
+        class_kwargs = inspect.getfullargspec(builtin_class).kwonlyargs
+        lst_kwargs = ["strict"]
+        if all((kw in class_kwargs) for kw in lst_kwargs):
+            return builtin_class
+    elif (((name_class == "enumerate") or (name_class == "range"))
+            and hasattr(builtins_module, name_class)):
+        builtin_class = getattr(builtins_module, name_class)
+        if isinstance(builtin_class, type):
+            return builtin_class
+    elif (name_class == "sentinel") and hasattr(builtins_module, name_class):
+        return getattr(builtins_module, name_class)
+    return type_or_class
+
+
+@_builtin_backwork
+class zip(object):
+    def __new__(cls, *iterables, **kwargs):
+        """Return Iterator of n-length tuples,
+        where n is the number of iterables passed as positional arguments.
+        The i-th element in every tuple comes from the i-th iterable argument.
+        This continues until the shortest argument is exhausted.
+
+        If `strict` is true and one of the arguments is exhausted before the others,
+        raise a ValueError.
+
+        Info: added for backwork compatibility.
+
+        Examples:
+
+        >>> list(zip('abcdefg', range(3), range(4)))
+        [('a', 0, 0), ('b', 1, 1), ('c', 2, 2)]
+        """
+        instance = object.__new__(cls)
+        instance.__iterators = [iter(item) for item in iterables]
+        instance.__strict = kwargs.get("strict", False)
+        return instance
+
+    def __iter__(self):
+        stop = object()
+        while True:
+            tuple_items = tuple(next(item, stop) for item in self.__iterators)
+            if stop in tuple_items:
+                if self.__strict:
+                    raise ValueError(EM_NOT_SAME_LENGTH)
+                break
+            yield tuple_items
+
+    def __next__(self):
+        stop = object()
+        tuple_items = tuple(next(item, stop) for item in self.__iterators)
+        if stop in tuple_items:
+            if self.__strict:
+                raise ValueError(EM_NOT_SAME_LENGTH)
+            raise StopIteration
+        return tuple_items
+
+
+@_builtin_backwork
+class map(object):
+    def __new__(cls, func, *iterables, **kwargs):
+        """Return Iterator that computes the function using arguments from each
+        of the iterables. Stops when the shortest iterable is exhausted.
+
+        If `strict` is true and one of the arguments is exhausted before the others,
+        raise a ValueError.
+
+        Info: added for backwork compatibility.
+
+        Examples:
+
+        >>> list(map(lambda x: x**2, range(10, 15)))
+        [100, 121, 144, 169, 196]
+        >>> list(map(lambda x1, x2: x1 + x2, [-9, 2.5, 10], range(4)))
+        [-9, 3.5, 12]
+        """
+        ##### check
+        if not callable(func):
+            raise TypeError("argument `func` Must be Callable.")
+        ##### end check
+        instance = object.__new__(cls)
+        instance.__func = func
+        instance.__iterators = [iter(item) for item in iterables]
+        instance.__strict = kwargs.get("strict", False)
+        return instance
+
+    def __iter__(self):
+        stop = object()
+        while True:
+            tuple_items = tuple(next(item, stop) for item in self.__iterators)
+            if stop in tuple_items:
+                if self.__strict:
+                    raise ValueError(EM_NOT_SAME_LENGTH)
+                break
+            yield self.__func(*tuple_items)
+
+    def __next__(self):
+        stop = object()
+        tuple_items = tuple(next(item, stop) for item in self.__iterators)
+        if stop in tuple_items:
+            if self.__strict:
+                raise ValueError(EM_NOT_SAME_LENGTH)
+            raise StopIteration
+        return self.__func(*tuple_items)
+
+
+@_builtin_backwork
+class enumerate(object):
+    def __new__(cls, iterable, start=0):
+        """Return an enumerate object.
+
+        iterable: an object supporting iteration.
+        The enumerate object yields pairs containing a count from start,
+        which defaults to zero and a value yielded by the iterable argument.
+        enumerate is useful for obtaining an indexed list:
+        (0, seq[0]), (1, seq[1]), (2, seq[2]), ...
+
+        Info: added for backwork compatibility.
+
+        Examples:
+
+        >>> list(enumerate("abcdefg"))
+        [(0, 'a'), (1, 'b'), (2, 'c'), (3, 'd'), (4, 'e'), (5, 'f'), (6, 'g')]
+        """
+        ##### check
+        if not isinstance(start, int):
+            raise TypeError("argument `start` Must be integer.")
+        ##### end check
+        instance = object.__new__(cls)
+        instance.__iterator = iter(iterable)
+        instance.__count = start
+        return instance
+
+    def __iter__(self):
+        for item in self.__iterator:
+            yield self.__count, item
+            self.__count += 1
+
+    def __next__(self):
+        current_count = self.__count
+        self.__count += 1
+        return current_count, next(self.__iterator)
+
+
+@_builtin_backwork
+class range(object):
+    _DEFAULT_STOP = object()
+    """DON'T NOT MODIFY THIS VALUE. AND DON'T ACCESS IT!!!"""
+
+    def __new__(cls, start, stop=_DEFAULT_STOP, step=1):
+        """range([start,] stop[, step]) -> range object
+
+        Return an object that produces a sequence of integers from start
+        (inclusive) to stop (exclusive) by step.
+        range(i, j) produces i, i+1, i+2, ..., j-1. start defaults to 0,
+        and stop is omitted! range(4) produces 0, 1, 2, 3. These are exactly
+        the valid indices for a list of 4 elements. When step is given,
+        it specifies the increment (or decrement).
+
+        Info: added for backwork compatibility.
+        """
+        ##### check
+        if not isinstance(start, int):
+            raise TypeError(
+                "'%s' object cannot be interpreted as an integer" % (
+                    type(start).__name__))
+        if stop is range._DEFAULT_STOP:
+            start, stop = 0, start
+        else:  # :>
+            if not isinstance(stop, int):
+                raise TypeError(
+                    "'%s' object cannot be interpreted as an integer" % (
+                        type(stop).__name__))
+        if not isinstance(step, int):
+            raise TypeError("'%s' object cannot be interpreted as an integer" %(
+                type(step).__name__))
+        elif not step:  # == 0
+            raise ValueError("argument step must Not be zero (0).")
+        ##### end check
+        instance = object.__new__(cls)
+        instance.__start = start
+        instance.__stop = stop
+        instance.__step = step
+        return instance
+
+    @property
+    def start(self):
+        """The value of the start parameter
+        (or 0 if the parameter was not supplied)
+        """
+        return self.__start
+    @property
+    def stop(self):
+        """The value of the stop parameter"""
+        return self.__stop
+    @property
+    def step(self):
+        """The value of the step parameter
+        (or 1 if the parameter was not supplied)
+        """
+        return self.__step
+
+    def __str__(self):
+        if self.step == 1:
+            return "range(%d, %d)" % (self.start, self.stop)
+        return "range(%d, %d, %d)" % (self.start, self.stop, self.step)
+
+    __repr__ = __str__
+
+    def __getitem__(self, index):
+        if isinstance(index, slice):
+            start, stop, step = index.indices(len(self))
+            new_start = self.start + start * self.step
+            new_step = self.step * step
+            new_stop = new_start + (stop - start) * new_step
+            return range(new_start, new_stop, new_step)
+        elif isinstance(index, int):
+            if 0 <= index < len(self):
+                return (self.start - self.stop) * self.step * index
+            raise IndexError("range object index out of range.")
+        raise TypeError("range indices must be integers or slices, not %s" %
+                        type(index).__name__)
+
+    def __len__(self):
+        step_1 = (self.step - 1 if self.step > 0 else self.step + 1)
+        return max((self.stop - self.start + step_1) // self.step, 0)
+
+    def __iter__(self):
+        if self.step > 0:
+            counter = self.start
+            while counter < self.stop:
+                yield counter
+                counter += self.step
+        else:
+            counter = self.start
+            while counter > self.stop:
+                yield counter
+                counter += self.step
+
+    def __reversed__(self):
+        if self.step > 0:
+            counter = self.stop
+            while counter > self.start:
+                counter -= self.step
+                yield counter
+        else:
+            counter = self.stop
+            while counter < self.start:
+                counter -= self.step
+                yield counter
+
+
+if hasattr(range, "_DEFAULT_STOP"):
+    ## register only if custom class is defined.
+    Sequence.register(range)
+
+
+@_builtin_backwork
+class sentinel(object):
+    def __new__(cls, name, *args, **kwargs):
+        """Create a unique sentinel object with the given name.
+
+        Info: added for backwork compatibility.
+        """
+        ##### check
+        if not isinstance(name, str):
+            raise TypeError("argument `name` Must be a string.")
+        repr_str = kwargs.get("repr", None)
+        if (repr_str is not None) and not isinstance(repr_str, str):
+            raise TypeError("keyword `repr` Must be string.")
+        ##### end check
+        instance = object.__new__(cls)
+        instance.__name__ = name
+        instance.__repr = repr_str
+        return instance
+
+    def __str__(self):
+        return self.__name__
+
+    def __repr__(self):
+        return self.__repr if self.__repr else self.__name__
+
+    def __copy__(self):
+        return self
+
+    def __deepcopy__(self, memo=None):
+        return self
+
+
 def _math_backwork(func):
     """Decorator for math functions are NOT existed in all python version.
     make function use the defined function ONLY if math function is Not exist.
