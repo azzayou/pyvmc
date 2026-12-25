@@ -78,8 +78,8 @@ class _SupportsComparison(Protocol[_T_contra]):
     def __ge__(self, other: _T_contra, /) -> bool: ...
 
 
-_Subtractable_T = TypeVar("_Subtractable_T", bound=_SupportsSub[Any, Any])
-_Multiplicable_T = TypeVar("_Multiplicable_T", bound=_SupportsMul[Any, Any])
+_Subtractable_T = TypeVar("_Subtractable_T", bound=_SupportsSub)
+_Multiplicable_T = TypeVar("_Multiplicable_T", bound=_SupportsMul)
 _Comparable_T = TypeVar("_Comparable_T", bound=_SupportsComparison)
 
 ########################################
@@ -305,10 +305,12 @@ def permutations(iterable: Iterable[_T],
                  ) -> Iterable[List[_T]]: ...
 
 
-def sub_values(iterable: Iterable[_Subtractable_T]) -> _Subtractable_T: ...
+def sub_values(iterable: Iterable[_Subtractable_T], start: _Numbers = 0
+               ) -> _Subtractable_T: ...
 
 
-def mul_values(iterable: Iterable[_Multiplicable_T]) -> _Multiplicable_T: ...
+def mul_values(iterable: Iterable[_Multiplicable_T], start: _Numbers = 1
+               ) -> _Multiplicable_T: ...
 
 
 def int_from_str_or_bytes(str_or_bytes: Union[str, bytes], base: int,

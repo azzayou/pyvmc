@@ -1053,19 +1053,22 @@ def permutations(iterable, algorithm=2):
     return iter(result)
 
 
-def sub_values(iterable):
-    """Subtract all numbers inside an iterable."""
-    iterator = iter(iterable)
-    result = next(iterator)
-    return result - sum(iterator)
-
-
-def mul_values(iterable):
-    """Multiply all numbers inside an iterable.
-
-    Warning: in case if ``iterable`` is empty. function will Return 1.
+def sub_values(iterable, start=0):
+    """Return Subtraction between first number with reset numbers of iterable.
+    if iterable is empty. Return `start` value (default: 0).
     """
-    result = 1
+    iterator = iter(iterable)
+    result = next(iterator, start)
+    for n in iterator:
+        result -= n
+    return result
+
+
+def mul_values(iterable, start=1):
+    """Return Multiplication between `start` value (default: 1)
+    with numbers of iterable. if iterable is empty. Return `start`.
+    """
+    result = start
     for n in iterable:
         result *= n
     return result
