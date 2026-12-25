@@ -1133,11 +1133,10 @@ def int_from_str_or_bytes(str_or_bytes, base, default_int_max_str=1000):
             return int(str_or_bytes.encode("hex"), base=base)
         except (AttributeError, LookupError):
             if isinstance(str_or_bytes, str):
-                hex_code = "%x" % ord(str_or_bytes)
-                return int(hex_code, base=base)
-            else:  # hex code bytes like: b"\x0f"
-                hex_code = "%x" % str_or_bytes[0]
-                return int(hex_code, base=base)
+                hex_codes = "".join("%02x" % ord(s) for s in str_or_bytes)
+            else:  # hex code bytes like: b"\x0f\x23"
+                hex_codes = "".join("%02x" % s for s in str_or_bytes)
+            return int("0x%s" % hex_codes, base=base)
 
 
 ################################ Check Functions ###############################
