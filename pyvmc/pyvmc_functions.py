@@ -501,7 +501,7 @@ def isfinite(x):
 
     Info: added for backwork compatibility.
     """
-    return not (math.isinf(x) or math.isinf(x))
+    return not (math.isinf(x) or math.isnan(x))
 
 
 @_math_backwork
