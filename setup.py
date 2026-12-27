@@ -2,15 +2,18 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-#### Import Python Library
+#--- Import Python Library
 import os.path
 
-try:
-    module = __import__("distutils.core", globals(), locals()).core
-except ModuleNotFoundError:
-    module = __import__("setuptools", globals(), locals())
+#--- Import Files
+from pyvmc import __version__ as pyvmc_version
 
-setup = module.setup
+try:
+    module_distutils = __import__("distutils.core")
+    setup = module_distutils.core.setup
+except ModuleNotFoundError:
+    module_distutils = __import__("setuptools")
+    setup = module_distutils.setup
 
 
 current_dir = os.path.dirname(__file__)
@@ -29,7 +32,7 @@ setup(
     ## About package
     packages=["pyvmc"],
     name="pyvmc",
-    version="0.1.0",
+    version=pyvmc_version,
     license="MIT",
     license_files=["LICENSE"],
     description="Python Vectors Matrices Colors",
