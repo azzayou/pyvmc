@@ -103,9 +103,7 @@ class FixList(object):
         return reversed(self._data)
 
     def __contains__(self, value):
-        if self:
-            return any((v is value) or (v == value) for v in self)
-        return False
+        return value in self._data
 
     def __copy__(self):
         return self.__class__(copy.copy(self._data))
