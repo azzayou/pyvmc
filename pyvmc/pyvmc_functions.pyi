@@ -499,7 +499,7 @@ def is_vector_positive(any_vector: _IterableNumbers) -> bool: ...
 
 
 #-------------------- Compassion isclose
-def is_vector_close_vector(v1: _AnyVector, v2: _AnyVector,
+def is_vector_close_vector(v1: _IterableNumbers, v2: _IterableNumbers,
                            rel_tol: _Numbers = 1e-09, abs_tol: _Numbers = 0.0
                            ) -> bool: ...
 
