@@ -166,6 +166,9 @@ def _builtin_backwork(type_or_class):
 
 @_builtin_backwork
 class zip(object):
+    _NOT_BUILTIN = object()
+    """DON'T MODIFY THIS VALUE. THIS FOR CHECK ONLY."""
+
     def __new__(cls, *iterables, **kwargs):
         """Return Iterator of n-length tuples,
         where n is the number of iterables passed as positional arguments.
@@ -209,6 +212,9 @@ class zip(object):
 
 @_builtin_backwork
 class map(object):
+    _NOT_BUILTIN = object()
+    """DON'T MODIFY THIS VALUE. THIS FOR CHECK ONLY."""
+
     def __new__(cls, func, *iterables, **kwargs):
         """Return Iterator that computes the function using arguments from each
         of the iterables. Stops when the shortest iterable is exhausted.
@@ -257,6 +263,9 @@ class map(object):
 
 @_builtin_backwork
 class enumerate(object):
+    _NOT_BUILTIN = object()
+    """DON'T MODIFY THIS VALUE. THIS FOR CHECK ONLY."""
+
     def __new__(cls, iterable, start=0):
         """Return an enumerate object.
 
@@ -295,10 +304,10 @@ class enumerate(object):
 
 @_builtin_backwork
 class range(object):
-    _DEFAULT_STOP = object()
-    """DON'T MODIFY THIS VALUE. AND DON'T ACCESS IT!!!"""
+    _NOT_BUILTIN = object()
+    """DON'T MODIFY THIS VALUE. THIS FOR CHECK ONLY."""
 
-    def __new__(cls, start, stop=_DEFAULT_STOP, step=1):
+    def __new__(cls, start, stop=_NOT_BUILTIN, step=1):
         """range([start,] stop[, step]) -> range object
 
         Return an object that produces a sequence of integers from start
@@ -310,7 +319,7 @@ class range(object):
 
         Info: added for backwork compatibility.
         """
-        if stop is range._DEFAULT_STOP:
+        if stop is range._NOT_BUILTIN:
             start, stop = 0, start
         #---- check
         for x in (start, stop, step):
@@ -393,14 +402,41 @@ class range(object):
                 counter -= self.step
                 yield counter
 
+    def __contains__(self, value):
+        if isinstance(value, int):
+            if self.start <= value < self.stop:
+                return ((value - self.start) % self.step) == 0
+        return False
 
-if hasattr(range, "_DEFAULT_STOP"):
+    def index(self, value, start=0, stop=None):
+        """Return first index of value.
+        Raises ValueError if the value is not present.
+        """
+        # Info: from Sequence.index in CPython implementation. with some changes
+        if start < 0:
+            start = max(len(self) + start, 0)
+        if stop is not None and stop < 0:
+            stop += len(self)
+        if value in self[start:stop]:
+            return (value - start) // abs(self.step)
+        raise ValueError("%s not in range." % str(value))
+
+    def count(self, value):
+        """Return number of occurrences of value."""
+        # range always either has one number or it doesn't.
+        return int(value in self)
+
+
+if hasattr(range, "_NOT_BUILTIN"):
     # Note: register only if custom class is defined.
     Sequence.register(range)
 
 
 @_builtin_backwork
 class sentinel(object):
+    _NOT_BUILTIN = object()
+    """DON'T MODIFY THIS VALUE. THIS FOR CHECK ONLY."""
+
     def __new__(cls, name, *args, **kwargs):
         """Create a unique sentinel object with the given name.
 

@@ -115,8 +115,8 @@ class FixList(object):
 
     #--------- Methods
     def index(self, value, start=0, stop=None):
-        """Return first index of `value`.
-        Raises ValueError if the `value` is not present.
+        """Return first index of value.
+        Raises ValueError if the value is not present.
         """
         # Info: from Sequence.index in CPython implementation. with some changes
         if start < 0:
@@ -131,7 +131,7 @@ class FixList(object):
         raise ValueError
 
     def count(self, value):
-        """Return number of Occurrences of a `value`."""
+        """Return number of Occurrences of value."""
         # Info: from Sequence.count in CPython implementation.
         return sum(1 for v in self if (v is value) or (v == value))
 

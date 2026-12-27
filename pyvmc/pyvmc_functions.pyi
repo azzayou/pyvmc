@@ -127,6 +127,8 @@ def _builtin_backwork(type_or_class: Type) -> Type: ...
 
 
 class zip(object, Generic[_T_co]):
+    _NOT_BUILTIN: Final[object]
+
     @overload
     def __new__(cls, *, strict: bool = False) -> zip: ...
     @overload
@@ -148,6 +150,8 @@ class zip(object, Generic[_T_co]):
 
 
 class map(object, Generic[_S]):
+    _NOT_BUILTIN: Final[object]
+
     @overload
     def __new__(cls, func: Callable[[_T], _S], iterable: Iterable[_T], /, *,
                 strict: bool = False) -> map[_S]: ...
@@ -168,6 +172,8 @@ class map(object, Generic[_S]):
 
 
 class enumerate(object, Generic[_T]):
+    _NOT_BUILTIN: Final[object]
+
     def __new__(cls, iterable: Iterable[_T], start: int = 0
                 ) -> enumerate[Tuple[int, _T]]: ...
 
@@ -177,14 +183,14 @@ class enumerate(object, Generic[_T]):
 
 @final
 class range(Sequence[int]):  # this subclass Only of object in `.py` file.
-    _DEFAULT_STOP: Final[object]
+    _NOT_BUILTIN: Final[object]
 
     @overload
-    def __new__(cls, stop: int, /) -> range: ...
+    def __new__(cls, stop: int) -> range: ...
     @overload
-    def __new__(cls, start: int, stop: int, /) -> range: ...
+    def __new__(cls, start: int, stop: int) -> range: ...
     @overload
-    def __new__(cls, start: int, stop: int, step: int = 1, /) -> range: ...
+    def __new__(cls, start: int, stop: int, step: int = 1) -> range: ...
 
     @property
     def start(self) -> int: ...
@@ -197,18 +203,25 @@ class range(Sequence[int]):  # this subclass Only of object in `.py` file.
     def __repr__(self) -> str: ...
 
     @overload
-    def __getitem__(self, key: int, /) -> int: ...
+    def __getitem__(self, key: int) -> int: ...
     @overload
-    def __getitem__(self, key: slice, /) -> range: ...
+    def __getitem__(self, key: slice) -> range: ...
 
     def __len__(self) -> int: ...
     def __iter__(self) -> Iterator[int]: ...
     def __reversed__(self) -> Iterator[int]: ...
+    def __contains__(self, value: object) -> bool: ...
+
+    def index(self, value: object, start: int = 0, stop: Optional[int] = None
+              ) -> int: ...
+
+    def count(self, value: object) -> Literal[0, 1]: ...
 
 
 
 @final
 class sentinel(object):
+    _NOT_BUILTIN: Final[object]
     __name__: str
 
     def __new__(cls, name: str, /, *, repr: Optional[str] = None

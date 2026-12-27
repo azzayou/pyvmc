@@ -226,7 +226,7 @@ RAYWHITE: Final[Color]
 ALL_COLORS: Final[List[Color]]
 
 
-class Vector(FixList):
+class Vector(FixList[_Numbers]):
 
     def __init__(self, iterable_numbers: Iterable[_Numbers], *args, **kwargs
                  ) -> None:
