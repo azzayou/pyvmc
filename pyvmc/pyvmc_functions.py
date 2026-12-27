@@ -123,34 +123,29 @@ def check_is_square_matrix(any_matrix):
 
 #--------------------------- Backwork Compatibility ----------------------------
 def _builtin_backwork(type_or_class):
-    """Decorator for class/type and its name same name in builtins.
-    for backwork compatibility.
+    """Return builtin class (has same name of giving argument) if it has all
+    functionality in new Python implementation.
+    Otherwise, Return giving argument (class/type).
 
     Warning: ``type_or_class`` Must be a class/type. Or it will raise TypeError.
-    Warning: raise ValueError. if global variable called
-    ``PYVMC_FORCE_BUILTIN`` and ``PYVMC_FORCE_CUSTOM`` both to be True.
 
-    Note: if define global variable called ``PYVMC_FORCE_BUILTIN`` to be True.
-    it will force if name of ``type_or_class`` exit in builtins return it
-    otherwise return None.
-
-    Note: if define global variable called ``PYVMC_FORCE_CUSTOM`` to be True.
-    it will force return ``type_or_class``.
+    Note: if in global scope define variable called ``PYVMC_FORCE_BUILTIN``.
+    if it's value is True. Force to return builtins or None if it doesn't exist.
+    if it's value is False. Force to return giving argument (class/type).
+    if it's value is None, or it's not defined. function will behave normally.
     """
     #---- check
     if not isinstance(type_or_class, type):
         raise TypeError("Expect Type or Class Not `%s`." % str(type_or_class))
-    __force_builtins = globals().get("PYVMC_FORCE_BUILTIN", False)
-    __force_custom = globals().get("PYVMC_FORCE_CUSTOM", False)
-    if __force_builtins and __force_custom:
-        raise ValueError("CAN'T ENABLE BOTH"
-                         " `PYVMC_FORCE_BUILTIN` `PYVMC_FORCE_CUSTOM`.")
-    elif __force_builtins:
-        return getattr(builtins_module, type_or_class.__name__, None)
-    elif __force_custom:
-        return type_or_class
     #---- end check
     name_class = type_or_class.__name__
+    #---- config
+    __force_builtin = globals().get("PYVMC_FORCE_BUILTIN", None)
+    if __force_builtin is not None:
+        if __force_builtin:
+            return getattr(builtins_module, name_class, None)
+        return type_or_class
+    #---- end config
     if (((name_class == "zip") or (name_class == "map"))
             and hasattr(builtins_module, name_class)):
         import inspect
@@ -437,17 +432,32 @@ class sentinel(object):
 
 
 def _math_backwork(func):
-    """Decorator for math functions are NOT existed in all python version.
-    make function use the defined function ONLY if math function is Not exist.
+    """Return math function (has same name of giving argument) if it has all
+    functionality in new Python implementation.
+    Otherwise, Return giving argument (Function).
 
     Warning: ``func`` Must be a Function. Or it will raise TypeError.
+
+    Note: if in global scope define variable called ``PYVMC_FORCE_MATH``.
+    if it's value is True. Force to return math function or None if it doesn't
+    exist.
+    if it's value is False. Force to return giving argument (Function).
+    if it's value is None, or it's not defined. function will behave normally.
     """
     #---- check
     if not isinstance(func, type(_math_backwork)):  # FunctionType
         raise TypeError("Expect Function type/class Not %s" % type(func))
     #---- end check
-    if hasattr(math, func.__name__):
-        return getattr(math, func.__name__)
+    function_name = func.__name__
+    #---- config
+    __force_math = globals().get("PYVMC_FORCE_MATH", None)
+    if __force_math is not None:
+        if __force_math:
+            return getattr(math, function_name, None)
+        return func
+    #---- end config
+    if hasattr(math, function_name):
+        return getattr(math, function_name)
     return func
 
 
