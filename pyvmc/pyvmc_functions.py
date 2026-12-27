@@ -1,14 +1,13 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-Function for most Operation and Comparison between Vectors.
-also for most Operation for Matrices and some collision detection.
-also there are other math function (including ``math`` module its self)
-for Backwork Compatibility.
+Functions for most Operation and Comparison for Vectors and Matrices.
+also for Backwork Compatibility of math function and builtins classes.
+and for checks and collision detection. and more...
 
-Note: Quaternion order is (x, y, z, w).
+Info: Quaternion order is (x, y, z, w).
 
-Note: Euler angles Support Tait–Bryan Angles Only (no repeat axis)
+Info: Euler angles Support Tait–Bryan Angles Only (no repeat axis)
 and it's follow this order ``yaw`` and ``pitch`` and ``roll``.
 
 Info: Vector is Sequence of Numbers (float or integer).
