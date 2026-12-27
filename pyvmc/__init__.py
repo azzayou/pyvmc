@@ -958,6 +958,52 @@ class Vector(FixList):
         """
         return self.__class__(vector_midpoint(self, vector))
 
+    def angle_with(self, vector):
+        """Return angle (in radians [0, pi]) between two Vectors in N-Dimension.
+
+        Warning: if Vectors don't have same length. it will raise IndexError.
+
+        Examples:
+
+        >>> vector1, vector2 = Vector([0, 1]), Vector([1, 1])
+        >>> print(vector1.angle_with(vector2))  # output: pi/4
+        0.7853981633974484
+        >>> print(vector1.angle_with([-1, 0]))  # work with any Sequence
+        1.5707963267948966
+        >>> vector3, vector4 = Vector([1, 1, 1]), Vector([-1, -1, -1])
+        >>> print(vector3.angle_with(vector4))  # output: pi/4
+        3.141592653589793
+        """
+        return angle_vectors(self, vector)
+
+    def vector3_cross_product_with(self, vector):
+        """Return Vector3 of Cross Product with Vectors {1, 2, 3}-Dimension.
+
+        Warning: if Vectors don't have same length. it will raise IndexError.
+
+        Warning: if any Vectors is not {1, 2, 3}-Dimension.
+        it will raise ValueError.
+
+        Examples:
+
+        >>> v1_cross, v2_cross = Vector([10]), Vector([-2])
+        >>> result1 = v1_cross.vector3_cross_product_with(v2_cross)
+        >>> print(result1, type(result1).__name__)
+        [x=0, y=0, z=0] Vector3
+        >>> v3_cross, v4_cross = Vector([1, 2]), Vector([10, 7])
+        >>> result2 = v3_cross.vector3_cross_product_with(v4_cross)
+        >>> print(result2, type(result2).__name__)
+        [x=0, y=0, z=-13] Vector3
+        >>> result2 = v3_cross.vector3_cross_product_with([4, -8])# any Sequence
+        >>> print(result2, type(result2).__name__)
+        [x=0, y=0, z=-16] Vector3
+        >>> v5_cross, v6_cross = Vector([1, 2, 10]), Vector([10, 7, 3])
+        >>> result3 = v5_cross.vector3_cross_product_with(v6_cross)
+        >>> print(result3, type(result3).__name__)
+        [x=-64, y=97, z=-13] Vector3
+        """
+        return Vector3(vector3_cross_product_vectors(self, vector))
+
     def dot_product(self, *any_vectors):
         """Return Dot Product between Vectors (Must have same length).
 
@@ -1116,40 +1162,7 @@ class Vector2(Vector):
         return int(self.y)
 
     #--------- Methods
-    def angle_with(self, vector2, center=None):
-        """Return Angle (in radians range in [-pi, pi]) Between 2 Vector2 (x, y)
-         based on ``center``.
-
-        Warning: ``center`` Must not Equal To any ``v1`` or ``v2``.
-         Or it will raise ValueError.
-
-        Note: if ``center`` is None Or not specified. it will be [x=0, y=0].
-
-        Note: output will return angle in radius between [-pi, pi].
-
-        Examples:
-
-        >>> v1 = Vector2((0, 1))
-        >>> v2 = Vector2((1, 0))
-        >>> c = Vector2((0.5, 0.5))
-        >>> print(v1.angle_with(v2))
-        -1.5707963267948966
-        >>> print(v2.angle_with(v1))
-        1.5707963267948966
-        >>> print(v1.angle_with((10 ,10)))  # work with any sequence
-        -0.7853981633974483
-        >>> print(v1.angle_with(v2, center=c))
-        3.141592653589793
-        >>> print(v1.angle_with(v2, center=(-1, -1)))  # work with any sequence
-        -0.6435011087932844
-        """
-        return angle_v2(self, vector2, center=center)
-
-    def cross_product(self, vector2):
-        """Cross Product Between 2 Vector2 (x, y).
-        Return a Vector3 (First 2 Numbers are always zero 0).
-        """
-        return Vector3(cross_product_v2(self, vector2))
+    pass  # placeholder
 
 
 Point2D = Vector2
@@ -1254,39 +1267,7 @@ class Vector3(Vector):
         return int(self.z)
 
     #--------- Methods
-    def angle_with(self, vector3, center=None):
-        """Return Angle Between 2 Vector3 (x, y, z) based on center.
-
-        Warning: ``center`` Must not Equal To any ``v1`` or ``v2``.
-         Or it will Raise ValueError.
-
-        Note: ``center`` (by default None)
-        | * if it's None or not specified. center will be [x=0, y=0, z=0].
-        | * if it's specified use it (it should be any Vector2 (x, y, z)).
-
-        Note: output will return angle in radius between [-pi, pi].
-
-        Examples:
-
-        >>> v1 = Vector3((0, 1, 0))
-        >>> v2 = Vector3((1, 0, 1))
-        >>> c = Vector3((0.5, 0.5, 0.5))
-        >>> print(v1.angle_with(v2))
-        1.5707963267948966
-        >>> print(v2.angle_with(v1))
-        1.5707963267948966
-        >>> print(v1.angle_with((10, 10, 10)))  # work with any sequence
-        0.9553166181245093
-        >>> print(v1.angle_with(v2, center=c))
-        3.141592653589793
-        >>> print(v1.angle_with(v2, center=(-1, -1, -1)))  # work with any sequence
-        0.6154797086703873
-        """
-        return angle_v3(self, vector3, center=center)
-
-    def cross_product(self, vector3):
-        """Cross Product Between 2 Vector3 (x, y, z). Return a Vector3."""
-        return Vector3(cross_product_v3(self, vector3))
+    pass  # placeholder
 
 
 Point3D = Vector3

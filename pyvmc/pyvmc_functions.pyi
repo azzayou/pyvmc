@@ -545,6 +545,9 @@ def magnitude_vector_sq(any_vector: _IterableNumbers) -> _Numbers: ...
 def magnitude_vector(any_vector: _IterableNumbers) -> _Numbers: ...
 
 
+def angle_vectors(v: _AnyVector, u: _AnyVector) -> _Numbers: ...
+
+
 def vector_normalize(any_vector: _AnyVector) -> _IteratorNumbers: ...
 
 
@@ -603,20 +606,11 @@ def string_format_vector(any_vector: _IterableNumbers, format_spec: str
 
 
 #----------------------------- Vector2 Functions -------------------------------
-def cross_product_v2(v1: _AnyVector2, v2: _AnyVector2
-                     ) -> Tuple[Literal[0], Literal[0], _Numbers]: ...
-
-
-def angle_v2(v1: _AnyVector2, v2: _AnyVector2,
-             center: Optional[_AnyVector2] = None) -> _Numbers: ...
-
+pass  # placeholder
 
 #----------------------------- Vector3 Functions -------------------------------
-def cross_product_v3(v1: _AnyVector3, v2: _AnyVector3) -> _Tuple3Numbers: ...
-
-
-def angle_v3(v1: _AnyVector3, v2: _AnyVector3,
-             center: Optional[_AnyVector3] = None) -> _Numbers: ...
+def vector3_cross_product_vectors(v: _AnyVector, u: _AnyVector
+                                  ) -> _Tuple3Numbers: ...
 
 
 def axis_angle_from_quaternion(quaternion: _AnyVector4) -> _AxisAngle: ...

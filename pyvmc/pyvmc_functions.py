@@ -2300,6 +2300,30 @@ def magnitude_vector(any_vector):
     return sum(x ** 2 for x in any_vector) ** 0.5
 
 
+def angle_vectors(v, u):
+    """Return angle (in radians [0, pi]) between two Vectors in N-Dimension.
+
+    Warning: if Vectors don't have same length. it will raise IndexError.
+
+    Info: https://en.wikipedia.org/wiki/Angle#In_space
+
+    Examples:
+
+    >>> vector1, vector2 = (0, 1), (1, 1)
+    >>> print(angle_vectors(vector1, vector2))  # output: pi/4
+    0.7853981633974484
+    >>> vector3, vector4 = (1, 1, 1), (-1, -1, -1)
+    >>> print(angle_vectors(vector3, vector4))  # output: pi/4
+    3.141592653589793
+    """
+    # Info: using formula `v.u = cos(O)*|u|*|v|` <=> `O = acos((v.u)/(|u|*|v|))`
+    length = check_is_length_obj(len(v), u)
+    dot_product = sum(v[i] * u[i] for i in range(length))
+    v_magnitude = sum(x*x for x in v) ** 0.5
+    u_magnitude = sum(x*x for x in u) ** 0.5
+    return math.acos(max(-1, min(dot_product / (v_magnitude * u_magnitude), 1)))
+
+
 def vector_normalize(any_vector):
     """Return a Normalized Vector.
 
@@ -2482,167 +2506,43 @@ def string_format_vector(any_vector, format_spec):
     return "[%s]" % ", ".join(format(x, format_spec) for x in any_vector)
 
 #----------------------------- Vector2 Functions -------------------------------
-def cross_product_v2(v1, v2):
-    """Cross Product Between 2 Vector2 (x, y).
-    Return a Tuple of 3 Numbers (First 2 Numbers are always zero 0).
-
-    Warning: if any length of ``v1`` or ``v2`` or ``center`` Not Equal To 2.
-    it will raise IndexError.
-
-    Examples:
-
-    >>> v1_cross = (1, 2)
-    >>> v2_cross = (10, 7)
-    >>> print(cross_product_v2(v1_cross, v2_cross))
-    (0, 0, -13)
-    >>> v1_cross = (3, 7)
-    >>> v2_cross = (5, 12)
-    >>> print(cross_product_v2(v1_cross, v2_cross))
-    (0, 0, 1)
-    """
-    #---- check
-    if not (len(v1) == len(v2) == 2):
-        got = "v1=%s, v2=%s" % (str(v1), str(v2))
-        raise IndexError("Expect `v1` And `v2` be Vector2, got: `%s`" % got)
-    #---- end check
-    return 0, 0, (v1[0] * v2[1]) - (v1[1] * v2[0])
-
-
-def angle_v2(v1, v2, center=None):
-    """Return Angle (in radians range in [-pi, pi]) Between 2 Vector2 (x, y)
-    based on center.
-
-    Warning: if any length of ``v1`` or ``v2`` or ``center`` Not Equal To 2.
-    it will raise IndexError.
-
-    Warning: ``center`` Must not Equal To any ``v1`` or ``v2``.
-    it will Raise ValueError.
-
-    Note: if ``center`` is None Or not specified. it will be [x=0, y=0].
-
-    Note: output will return angle in radius between [-pi, pi].
-
-    Examples:
-
-    >>> vector1 = (0, 1)
-    >>> vector2 = (1, 0)
-    >>> print(angle_v2(vector1, vector2))
-    -1.5707963267948966
-    >>> print(angle_v2(vector2, vector1))
-    1.5707963267948966
-    >>> print(angle_v2(vector1, vector2, center=(0.5, 0.5)))
-    3.141592653589793
-    >>> print(angle_v2(vector2, vector1, center=(0.5, 0.5)))
-    3.141592653589793
-    >>> try:
-    ...     print(angle_v2(vector1, vector2, center=(1, 0)))
-    ... except ValueError:
-    ...     print("DON'T make any point/vector same as center!!")
-    DON'T make any point/vector same as center!!
-    """
-    if not center:
-        center = [0, 0]
-    #---- check
-    if not (len(center) == len(v1) == len(v2) == 2):
-        message = "Expect `center` And `v1` And `v2` be Vector2, got `%s`"
-        got = "v1=%s, v2=%s, center=%s" % (str(v1), str(v2), str(center))
-        raise IndexError(message % got)
-    if (all(map(lambda c, x: c == x, center, v1))
-            or all(map(lambda c, x: c == x, center, v2))):
-        message = "Expect `center` Not Equal To `v1` or `v2`, got: `%s`"
-        got = "v1=%s, v2=%s, center=%s" % (str(v1), str(v2), str(center))
-        raise ValueError(message % got)
-    #---- end check
-    v1 = list(map(lambda x, c: x - c, v1, center))
-    v2 = list(map(lambda x, c: x - c, v2, center))
-    return math.atan2((v1[0] * v2[1]) - (v1[1] * v2[0]),  # cross product
-                      sum(map(lambda x1, x2: x1 * x2, v1, v2)))  # dot product
-
+pass  # placeholder
 
 #----------------------------- Vector3 Functions -------------------------------
-def cross_product_v3(v1, v2):
-    """Cross Product Between 2 Vector3 (x, y, z). Return a Tuple of 3 Numbers.
+def vector3_cross_product_vectors(v, u):
+    """Return Cross Product between 2 Vectors {1, 2, 3}-Dimension.
 
-    Warning: if any length of ``v1`` or ``v2`` or ``center`` Not Equal To 3.
-    it will raise IndexError.
+    Warning: if Vectors don't have same length. it will raise IndexError.
+
+    Warning: if any Vectors is not {1, 2, 3}-Dimension.
+    it will raise ValueError.
+
+    Info: https://en.wikipedia.org/wiki/Cross_product#Definition
 
     Examples:
 
-    >>> v1_cross = (1, 2, 10)
-    >>> v2_cross = (10, 7, 3)
-    >>> print(cross_product_v3(v1_cross, v2_cross))
+    >>> v1_cross, v2_cross = [10], [-2]
+    >>> print(vector3_cross_product_vectors(v1_cross, v2_cross))
+    (0, 0, 0)
+    >>> v3_cross, v4_cross = (1, 2), (10, 7)
+    >>> print(vector3_cross_product_vectors(v3_cross, v4_cross))
+    (0, 0, -13)
+    >>> v5_cross, v6_cross = (1, 2, 10), (10, 7, 3)
+    >>> print(vector3_cross_product_vectors(v5_cross, v6_cross))
     (-64, 97, -13)
-    >>> v3_cross = (-4, 0, 8)
-    >>> v4_cross = (9, 16, 2)
-    >>> print(cross_product_v3(v3_cross, v4_cross))
-    (-128, 80, -64)
     """
-    #---- check
-    if not (len(v1) == len(v2) == 3):
-        got = "v1=%s, v2=%s" % (str(v1), str(v2))
-        raise IndexError("Expect `v1` And `v2` be Vector3, got: `%s`" % got)
-    #---- end check
-    return ((v1[1] * v2[2]) - (v1[2] * v2[1]),
-            (v1[2] * v2[0]) - (v1[0] * v2[2]),
-            (v1[0] * v2[1]) - (v1[1] * v2[0]))
-
-
-def angle_v3(v1, v2, center=None):
-    """Return Angle (in radians range in [-pi, pi]) Between 2 Vector3 (x, y, z)
-     based on center.
-
-    Warning: if any length of ``v1`` or ``v2`` or ``center`` Not Equal To 3.
-    it will raise IndexError.
-
-    Warning: ``center`` Must not Equal To any ``v1`` or ``v2``.
-    it will Raise ValueError.
-
-    Note: if ``center`` is None Or not specified. it will be [x=0, y=0, z=0].
-
-    Examples:
-
-    >>> vector1 = (0, 1, 0)
-    >>> vector2 = (1, 0, 1)
-    >>> vector3 = (10, 2, 10)
-    >>> print(angle_v3(vector1, vector2))
-    1.5707963267948966
-    >>> print(angle_v3(vector2, vector1))
-    1.5707963267948966
-    >>> print(angle_v3(vector1, vector3))
-    1.4303066250413763
-    >>> print(angle_v3(vector3, vector1))
-    ... # in 3D reverse the order not change result !
-    1.4303066250413763
-    >>> print(angle_v3(vector1, vector2, center=(0.5, 0.5, 0.5)))
-    3.141592653589793
-    >>> print(angle_v3(vector2, vector1, center=(0.5, 0.5, 0.5)))
-    3.141592653589793
-    >>> try:
-    ...     print(angle_v3(vector1, vector2, center=(1, 0, 1)))
-    ... except ValueError:
-    ...     print("DON'T make any point/vector same as center!!")
-    DON'T make any point/vector same as center!!
-    """
-    if not center:
-        center = [0, 0, 0]
-    #---- check
-    if not (len(center) == len(v1) == len(v2) == 3):
-        message = "Expect `center` And `v1` And `v2` be Vector3, got: `%s`"
-        got = "v1=%s, v2=%s, center=%s" % (str(v1), str(v2), str(center))
-        raise IndexError(message % got)
-    if (all(map(lambda c, x: c == x, center, v1))
-            or all(map(lambda c, x: c == x, center, v2))):
-        message = "Expect `center` Not Equal To `v1` or `v2`, got: `%s`"
-        got = "v1=%s, v2=%s, center=%s" % (str(v1), str(v2), str(center))
-        raise ValueError(message % got)
-    #---- end check
-    v1 = list(map(lambda x, c: x - c, v1, center))
-    v2 = list(map(lambda x, c: x - c, v2, center))
-    cross_product = ((v1[1] * v2[2]) - (v1[2] * v2[1]),
-                     (v1[2] * v2[0]) - (v1[0] * v2[2]),
-                     (v1[0] * v2[1]) - (v1[1] * v2[0]))
-    return math.atan2(sum(x ** 2 for x in cross_product) ** 0.5,
-                      sum(map(lambda x1, x2: x1 * x2, v1, v2)))  # dot product
+    length = check_is_length_obj(len(v), u)
+    if length == 1:
+        return 0, 0, 0
+    elif length == 2:
+        return 0, 0, (v[0] * u[1]) - (v[1] * u[0])
+    elif length == 3:
+        return ((v[1] * u[2]) - (v[2] * u[1]),
+                (v[2] * u[0]) - (v[0] * u[2]),
+                (v[0] * u[1]) - (v[1] * u[0]))
+    else:
+        raise ValueError(
+            "Expected Vectors be either {1-2-3}-Dimension. got: %i" % length)
 
 
 def axis_angle_from_quaternion(quaternion):
