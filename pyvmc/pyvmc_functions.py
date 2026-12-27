@@ -58,8 +58,8 @@ nan = float('nan')
 
 # Info: `EM` / `em` stand for ``Error Message``
 EM_UNSUPPORTED_EULER_ORDER = (
-    ("Support Tait–Bryan Angles Only like one of %s," % str(EulerAnglesOrders))
-    + " But Not %s")
+ "Support Tait–Bryan Angles Only like one of {},".format(str(EulerAnglesOrders))
+ + " But Not %s")
 EM_NOT_TUPLE_INDEX = "Expect tuple of 2 index (integers or/and slices), got: %s"
 EM_WRONG_SIZE_MATRIX = "Expect size of matrix be (%ix%i)."
 EM_WRONG_LENGTH_OBJ = "Expect length of object be %i."

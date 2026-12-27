@@ -39,8 +39,7 @@ MATRIX_PATTERN_ATTRIB = r"%s\d+_\d+" % MATRIX_START_LETTER_ATTRIB
 EM_UNSUPPORTED_TYPE_OPERATION = "Unsupported %s operation %s with %s"
 EM_NO_ATTRIBUTE = "%s object has no attribute %s"
 EM_WRONG_MATRIX_PATTERN_ATTRIB = (
-        "Matrix pattern should be like %s," % MATRIX_PATTERN_ATTRIB
-        + " got: %s")
+ "Matrix pattern should be like {},".format(MATRIX_PATTERN_ATTRIB) + " got: %s")
 
 
 class FixList(object):
