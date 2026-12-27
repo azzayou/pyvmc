@@ -11,7 +11,7 @@ this package contain:
 as methods.
 """
 
-#### Enable Feature Python
+#--- Enable Feature Python
 from __future__ import division
 
 __author__ = "azzayou (azzayou9@gmail.com)"  # it's ME :D
@@ -19,11 +19,11 @@ __copyright__ = "Copyright (c) 2026 azzayou"
 __licence__ = "MIT"
 __version__ = "0.1.0"
 
-#### Import Python Library
+#--- Import Python Library
 import copy  # for: copy, deepcopy
 import re  # for: match
 
-#### Import Files
+#--- Import Files
 try:  # in case it imported directly
     from pyvmc.pyvmc_functions import *  # here also imported Sequence, Iterable
 except ModuleNotFoundError:  # in case it installed
@@ -35,21 +35,21 @@ except ModuleNotFoundError:  # in case it installed
 MATRIX_START_LETTER_ATTRIB = "a"
 MATRIX_PATTERN_ATTRIB = r"%s\d+_\d+" % MATRIX_START_LETTER_ATTRIB
 
-## ``EM`` stand for ``Error Message``
+# Info: `EM` / `em` stand for ``Error Message``
 EM_UNSUPPORTED_TYPE_OPERATION = "Unsupported %s operation %s with %s"
 EM_NO_ATTRIBUTE = "%s object has no attribute %s"
 EM_WRONG_MATRIX_PATTERN_ATTRIB = (
-        ("Matrix pattern should be like %s," % MATRIX_PATTERN_ATTRIB)
+        "Matrix pattern should be like %s," % MATRIX_PATTERN_ATTRIB
         + " got: %s")
 
 
-class FixList(Sequence):
-    """FixList is Custom Sequence class/type.
-     for handling Fixed length of Sequence.
+class FixList(object):
+    """Fixed length of Sequence.
+    for handling Fixed length of Sequence.
 
     Example:
 
-    >>> test = FixList(map(lambda i: i**2, range(10)))  # accept any iterable :D
+    >>> test = FixList(i**2 for i in range(10))  # accept any iterable :D
     >>> test
     [0, 1, 4, 9, 16, 25, 36, 49, 64, 81]
     >>> lst = FixList([1,2,3,4])
@@ -59,35 +59,20 @@ class FixList(Sequence):
     2
     >>> lst[2:]
     [3, 4]
-    >>> lst[3] = "I am CHANGED"  # it's just list but without append or insert:D
+    >>> lst[3] = "I am CHANGED"
     >>> lst
     [1, 2, 3, 'I am CHANGED']
-    >>> try:
-    ...     lst[4] = 1
-    ... except IndexError as error:
-    ...     print(error)
-    list assignment index out of range
     >>> lst.index("I am CHANGED")
     3
-    >>> lst.change_data(("a", "b", "c"))  # change multiple at once
+    >>> lst[:3] = ("a", "b", "c")  # change multiple at once.
     >>> lst
     ['a', 'b', 'c', 'I am CHANGED']
-    >>> lst.change_data((2, 3, 4), offset_index=1)
+    >>> lst[1:] = (2, 3, 4)
     >>> lst
     ['a', 2, 3, 4]
-    >>> try:
-    ...     lst.change_data(("too", "many", "new", "data", ":D"))
-    ... except IndexError as error:
-    ...     print("index out of range :C.")
-    index out of range :C.
-    >>> try:
-    ...     del lst[2]
-    ... except NotImplementedError as error:
-    ...     print(error)
-    Delete item from FixList is Not Implemented.
     """
     def __new__(cls, *args, **kwargs):
-        return Sequence.__new__(cls)
+        return object.__new__(cls)
 
     def __init__(self, iterable, *args, **kwargs):
         """Create Instance of FixList."""
@@ -100,6 +85,9 @@ class FixList(Sequence):
     def __repr__(self):
         return repr(self._data)
 
+    def __bool__(self):
+        return bool(self._data)
+
     def __len__(self):
         return self.__length
 
@@ -109,16 +97,16 @@ class FixList(Sequence):
     def __setitem__(self, index, new_value):
         self._data[index] = new_value
 
-    def __delitem__(self, key):
-        """WARNING: NOT IMPLEMENTED."""
-        raise NotImplementedError("Delete item from %s is Not Implemented."
-                                  % self.__class__.__name__)
-
     def __iter__(self):
         return iter(self._data)
 
     def __reversed__(self):
         return reversed(self._data)
+
+    def __contains__(self, value):
+        if self:
+            return any((v is value) or (v == value) for v in self)
+        return False
 
     def __copy__(self):
         return self.__class__(copy.copy(self._data))
@@ -126,63 +114,35 @@ class FixList(Sequence):
     def __deepcopy__(self, memo=None):
         return self.__class__(copy.deepcopy(self._data, memo=memo))
 
-    ########## Methods
-    def change_data(self, new_data, offset_index=0, strict=False):
-        """change values of data from an iterable.
-
-        Note: ``offset_index`` (by default is 0) it's offset index for changing
-        data from new data.
-
-        Note: If ``strict`` is True and length of ``new_data`` is Not Equal To
-        length of self, raise IndexError.
+    #--------- Methods
+    def index(self, value, start=0, stop=None):
+        """Return first index of `value`.
+        Raises ValueError if the `value` is not present.
         """
-        new_length = 0
-        for index, new_value in enumerate(new_data, start=offset_index):
-            new_length += 1
-            self._data[index] = new_value
-        ##### check
-        if strict and new_length != len(self):
-            raise IndexError("Expect data length be %i, got: %i"
-                             % (len(self), new_length))
-        ##### end check
+        # Info: from Sequence.index in CPython implementation. with some changes
+        if start < 0:
+            start = max(len(self) + start, 0)
+        if stop is not None and stop < 0:
+            stop += len(self)
+        i = start
+        for v in self[start:stop]:
+            if (v is value) or (v == value):
+                return i
+            i += 1
+        raise ValueError
 
-    def copy(self):
-        """Return copy of data as same class/tpye of self."""
-        return self.__copy__()
+    def count(self, value):
+        """Return number of Occurrences of a `value`."""
+        # Info: from Sequence.count in CPython implementation.
+        return sum(1 for v in self if (v is value) or (v == value))
 
-    def copy_tuple(self):
-        """Return copy of data as a tuple."""
-        return tuple(self.copy())
 
-    def copy_list(self):
-        """Return copy of data as a list."""
-        return list(self.copy())
-
-    def deepcopy(self, memo=None):
-        """Return deep copy of data as same class/type of self.
-
-        Warning: this function will COST Memory Be CAREFUL.
-        """
-        return self.__deepcopy__(memo=memo)
-
-    def deepcopy_tuple(self, memo=None):
-        """Return deep copy of data as a tuple.
-
-        Warning: this function will COST Memory Be CAREFUL.
-        """
-        return tuple(self.deepcopy(memo=memo))
-
-    def deepcopy_list(self, memo=None):
-        """Return deep copy of data as a list.
-
-        Warning: this function will COST Memory Be CAREFUL.
-        """
-        return list(self.deepcopy(memo=memo))
+Sequence.register(FixList)
 
 
 class Color(FixList):
     """Color RGBA (Red, Green, Blue, Alpha (opacity)).
-     all color value of RGBA Should use any integer with in range [0, 255].
+    all color value of RGBA Should use any integer with in range [0, 255].
 
     Examples:
 
@@ -205,10 +165,6 @@ class Color(FixList):
     >>> color1.a = 1/2  # WARNING: color value always be integer
     >>> color1.a  # in case new value is float it will cut off the float number.
     0
-    >>> print(color1.to_hex_str)
-    #c89b0100
-    >>> print(color1.to_hex_tuple)
-    ('c8', '9b', '01', '00')
     >>> color1.color_normalize
     (0.7843137254901961, 0.6078431372549019, 0.00392156862745098, 0.0)
     >>> color1.rgb
@@ -234,14 +190,14 @@ class Color(FixList):
         specific_length = 4
         if red_green_blue_alpha:
             super(Color, self).__init__(red_green_blue_alpha)
-            ##### check
+            #---- check
             check_is_length_obj(specific_length, self)
             isnt_valid = lambda x: not (isinstance(x, int) and (0 <= x <= 255))
-            if any(map(isnt_valid, self._data)):
+            if any(isnt_valid(v) for v in self):
                 raise ValueError(
                     "Expect all values be integer between [0, 255], got: %s"
                     % str(self))
-            ##### end check
+            #---- end check
         else:
             super(Color, self).__init__(vector_zero(specific_length))
 
@@ -255,7 +211,13 @@ class Color(FixList):
         return self.COLOR_SPECIAL_STR % tuple(
             map(lambda c: format(c, format_spec), self))
 
-    ########## Properties
+    def __setitem__(self, index, new_value):
+        if isinstance(new_value, Iterable):
+            self._data[index] = (int(max(0, min(x, 255))) for x in new_value)
+        else:
+            self._data[index] = int(max(0, min(new_value, 255)))
+
+    #--------- Properties
     @property
     def r(self):
         """Color Red."""
@@ -263,19 +225,7 @@ class Color(FixList):
 
     @r.setter
     def r(self, value):
-        self[0] = int(max(0, min(value, 255)))
-
-    @property
-    def r_hex(self):
-        """Return Color Red value as string of hex code
-        without ``0x`` (Read Only).
-        """
-        return "%02.x" % self.r
-
-    @property
-    def r_bytes(self):
-        """Return Color Red value as bytes (Read Only)."""
-        return b"%02x" % self.r
+        self[0] = value
 
     @property
     def g(self):
@@ -284,19 +234,7 @@ class Color(FixList):
 
     @g.setter
     def g(self, value):
-        self[1] = int(max(0, min(value, 255)))
-
-    @property
-    def g_hex(self):
-        """Return Color Green value as string of hex code
-        without ``0x`` (Read Only).
-        """
-        return "%02.x" % self.g
-
-    @property
-    def g_bytes(self):
-        """Return Color Green value as bytes (Read Only)."""
-        return b"%02x" % self.g
+        self[1] = value
 
     @property
     def b(self):
@@ -305,19 +243,7 @@ class Color(FixList):
 
     @b.setter
     def b(self, value):
-        self[2] = int(max(0, min(value, 255)))
-
-    @property
-    def b_hex(self):
-        """Return Color Blue value as string of hex code
-        without ``0x`` (Read Only).
-        """
-        return "%02x" % self.b
-
-    @property
-    def b_bytes(self):
-        """Return Color Blue value as bytes (Read Only)."""
-        return b"%02x" % self.b
+        self[2] = value
 
     @property
     def a(self):
@@ -326,39 +252,7 @@ class Color(FixList):
 
     @a.setter
     def a(self, value):
-        self[3] = int(max(0, min(value, 255)))
-
-    @property
-    def a_hex(self):
-        """Return Color Alpha (a.k.a. opacity) value as string of hex code
-        without ``0x`` (Read Only).
-        """
-        return "%02x" % self.a
-
-    @property
-    def a_bytes(self):
-        """Return Color Alpha (a.k.a. opacity) value as bytes (Read Only)."""
-        return b"%02x" % self.a
-
-    @property
-    def to_hex_tuple(self):
-        """Return color value as a tuple of strings all hex numbers."""
-        return self.r_hex, self.g_hex, self.b_hex, self.a_hex
-
-    @property
-    def to_hex_str(self):
-        """Return color value as a single string of hex numbers (with ``#``)."""
-        return "#%s%s%s%s" % self.to_hex_tuple
-
-    @property
-    def to_bytes_tuple(self):
-        """Return color value as a tuple of bytes."""
-        return self.r_bytes, self.g_bytes, self.b_bytes, self.a_bytes
-
-    @property
-    def to_bytes(self):
-        """Return color value as a single bytes of all color value together."""
-        return b"%s%s%s%s" % self.to_bytes_tuple
+        self[3] = value
 
     @property
     def color_normalize(self):
@@ -375,120 +269,96 @@ class Color(FixList):
         """Return Same as ``color_normalize`` But only return RGB colors."""
         return self.r / 255, self.g / 255, self.b / 255
 
-    ########## Methods
-    def from_str_or_bytes(self, str_or_bytes, base):
-        """Change Color value based on hex code in a single bytes Or string and
-        ``base``.
+    #--------- Methods
+    def from_hex(self, hex_code):
+        """Change Color value from sting of hex code.
 
-        Warning: ``bytes_or_str`` Must bytes or str of 4 hex code.
-        Or it will raise ValueError.
+        Warning: ``hex_code`` Must be str/bytes of either 8 characters
+        Or 9 if it's start with `#` Or 10 if it's start with `0x`,
+        Or 4 of Unicode (e.g. "\x12\x34\xff\xff", b"\x12\x34\xff\xff").
+        if Not raise ValueError.
 
         Examples:
 
         >>> color = Color((255, 255, 255, 255))
-        >>> print(color)
-        [r=255, g=255, b=255, a=255]
-        >>> color.from_str_or_bytes("0xaaffddff", base=16)
+        >>> color
+        [Red=255, Green=255, Blue=255, Alpha=255]
+        >>> color.from_hex("0xaaffddff")
         >>> print(color)
         [r=170, g=255, b=221, a=255]
-        >>> color.from_str_or_bytes("#505040ee", base=16)
+        >>> color.from_hex("#505040ee")
         >>> print(color)
         [r=80, g=80, b=64, a=238]
-        >>> color.from_str_or_bytes("881100ff", base=16)
+        >>> color.from_hex("881100ff")
         >>> print(color)
         [r=136, g=17, b=0, a=255]
-        >>> color.from_str_or_bytes(b"0x11223344", base=16)
+        >>> color.from_hex("\xe3\xd4\x12\xff")
+        >>> print(color)
+        [r=227, g=212, b=18, a=255]
+        >>> color.from_hex(b"0x11223344")
         >>> print(color)
         [r=17, g=34, b=51, a=68]
-        >>> color.from_str_or_bytes(b"#ff9922ff", base=16)
+        >>> color.from_hex(b"#ff9922ff")
         >>> print(color)
         [r=255, g=153, b=34, a=255]
-        >>> color.from_str_or_bytes(b"ffffffff", base=16)
+        >>> color.from_hex(b"ffffffff")
         >>> print(color)
         [r=255, g=255, b=255, a=255]
-        >>> # color.from_str_or_bytes(b"\x01\x01\x01\x01", base=16)
-        >>> # color = [r=1, g=1, b=1, a=1]
-        >>> try:
-        ...     color.from_str_or_bytes("not valid", base=16)
-        ... except ValueError:
-        ...     print("NOT VALID format.")
-        NOT VALID format.
+        >>> color.from_hex(b"\x01\x01\x01\x01")
+        >>> print(color)
+        [r=1, g=1, b=1, a=1]
         """
-        is_str = isinstance(str_or_bytes, str)
-        is_bytes = isinstance(str_or_bytes, bytes)
-        valid_length = 8
-        is_valid = (len(str_or_bytes) == 4 or (
-                valid_length <= len(str_or_bytes) <= 10))
-        ##### check
-        if is_str and not is_valid:
-            raise ValueError(
-                "Expect either 8 or 9 (start with \"#\")"
-                " Or 10 (start with \"0x\") string of number base %i, got: %s"
-                % (base, str_or_bytes))
-        if is_bytes and not is_valid:
-            raise ValueError(
-                "Expect either 4 bytes of hex code"
-                " Or 8 or 9 (start with \"#\") or 10 (start with \"0x\")"
-                " bytes of number base %i, got: %s" % (base, str_or_bytes))
-        ##### end check
-        the_0x = "0x" if is_str else b"0x"
-        hashtag = "#" if is_str else b"#"
-        if str_or_bytes.startswith(hashtag):
-            str_or_bytes = str_or_bytes[1:]
-        if str_or_bytes.startswith(the_0x):
-            str_or_bytes = str_or_bytes[2:]
-        func_converter = lambda index: int_from_str_or_bytes(
-            str_or_bytes[index:index + 2], base=base)
-        self.change_data(map(func_converter, range(0, valid_length, 2)))
+        if len(hex_code) == 4:
+            if isinstance(hex_code, str):
+                self[:] = (int_from_str(s, base=16) for s in hex_code)
+            else:  # bytes
+                self[:] = (s for s in hex_code)
+        elif 10 >= len(hex_code) >= 8:
+            the_0x = "0x" if isinstance(hex_code, str) else b"0x"
+            hashtag = "#" if isinstance(hex_code, str) else b"#"
+            if hex_code.startswith(the_0x):
+                hex_code = hex_code[2:]
+            elif hex_code.startswith(hashtag):
+                hex_code = hex_code[1:]
+            self[:] = (int_from_str(hex_code[i:i + 2], base=16)
+                          for i in (0, 2, 4, 6))  # range(0, 8, 2)
+        else:
+            message = "Expect str/bytes of 4 hex code, got: %s"
+            raise ValueError(message % str(hex_code))
 
-    def from_tuple(self, t_4str_or_4bytes, base):
-        """change Color value based on tuple of 4 bytes/str and the ``base``.
-
-        Warning: ``tuple_4_s_or_b`` Must tuple of 4 all string or all bytes.
-        Or it will raise ValueError.
+    def from_tuple_hex(self, tuple_hex_code):
+        """change Color value based on tuple of 4 hex code (str/bytes).
 
         Examples:
 
         >>> color = Color((200, 200, 200, 255))
         >>> print(color)
         [r=200, g=200, b=200, a=255]
-        >>> color.from_tuple(("0xff", "0xff", "0xff", "0xff"), base=16)
+        >>> color.from_tuple_hex(("0xff", "0xff", "0xff", "0xff"))
         >>> print(color)
         [r=255, g=255, b=255, a=255]
-        >>> color.from_tuple(("50", "50", "40", "ee"), base=16)
+        >>> color.from_tuple_hex(("50", "50", "40", "ee"))
         >>> print(color)
         [r=80, g=80, b=64, a=238]
-        >>> color.from_tuple((b"ee", b"f0", b"0f", b"ff"), base=16)
+        >>> color.from_tuple_hex(("\xe3", "\xd4", "\x12", "\xff"))
+        >>> print(color)
+        [r=227, g=212, b=18, a=255]
+        >>> color.from_tuple_hex((b"ee", b"f0", b"0f", b"ff"))
         >>> print(color)
         [r=238, g=240, b=15, a=255]
-        >>> color.from_tuple((b"0x00", b"0x00", b"0x00", b"0x00"), base=16)
+        >>> color.from_tuple_hex((b"0x00", b"0x00", b"0x00", b"0xff"))
         >>> print(color)
-        [r=0, g=0, b=0, a=0]
-        >>> color.from_tuple((b"\x01", b"\x01", b"\x01", b"\x01"), base=16)
+        [r=0, g=0, b=0, a=255]
+        >>> color.from_tuple_hex((b"\x01", b"\x01", b"\x01", b"\x01"))
         >>> print(color)
         [r=1, g=1, b=1, a=1]
-        >>> try:
-        ...     color.from_tuple(("01", b"\x01", b"\x01", b"\x01"), base=16)
-        ... except ValueError:
-        ...     print("NO MIXING PLEASE.")
-        NO MIXING PLEASE.
         """
-        str_only = is_contain_only(t_4str_or_4bytes, str)
-        bytes_only = is_contain_only(t_4str_or_4bytes, bytes)
-        ##### check
-        if xor(bytes_only, str_only) and not isinstance(b"", str):
-            ## in Python 2 ``bytes`` are also ``str``. So Error will Not raise
-            raise ValueError("Expect tuple of 4 string Or 4 bytes, got: %s"
-                             % str(t_4str_or_4bytes))
-        ##### end check
-        func_converter = lambda str_or_bytes: int_from_str_or_bytes(
-            str_or_bytes, base=base)
-        self.change_data(map(func_converter, t_4str_or_4bytes))
+        self[:] = (int_from_str(s, base=16) for s in tuple_hex_code)
 
 
-## Note: all those are from Raylib in:
+# Note: all those are from Raylib in:
 # https://www.raylib.com/cheatsheet/cheatsheet.html#colors
-## with some tiny modification of values. THANKS TO RAYLIB :D
+# with some tiny modification of values. THANKS TO RAYLIB :D
 LIGHTGRAY = Color((200, 200, 200, 255))
 GRAY = Color((130, 130, 130, 255))
 DARKGRAY = Color((80, 80, 80, 255))
@@ -515,7 +385,6 @@ BLACK = Color((0, 0, 0, 255))
 BLANK = Color((0, 0, 0, 0))
 MAGENTA = Color((255, 0, 255, 255))
 RAYWHITE = Color((245, 245, 245, 255))
-##
 ALL_COLORS = [LIGHTGRAY, GRAY, DARKGRAY, YELLOW, GOLD, ORANGE, RED, MAROON,
               PINK, MAGENTA, PURPLE, VIOLET, DARKPURPLE, SKYBLUE, BLUE,
               DARKBLUE, GREEN, LIME, DARKGREEN, BEIGE, BROWN, DARKBROWN, WHITE,
@@ -567,25 +436,23 @@ class Vector(FixList):
     [1, 4, 59049]
     >>> pow(v1, v3, mod=10)  # mod is like ``%`` operation
     [1, 4, 9]
-    >>> result = v1 + v2
-    >>> print(result, type(result).__name__)
-    [2, 4, 13] Vector
-    >>> result1 = v1 + (-10, 84, 2)  # any Sequence with same length
+    >>> result1 = v1 + v2
     >>> print(result1, type(result1).__name__)
-    [-9, 86, 5] Vector
-    >>> result2 = (-10, 84, 2) + v1
+    [2, 4, 13] Vector
+    >>> result2 = v1 + (-10, 84, 2)  # any Sequence with same length
     >>> print(result2, type(result2).__name__)
+    [-9, 86, 5] Vector
+    >>> result3 = (-10, 84, 2) + v1
+    >>> print(result3, type(result3).__name__)
     [-9, 86, 5] Vector
     >>> V = Vector([1, 210, -1])
     >>> V.dot_product(v1, v2, v3)
     1379
     >>> V.magnitude
     210.0047618507733
-    >>> V.normalize
-    [0.004761796785877586, 0.9999773250342929, -0.004761796785877586]
-    >>> V  # untouch
+    >>> V
     [1, 210, -1]
-    >>> V.normalize_it()  # now it normalized
+    >>> V.normalize()
     >>> V
     [0.004761796785877586, 0.9999773250342929, -0.004761796785877586]
     >>> V = Vector((1, 2.6, -3.1))  # new one :D
@@ -616,20 +483,18 @@ class Vector(FixList):
     >>> print(r_divmod, type(r_divmod).__name__)
     [(0, 1), (0.0, 2.6), (-1.0, 1.9)] list
     >>> V = Vector([0.999999999, 0.999999999, 0.999999999])
-    >>> V.is_close_value(1)
+    >>> V.is_close_vector((1, 1, 1))  # check if all number is close to vector
     True
-    >>> V * float("nan")
-    [nan, nan, nan]
-    >>> V * float("inf")
-    [inf, inf, inf]
-    >>> V * float("-inf")
-    [-inf, -inf, -inf]
+    >>> V.is_close_value(1)  # check if all number is close to value
+    True
+    >>> V.is_close_zero()  # check if all number is close to zero
+    False
     """
 
     def __format__(self, format_spec):
         return string_format_vector(self, format_spec)
 
-    ########## Operation
+    #--------- Operation
     def method_add(self, other):
         """Addition between a Vector and other.
 
@@ -923,9 +788,9 @@ class Vector(FixList):
         return self.__class__(vector_negative(self))
 
     def __pos__(self):
-        return self.copy()
+        return self
 
-    ########## Properties
+    #--------- Properties
     @property
     def magnitude(self):
         """Return Euclidean norm (or magnitude)."""
@@ -937,106 +802,209 @@ class Vector(FixList):
         return magnitude_vector_sq(self)
 
     @property
-    def normalize(self):
-        """Return a normalized."""
-        return self.__class__(vector_normalize(self))
-
-    @property
     def is_normalized(self):
         """Return True if vector is normalized, otherwise False."""
         return is_vector_normalized(self)
 
-    ########## Methods
+    @property
+    def is_negative_not_zero(self):
+        """Return True if vector is normalized, otherwise False."""
+        return is_vector_negative_not_zero(self)
+
+    @property
+    def is_negative(self):
+        """Return True if vector is normalized, otherwise False."""
+        return is_vector_negative(self)
+
+    @property
+    def is_eq_zero(self):
+        """Return True if vector is normalized, otherwise False."""
+        return is_vector_eq_zero(self)
+
+    @property
+    def is_ne_zero(self):
+        """Return True if vector is normalized, otherwise False."""
+        return is_vector_ne_zero(self)
+
+    @property
+    def is_positive_not_zero(self):
+        """Return True if vector is normalized, otherwise False."""
+        return is_vector_positive_not_zero(self)
+
+    @property
+    def is_positive(self):
+        """Return True if vector is normalized, otherwise False."""
+        return is_vector_positive(self)
+
+    #--------- Methods
     def to_vector(self):
-        """Convert to Vector.
+        """Return Vector from Vector (self).
 
         Note: this methods for child classes (subclasses).
         """
-        return Vector(self.copy())
+        return Vector(self)
 
     def to_vector2(self):
-        """Convert to Vector2.
+        """Return Vector2 from Vector (self).
 
         Warning: length of Vector Must be 2. Or it will raise IndexError.
         """
-        return Vector2(self.copy())
+        return Vector2(self)
 
     def to_vector3(self):
-        """Convert to Vector3.
+        """Return Vector3 from Vector (self).
 
         Warning: length of Vector Must be 3. Or it will raise IndexError.
         """
-        return Vector3(self.copy())
+        return Vector3(self)
 
     def to_vector4(self):
-        """Convert to Vector4.
+        """Return Vector4/Quaternion from Vector (self).
 
         Warning: length of Vector Must be 4. Or it will raise IndexError.
         """
-        return Vector4(self.copy())
+        return Vector4(self)
 
     def to_matrix(self, size):
-        """Convert Vector to Matrix of size specified. Then Return it."""
+        """Return Matrix will specified size from Vector (self).
+
+        Warning: vector Must have same length of number of rows * columns.
+        Or it will raise IndexError.
+        """
         return Matrix(matrix_from_vector(self, size))
 
-    def midpoint_between(self, vector):
-        """Return Midpoint between 2 Vectors (Must have same length).
-
-        Warning: in case vector doesn't have same length.
-        it will raise IndexError.
-        """
-        return self.__class__(vector_midpoint(self, vector))
-
     def clamp_values(self, min_value, max_value):
-        """Return Clamp of Vector."""
-        return self.__class__(vector_clamp_values(self, min_value, max_value))
+        """Clamp Vector."""
+        self[:] = vector_clamp_values(self, min_value, max_value)
 
     def clamp_vectors(self, min_vector, max_vector):
-        """Return Clamp of Vector using vectors.
-
-        Warning: in case vectors doesn't have same length.
-        it will raise IndexError.
-        """
-        return self.__class__(vector_clamp_vectors(self, min_vector,max_vector))
-
-    def clamp_values_it(self, min_value, max_value):
-        """Clamp Vector."""
-        self.change_data(vector_clamp_values(self, min_value, max_value))
-
-    def clamp_vectors_it(self, min_vector, max_vector):
         """Clamp Vector using vectors.
 
         Warning: in case vectors doesn't have same length.
         it will raise IndexError.
         """
-        self.change_data(vector_clamp_vectors(self, min_vector, max_vector))
+        self[:] = vector_clamp_vectors(self, min_vector, max_vector)
 
-    def normalize_it(self):
+    def normalize(self):
         """Normalizing Vector."""
-        self.change_data(vector_normalize(self))
+        self[:] = vector_normalize(self)
 
-    ## those just are alias for functions
-    dot_product = dot_product_vectors
-    dot_product.__doc__ = (
+    def direction_to(self, vector):
+        """Return Normalized Vector of direction to a Vector.
+
+        Warning: in case vectors doesn't have same length.
+        it will raise IndexError.
+
+        Examples:
+
+        >>> point_v1 = Vector([10, 10])
+        >>> point_v2 = Vector([1, 1])
+        >>> direction_v1 = point_v1.direction_to(point_v2)
+        >>> print(direction_v1, type(direction_v1).__name__)
+        [0.7071067811865476, 0.7071067811865476] Vector
+        >>> direction_v2 = point_v2.direction_to(point_v1)
+        >>> print(direction_v2, type(direction_v2).__name__)
+        [-0.7071067811865476, -0.7071067811865476] Vector
+        >>> direction_v3 = point_v1.direction_to((100, -1))  # any sequence.
+        >>> print(direction_v3, type(direction_v3).__name__)
+        [-0.9926135178975278, 0.12131942996525341] Vector
+        """
+        return self.__class__(vector_direction(self, vector))
+
+    def reflect_with(self, vector):
+        """Return Reflect any Vector with Normal Vector.
+        formula used for Reflect: v - 2(v·n)n.
+
+        Warning: in case Vectors doesn't have same length.
+        it will raise IndexError.
+
+        Info: https://en.wikipedia.org/wiki/Reflection_(mathematics)
+
+        Examples:
+
+        >>> v1 = Vector([10, 2])
+        >>> v2 = Vector([0.5, 0])
+        >>> reflect_v1 = v1.reflect_with(v2)
+        >>> print(reflect_v1, type(reflect_v1).__name__)
+        [5.0, 2.0] Vector
+        >>> reflect_v2 = v2.reflect_with(v1)
+        >>> print(reflect_v2, type(reflect_v2).__name__)
+        [-99.5, -20.0] Vector
+        >>> reflect_v3 = v1.reflect_with((-3, 1.5))
+        >>> print(reflect_v3, type(reflect_v3).__name__)
+        [-152.0, 83.0] Vector
+        """
+        return self.__class__(vector_reflect_vector(self, vector))
+
+    def midpoint_with(self, vector):
+        """Return Midpoint between 2 Vectors (Must have same length).
+
+        Warning: in case vectors doesn't have same length.
+        it will raise IndexError.
+
+        Warning: in case vector doesn't have same length.
+        it will raise IndexError.
+
+        Examples:
+
+        >>> point_v1 = Vector([7, 9])
+        >>> point_v2 = Vector([1, 2])
+        >>> mid_point1 = point_v1.midpoint_with(point_v2)
+        >>> print(mid_point1, type(mid_point1).__name__)
+        [4.0, 5.5] Vector
+        >>> mid_point2 = point_v2.midpoint_with(point_v1)
+        >>> print(mid_point2, type(mid_point2).__name__)
+        [4.0, 5.5] Vector
+        >>> mid_point3 = point_v1.midpoint_with((-1, 2))  # any sequence.
+        >>> print(mid_point3, type(mid_point3).__name__)
+        [3.0, 5.5] Vector
+        """
+        return self.__class__(vector_midpoint(self, vector))
+
+    def dot_product(self, *any_vectors):
         """Return Dot Product between Vectors (Must have same length).
 
         Examples:
 
         >>> v1 = Vector([7, 9])
         >>> v2 = Vector([0.5, 2])
-        >>> print(v1.dot_product_with(v2))
+        >>> print(v1.dot_product(v2))
         21.5
-        >>> print(v2.dot_product_with(v1))
+        >>> print(v2.dot_product(v1))
         21.5
-        >>> print(v1.dot_product_with([-2, 0.5]))  # can work with any sequence
+        >>> print(v1.dot_product([-2, 0.5]))  # can work with any sequence
         -9.5
-        >>> print(v1.dot_product_with(range(2)))  # yap range are Sequence :]
+        >>> print(v1.dot_product(range(2)))  # yap range are Sequence :]
         9
-        """)
+        """
+        return dot_product_vectors(self, *any_vectors)
 
-    distance_to = distance_vectors
-    distance_to.__doc__ = (
-        """Return Distance between 2 Vectors (Must have same length).
+    def distance_sq_to(self, to_v):
+        """Return Square of Distance between 2 Vectors (Must have same length).
+
+        Warning: in case Vectors don't have same length.
+        it will raise IndexError.
+
+        Examples:
+
+        >>> v1 = Vector([1, 1])
+        >>> v2 = Vector([-10, -10])
+        >>> print(v1.distance_sq_to(v2))
+        242
+        >>> print(v2.distance_sq_to(v1))
+        242
+        >>> print(v1.distance_sq_to((10, 10)))  # can work with any sequence
+        162
+        >>> print(v1.distance_sq_to(range(10,12)))  # range also Sequence
+        181
+        """
+        return distance_vectors_sq(self, to_v)
+
+    def distance_to(self, to_v):
+        """Return Distance to another Vector (Must have same length of self).
+
+        Warning: in case Vectors don't have same length.
+        it will raise IndexError.
 
         Examples:
 
@@ -1048,13 +1016,17 @@ class Vector(FixList):
         15.556349186104045
         >>> print(v1.distance_to((10, 10)))  # can work with any sequence
         12.727922061357855
-        >>> print(v1.distance_to([-1, 1]))  # this just to make sure :]
-        2.0
-        """)
+        >>> print(v1.distance_to(range(10,12)))  # range also Sequence :]
+        13.45362404707371
+        """
+        return distance_vectors(self, to_v)
 
+    ## those just are alias for functions
     is_close_vector = is_vector_close_vector
 
     is_close_value = is_vector_close_value
+
+    is_close_zero = is_vector_close_zero
 
     is_nan_or_inf = is_inf_or_nan = is_vector_nan_or_inf
 
@@ -1090,7 +1062,6 @@ class Vector2(Vector):
     [18, 49.7] Vector
     """
     VECTOR2_SPECIAL_STR = "[x=%s, y=%s]"
-
     # VECTOR2_SPECIAL_REPR  # not used
 
     def __init__(self, any_vector2=None, *args, **kwargs):
@@ -1118,7 +1089,7 @@ class Vector2(Vector):
         return self.VECTOR2_SPECIAL_STR % tuple(
             map(lambda value: format(value, format_spec), self))
 
-    ########## Properties
+    #--------- Properties
     @property
     def x(self):
         """Return position Vector2 in X-axis."""
@@ -1147,18 +1118,15 @@ class Vector2(Vector):
         """Return position Vector2 in Y-axis as an integer."""
         return int(self.y)
 
-    ########## Methods
-    angle = angle_v2
-    angle.__doc__ = (
+    #--------- Methods
+    def angle_with(self, vector2, center=None):
         """Return Angle (in radians range in [-pi, pi]) Between 2 Vector2 (x, y)
          based on ``center``.
 
         Warning: ``center`` Must not Equal To any ``v1`` or ``v2``.
          Or it will raise ValueError.
 
-        Note: ``center`` (by default None)
-        | * if it's None or not specified. center will be [x=0, y=0].
-        | * if it's specified use it (it should be any Vector2 (x, y)) :D.
+        Note: if ``center`` is None Or not specified. it will be [x=0, y=0].
 
         Note: output will return angle in radius between [-pi, pi].
 
@@ -1167,19 +1135,18 @@ class Vector2(Vector):
         >>> v1 = Vector2((0, 1))
         >>> v2 = Vector2((1, 0))
         >>> c = Vector2((0.5, 0.5))
-        >>> print(v1.angle(v2))
+        >>> print(v1.angle_with(v2))
         -1.5707963267948966
-        >>> print(v1.angle((10 ,10)))  # work with any sequence
-        -0.7853981633974483
-        >>> print(v2.angle(v1))
+        >>> print(v2.angle_with(v1))
         1.5707963267948966
-        >>> print(v1.angle(v2, center=c))
+        >>> print(v1.angle_with((10 ,10)))  # work with any sequence
+        -0.7853981633974483
+        >>> print(v1.angle_with(v2, center=c))
         3.141592653589793
-        >>> print(v1.angle(v2, center=(-1, -1)))  # work with any sequence
+        >>> print(v1.angle_with(v2, center=(-1, -1)))  # work with any sequence
         -0.6435011087932844
-        >>> print(v2.angle(v1, center=c))
-        3.141592653589793
-        """)
+        """
+        return angle_v2(self, vector2, center=center)
 
     def cross_product(self, vector2):
         """Cross Product Between 2 Vector2 (x, y).
@@ -1219,7 +1186,6 @@ class Vector3(Vector):
     [-22, -30.3, -59.8] Vector
     """
     VECTOR3_SPECIAL_STR = "[x=%s, y=%s, z=%s]"
-
     # VECTOR3_SPECIAL_REPR  # not used
 
     def __init__(self, any_vector3=None, *args, **kwargs):
@@ -1247,7 +1213,7 @@ class Vector3(Vector):
         return self.VECTOR3_SPECIAL_STR % tuple(
             map(lambda value: format(value, format_spec), self))
 
-    ########## Properties
+    #--------- Properties
     @property
     def x(self):
         """Return position Vector3 in X-axis."""
@@ -1290,9 +1256,8 @@ class Vector3(Vector):
         """Return position Vector3 in Z-axis as an integer."""
         return int(self.z)
 
-    ########## Methods
-    angle = angle_v3
-    angle.__doc__ = (
+    #--------- Methods
+    def angle_with(self, vector3, center=None):
         """Return Angle Between 2 Vector3 (x, y, z) based on center.
 
         Warning: ``center`` Must not Equal To any ``v1`` or ``v2``.
@@ -1306,22 +1271,21 @@ class Vector3(Vector):
 
         Examples:
 
-        >>> v1 = Vector2((0, 1))
-        >>> v2 = Vector2((1, 0))
-        >>> c = Vector2((0.5, 0.5))
-        >>> print(v1.angle(v2))
-        -1.5707963267948966
-        >>> print(v1.angle((10 ,10)))  # work with any sequence
-        -0.7853981633974483
-        >>> print(v2.angle(v1))
+        >>> v1 = Vector3((0, 1, 0))
+        >>> v2 = Vector3((1, 0, 1))
+        >>> c = Vector3((0.5, 0.5, 0.5))
+        >>> print(v1.angle_with(v2))
         1.5707963267948966
-        >>> print(v1.angle(v2, center=c))
+        >>> print(v2.angle_with(v1))
+        1.5707963267948966
+        >>> print(v1.angle_with((10, 10, 10)))  # work with any sequence
+        0.9553166181245093
+        >>> print(v1.angle_with(v2, center=c))
         3.141592653589793
-        >>> print(v1.angle(v2, center=(-1, -1)))  # work with any sequence
-        -0.6435011087932844
-        >>> print(v2.angle(v1, center=c))
-        3.141592653589793
-        """)
+        >>> print(v1.angle_with(v2, center=(-1, -1, -1)))  # work with any sequence
+        0.6154797086703873
+        """
+        return angle_v3(self, vector3, center=center)
 
     def cross_product(self, vector3):
         """Cross Product Between 2 Vector3 (x, y, z). Return a Vector3."""
@@ -1371,7 +1335,7 @@ class Euler(Vector):
         return self.EULER_SPECIAL_STR % tuple(
             map(lambda value: format(value, format_spec), self))
 
-    ########## Properties
+    #--------- Properties
     @property
     def order(self):
         """Order of axis rotation of Euler angles (Read Only) (Upper case)."""
@@ -1419,7 +1383,7 @@ class Euler(Vector):
         """Return Roll in degrees (Read Only)."""
         return degrees(self.roll)
 
-    ########## Methods
+    #--------- Methods
     def change_order(self, new_order):
         """this will change Order of Euler angles (Tait–Bryan angles).
 
@@ -1428,14 +1392,12 @@ class Euler(Vector):
         or mixed (e.g. 'xyz', 'XYZ', 'XyZ', 'ZYX', 'zyx', 'Zyx', etc...).
         Or it will raise ValueError.
         """
-        self.yaw, self.pitch, self.roll = euler_from_euler(self.yaw, self.pitch,
-                                                           self.roll,
-                                                           self.order,
-                                                           new_order)
+        self[:] = euler_from_euler(self.yaw, self.pitch, self.roll, self.order,
+                                   new_order)
         self.__order = new_order.upper()
 
     def to_matrix_3x3(self):
-        """Convert Euler Angles to Matrix 3x3.
+        """Return Matrix 3x3 from Euler Angles (self).
 
         Warning: Be Careful about Gimbal Lock.
         """
@@ -1443,12 +1405,12 @@ class Euler(Vector):
             matrix_3x3_from_euler(self.yaw, self.pitch, self.roll, self.order))
 
     def to_quaternion(self):
-        """Convert Euler Angles to Quaternion (a.k.a. Vector4)."""
+        """Return Quaternion (a.k.a. Vector4) from Euler Angles (self)."""
         return Vector4(
             quaternion_from_euler(self.yaw, self.pitch, self.roll, self.order))
 
     def to_axis_angle(self):
-        """Convert Euler Angles to Axis (Vector3) and angle in a Tuple.
+        """Return to Axis (Vector3) and angle from Euler Angles (self).
 
         Warning: Be Careful about Gimbal Lock.
         """
@@ -1462,8 +1424,7 @@ class Euler(Vector):
         Note: ``yaw`` and ``roll`` will be between [-pi, pi],
         and ``pitch`` will be between [-pi/2, pi/2].
         """
-        self.yaw, self.pitch, self.roll = euler_from_matrix_3x3(matrix_3x3,
-                                                                self.order)
+        self[:] = euler_from_matrix_3x3(matrix_3x3, self.order)
 
     def from_quaternion(self, quaternion):
         """Convert Quaternion (a.k.a. Vector4 (x, y, z, w)) To Euler angles.
@@ -1473,8 +1434,7 @@ class Euler(Vector):
         Note: both of ``yaw`` and ``roll`` will be between [-pi, pi],
         and ``pitch`` will be between [-pi/2, pi/2].
         """
-        self.yaw, self.pitch, self.roll = euler_from_quaternion(quaternion,
-                                                                self.order)
+        self[:] = euler_from_quaternion(quaternion, self.order)
 
     def from_axis_angle(self, axis, angle):
         """Convert Axis (x, y, z) and angle (in radians) To Euler angles.
@@ -1484,8 +1444,7 @@ class Euler(Vector):
         Note: both of ``yaw`` and ``roll`` will be between [-pi, pi],
         and ``pitch`` will be between [-pi/2, pi/2].
         """
-        self.yaw, self.pitch, self.roll = euler_from_axis_angle(axis, angle,
-                                                                self.order)
+        self[:] = euler_from_axis_angle(axis, angle, self.order)
 
     def from_euler(self, yaw, pitch, roll, input_order):
         """Convert Euler Angles from Euler Angles with specific order.
@@ -1498,9 +1457,7 @@ class Euler(Vector):
         or mixed (e.g. 'xyz', 'XYZ', 'XyZ', 'ZYX','zyx', 'Zyx', etc...).
         Or it will raise ValueError.
         """
-        self.yaw, self.pitch, self.roll = euler_from_euler(yaw, pitch, roll,
-                                                           input_order,
-                                                           self.order)
+        self[:] = euler_from_euler(yaw, pitch, roll, input_order, self.order)
 
 
 class Vector4(Vector):
@@ -1553,7 +1510,7 @@ class Vector4(Vector):
         return self.VECTOR4_SPECIAL_STR % tuple(
             map(lambda value: format(value, format_spec), self))
 
-    ########## Main Info
+    #--------- Properties
     @property
     def x(self):
         """Return position Vector4 in X-axis."""
@@ -1610,43 +1567,28 @@ class Vector4(Vector):
         """Return position Vector4 in W-axis as an integer."""
         return int(self.w)
 
-    ########## Properties
-    @classmethod
-    @property
-    def identity(cls):
-        """Return Identity of Quaternion (Vector4)."""
-        return cls(quaternion_identity())
-
-    @property
-    def opposite(self):
-        """Return opposite rotation of Quaternion/Vector4 (-x, -y, -z, w)."""
-        return self.__class__(quaternion_opposite(self))
-
-    ########## Methods
-    def identity_it(self):
-        """Identity the Quaternion (Vector4)."""
-        self.x, self.y, self.z, self.w = quaternion_identity()
-
-    def opposite_it(self):
-        """opposite rotation of Quaternion/Vector4 (-x, -y, -z, w)."""
-        self.x, self.y, self.z, self.w = quaternion_opposite(self)
-
+    #--------- Methods
     def mul_quaterion(self, other):
         """Return result of Multiplication between 2 Quaternion (Vector4)."""
         return Vector4(quaternion_multiply(self, other))
 
-    def mul_quaterion_it(self, other):
-        """Multiplication between 2 Quaternion (Vector4)."""
-        self.x, self.y, self.z, self.w = quaternion_multiply(self, other)
+    def identity(self):
+        """Identity the Quaternion (a.k.a. Vector4)."""
+        self[:] = quaternion_identity()
+
+    def opposite(self):
+        """opposite rotation of Quaternion/Vector4 (-x, -y, -z, w)."""
+        self[:] = quaternion_opposite(self)
 
     def to_axis_angle(self):
-        """Convert Quaternion to axis (Vector3) and angle (in radians[0, 2*pi]).
+        """Return axis (Vector3) and angle (in radians[0, 2*pi])
+        from Quaternion (a.k.a. Vector4) (self).
         """
         v, angle = axis_angle_from_quaternion(self)
         return Vector3(v), angle
 
     def to_euler(self, order):
-        """Convert Quaternion (a.k.a. Vector4 (x, y, z, w)) To Euler angles.
+        """Return Euler Angles from Quaternion (a.k.a. Vector4).
 
         Warning: be Careful about ZeroDivision in case Quaternion Equal To 0.
 
@@ -1661,17 +1603,15 @@ class Vector4(Vector):
         return Euler(euler_from_quaternion(self, order), order)
 
     def to_matrix_3x3(self):
-        """Convert a Quaternion (x, y, z, w) To Matrix (3x3).
+        """Return Matrix (3x3) from Quaternion (a.k.a. Vector4).
 
         Warning: Be CAREFUL with ZeroDivision (in case Quaternion Equal To 0).
-
-        Info: http://www.euclideanspace.com/maths/geometry/rotations/conversions/quaternionToMatrix/index.htm
         """
         return Matrix_3x3(matrix_3x3_from_quaternion(self))
 
     def from_axis_angle(self, axis, angle):
         """Convert axis (x, y, z) and angle (in radians) To Quaternion."""
-        self.x, self.y, self.z, self.w = quaternion_from_axis_angle(axis, angle)
+        self[:] = quaternion_from_axis_angle(axis, angle)
 
     def from_euler(self, yaw, pitch, roll, order):
         """Convert Euler angles (yaw, pitch, roll) (all in radians) To
@@ -1682,12 +1622,11 @@ class Vector4(Vector):
         or mixed (e.g. 'xyz', 'XYZ', 'XyZ', 'ZYX', 'zyx', 'Zyx', etc...).
         Or it will raise ValueError.
         """
-        self.x, self.y, self.z, self.w = quaternion_from_euler(yaw, pitch, roll,
-                                                               order)
+        self[:] = quaternion_from_euler(yaw, pitch, roll, order)
 
     def from_matrix_3x3(self, matrix_3x3):
         """Convert a Matrix (3x3) To Quaternion."""
-        self.x, self.y, self.z, self.w = quaternion_from_matrix_3x3(matrix_3x3)
+        self[:] = quaternion_from_matrix_3x3(matrix_3x3)
 
 
 Quaternion = Point4D = Vector4
@@ -1710,16 +1649,16 @@ class Matrix(FixList):
         return string_format_matrix(self._data, format_spec)
 
     def __getitem__(self, index):
-        item = matrix_getitem(self._data, index)
+        _item = matrix_getitem(self._data, index)
         if isinstance(index, tuple):
             if isinstance(index[0], int):
-                if isinstance(item, Iterable):
-                    return Vector(item)
-                return item
-            return Matrix(item)
+                if isinstance(_item, Iterable):
+                    return Vector(_item)
+                return _item
+            return Matrix(_item)
         elif isinstance(index, slice):
-            return Matrix(item)
-        return Vector(item)
+            return Matrix(_item)
+        return Vector(_item)
 
     def __setitem__(self, index, new_value):
         matrix_setitem(self._data, index, new_value)
@@ -1747,22 +1686,16 @@ class Matrix(FixList):
             raise AttributeError(EM_WRONG_MATRIX_PATTERN_ATTRIB % name)
         return super(Matrix, self).__setattr__(name, value)
 
-    ########## Operation
+    #--------- Operation
     def method_add(self, other):
-        """Addition between 2 Matrices. (all must have same sizes).
-
-        Info: https://www.mathsisfun.com/algebra/matrix-introduction.html
-        """
+        """Addition between 2 Matrices. (all must have same sizes)."""
         if is_matrix(other):
             return self.__class__(matrix_add_matrices(self, other))
         raise TypeError(EM_UNSUPPORTED_TYPE_OPERATION % (
             "Addition", self.__class__.__name__, type(other)))
 
     def method_sub(self, other):
-        """Subtraction between 2 Matrices. (all must have same sizes).
-
-        Info: https://www.mathsisfun.com/algebra/matrix-introduction.html
-        """
+        """Subtraction between 2 Matrices. (all must have same sizes)."""
         if is_matrix(other):
             return self.__class__(matrix_sub_matrices(self, other))
         raise TypeError(EM_UNSUPPORTED_TYPE_OPERATION % (
@@ -1775,27 +1708,26 @@ class Matrix(FixList):
         (Sequence of Numbers) Or Matrix (Sequence of Vectors).
         in case if it wrong type it will raise TypeError.
 
-        Warning: ``other`` in case if it's Number or Vector YOU CAN'T reverse
-        operation order. Or it will raise NotImplementedError.
+        Warning: ``other`` in case if it's Number or Vector
+        And ``reverse`` is False not specified.
+        Or it will raise NotImplementedError.
 
         Note: if ``reverse`` is False the operation order will be
         (matrix * other). Otherwise, the operation order will be
         (other * matrix).
-
-        Info: https://www.mathsisfun.com/algebra/matrix-introduction.html
         """
         if is_number(other):
             if reverse:
-                raise NotImplementedError("NOT IMPLEMENTED for matrix * value")
-            return self.__class__(matrix_mul_value(other, self))
+                return Matrix(matrix_mul_value(other, self))
+            raise NotImplementedError("NOT IMPLEMENTED for matrix * value")
         elif is_vector(other):
             if reverse:
-                raise NotImplementedError("NOT IMPLEMENTED for matrix * vector")
-            return Vector(matrix_mul_vector(other, self))
+                return Vector(matrix_mul_vector(other, self))
+            raise NotImplementedError("NOT IMPLEMENTED for matrix * vector")
         elif is_matrix(other):
             if reverse:
-                return self.__class__(matrix_mul_matrix(other, self))
-            return self.__class__(matrix_mul_matrix(self, other))
+                return Matrix(matrix_mul_matrix(other, self))
+            return Matrix(matrix_mul_matrix(self, other))
         raise TypeError(EM_UNSUPPORTED_TYPE_OPERATION % (
             "Multiplication", self.__class__.__name__, type(other)))
 
@@ -1805,8 +1737,6 @@ class Matrix(FixList):
         Note: if ``reverse`` is False the operation order will be
         (matrix / other). Otherwise, the operation order will be
         (other / vector).
-
-        Info: https://www.mathsisfun.com/algebra/matrix-introduction.html
         """
         if is_matrix(other):
             if reverse:
@@ -1870,7 +1800,7 @@ class Matrix(FixList):
     __floor__ = method_floor
     __trunc__ = method_trunc
 
-    ########## Property
+    #--------- Property
     @property
     def num_rows(self):
         """Return integer Number of number rows (Read Only)."""
@@ -1895,18 +1825,12 @@ class Matrix(FixList):
 
     @property
     def transpose(self):
-        """Return transposed Matrix.
-        The "transpose" a Matrix is swap the rows with columns.
-        """
+        """Return transposed Matrix."""
         return self.__class__(matrix_transpose(self))
 
     @property
     def trace(self):
-        """Return trace of any Matrix.
-        The "trace" in linear algebra is sum of the values diagonally on Matrix.
-
-        Info: https://en.wikipedia.org/wiki/Trace_(linear_algebra)
-        """
+        """Return trace of any Matrix."""
         return trace_matrix(self)
 
     @property
@@ -1914,59 +1838,10 @@ class Matrix(FixList):
         """Return determinant of any square Matrix NxN (Rows x Columns).
 
         Warning: if Matrix is NOT a Square Matrix NxN. it will raise ValueError.
-
-        Info: Using Cofactor expansion formula (recursive).
-
-        Info: https://en.wikipedia.org/wiki/Determinant
         """
         return determinant_matrix(self)
 
-    @property
-    def adjugate(self):
-        """Return adjugate of any square Matrix NxN (Rows x Columns) as a List.
-
-        Warning: if Matrix is NOT a Square Matrix NxN. it will raise ValueError.
-
-        Info: https://en.wikipedia.org/wiki/Adjugate_matrix
-        """
-        return self.__class__(matrix_adjugate(self))
-
-    @property
-    def inv(self):
-        """Return inverse of Square Matrix NxN (Rows x Columns).
-
-        Warning: if matrix is singular (don't have inverse) that is case its
-        determinant Equal To 0. it will raise ValueError.
-        """
-        return self.__class__(matrix_inv(self))
-
-    ########## Methods
-    def change_data_matrix(self, new_matrix, offset_row=0, offset_column=0, strict=False):
-        """change values of data from an iterable.
-
-        Note: ``offset_row`` (by default is 0) it's offset index for changing
-        rows data from new Matrix.
-
-        Note: ``offset_column`` (by default is 0) it's offset index for changing
-        columns data from new Matrix.
-
-        Note: If ``strict`` is True and size of ``new_matrix`` is same as
-        size of self, raise IndexError.
-        """
-        new_num_rows = 0
-        new_num_columns = 0
-        for index1, new_row in enumerate(new_matrix, start=offset_row):
-            new_num_rows += 1
-            for index2, new_value in enumerate(new_row, start=offset_column):
-                new_num_columns += 1
-                self[index1][index2] = new_value
-        ##### check
-        if strict and (new_num_rows != self.num_rows
-                       or new_num_columns != self.num_columns):
-            raise IndexError("Expect Matrix size be (%ix%i), got: (%ix%i)"
-                             % (self.num_rows, self.num_columns, new_num_rows, new_num_columns))
-        ##### end check
-
+    #--------- Methods
     def to_vector(self):
         """Return Vector after Convert Matrix to Vector."""
         return Vector(vector_from_matrix(self))
@@ -1975,100 +1850,61 @@ class Matrix(FixList):
         """Convert to Matrix.
 
         Note: this methods for child classes (subclasses).
-
-        Note: this function will COST Memory Be CAREFUL.
         """
-        return Matrix(self.deepcopy())
+        return Matrix((x for x in v) for v in self)
 
     def to_matrix_2x2(self):
         """Convert to Matrix 2x2.
 
         Warning: size of Matrix Must be (2x2). Or it will raise ValueError.
         """
-        return Matrix_2x2(self.deepcopy())
+        return Matrix_2x2((x for x in v) for v in self)
 
     def to_matrix_3x3(self):
         """Convert to Matrix 3x3.
 
         Warning: size of Matrix Must be (3x3). Or it will raise ValueError.
         """
-        return Matrix_3x3(self.deepcopy())
+        return Matrix_3x3((x for x in v) for v in self)
 
     def to_matrix_4x4(self):
         """Convert to Matrix 4x4.
 
         Warning: size of Matrix Must be (4x4). Or it will raise ValueError.
         """
-        return Matrix_4x4(self.deepcopy())
-
-    @classmethod
-    def identity(cls, n):
-        """Return identity of Matrix NxN (square of ``n``).
-
-        Warning: ``n`` Must be an integer (>0), or it will raise ValueError.
-        """
-        if n == 4:
-            return Matrix_4x4(matrix_identity(n))
-        elif n == 3:
-            return Matrix_3x3(matrix_identity(n))
-        elif n == 2:
-            return Matrix_2x2(matrix_identity(n))
-        return Matrix(matrix_identity(n))
+        return Matrix_4x4((x for x in v) for v in self)
 
     def clamp_values(self, min_value, max_value):
-        """Return Clamp Matrix."""
-        return self.__class__(matrix_clamp_values(self, min_value, max_value))
+        """Clamp Matrix."""
+        self[:, :] = matrix_clamp_values(self, min_value, max_value)
 
     def clamp_vectors(self, min_vector, max_vector):
-        """Return Clamp Matrix using vectors.
-
-        Warning: in case length vectors is Not Equal To number column of Matrix.
-        it will raise IndexError.
-        """
-        return self.__class__(matrix_clamp_vectors(self, min_vector, max_vector))
+        """Clamp Matrix using vectors."""
+        self[:, :] = matrix_clamp_vectors(self, min_vector, max_vector)
 
     def clamp_matrices(self, min_matrix, max_matrix):
-        """Return Clamp Matrix using matrices.
-
-        Warning: in case Matrices don't have same size.
-        it will raise IndexError.
-        """
-        return self.__class__(matrix_clamp_matrices(self, min_matrix, max_matrix))
-
-    def clamp_values_it(self, min_value, max_value):
-        """Clamp Matrix."""
-        self.change_data(matrix_clamp_values(self, min_value, max_value))
-
-    def clamp_vectors_it(self, min_vector, max_vector):
-        """Clamp Matrix using vectors."""
-        self.change_data(matrix_clamp_vectors(self, min_vector, max_vector))
-
-    def clamp_matrices_it(self, min_matrix, max_matrix):
         """Clamp Matrix using matrices."""
-        self.change_data(matrix_clamp_matrices(self, min_matrix, max_matrix))
+        self[:, :] = matrix_clamp_matrices(self, min_matrix, max_matrix)
 
-    def identity_it(self):
+    def identity(self):
         """identity Matrix NxM (Rows x Columns)."""
-        self.change_data(
-            map(lambda i: [int(i == j) for j in range(self.num_columns)],
-                range(self.num_rows)))
+        self[:, :] = ((int(i == j) for j in range(self.num_columns))
+                      for i in range(self.num_rows))
 
-    def adjugate_it(self):
+    def adjugate(self):
         """adjugate The square Matrix NxN (Rows x Columns).
 
         Warning: if Matrix is NOT a Square Matrix NxN. it will raise ValueError.
-
-        Info: https://en.wikipedia.org/wiki/Adjugate_matrix
         """
-        self.change_data(matrix_adjugate(self))
+        self[:, :] = matrix_adjugate(self)
 
-    def inv_it(self):
+    def inverse(self):
         """inverse The square Matrix NxN (Rows x Columns).
 
         Warning: if matrix is singular (don't have inverse) that is case its
-        determinant Equal To 0. it will raise ValueError.
+        determinant is Equal To 0. it will raise ValueError.
         """
-        self.change_data(matrix_inv(self))
+        self[:, :] = matrix_inv(self)
 
 
 class Matrix_2x2(Matrix):
@@ -2090,26 +1926,15 @@ class Matrix_2x2(Matrix):
             super(Matrix_2x2, self).__init__(any_matrix_2x2)
             check_is_size_matrix(specific_size, self)
         else:
-            super(Matrix_2x2, self).__init__(
-                matrix_zero(specific_size))
+            super(Matrix_2x2, self).__init__(matrix_zero(specific_size))
 
-    @classmethod
-    def from_scale(cls, scale_v2):
-        """Return identity Matrix (2x2) with scale."""
-        return cls(matrix_2x2_from_scale(scale_v2))
-
-    @classmethod
-    def from_direction_scale(cls, direction_v2, scale):
-        """Return scaling Matrix (2x2) from direction and scale."""
-        return cls(matrix_2x2_from_direction_scale(direction_v2, scale))
-
-    def scale_it(self, scale_v2):
+    def from_scale(self, scale_v2):
         """Make identity Matrix (2x2) with scale."""
-        self.change_data(matrix_2x2_from_scale(scale_v2))
+        self[:, :] = matrix_2x2_from_scale(scale_v2)
 
-    def direction_scale_it(self, direction_v2, scale):
+    def from_direction_scale(self, direction_v2, scale):
         """Make scaling Matrix (2x2) from direction and scale."""
-        self.change_data(matrix_2x2_from_direction_scale(direction_v2, scale))
+        self[:, :] = matrix_2x2_from_direction_scale(direction_v2, scale)
 
 
 class Matrix_3x3(Matrix):
@@ -2134,10 +1959,9 @@ class Matrix_3x3(Matrix):
             super(Matrix_3x3, self).__init__(any_matrix_3x3)
             check_is_size_matrix(specific_size, self)
         else:
-            super(Matrix_3x3, self).__init__(
-                matrix_zero(specific_size))
+            super(Matrix_3x3, self).__init__(matrix_zero(specific_size))
 
-    ########## Methods
+    #--------- Methods
     def x_rotation_it(self, angle, transpose=False):
         """Make Matrix (3x3) from Angle (in radians) rotation in X-axis.
 
@@ -2147,7 +1971,7 @@ class Matrix_3x3(Matrix):
           [0, sin_angle,  cos_angle]]
         if ``transpose`` is True, Return transpose of it.
         """
-        self.change_data(matrix_3x3_from_x_rotation(angle, transpose=transpose))
+        self[:, :] = matrix_3x3_from_x_rotation(angle, transpose=transpose)
 
     def from_y_rotation(self, angle, transpose=False):
         """Make Matrix (3x3) from Angle (in radians) rotation in Y-axis.
@@ -2158,7 +1982,7 @@ class Matrix_3x3(Matrix):
           [-sin_angle,  0,  cos_angle]]
         if ``transpose`` is True, Return transpose of it.
         """
-        self.change_data(matrix_3x3_from_y_rotation(angle, transpose=transpose))
+        self[:, :] = matrix_3x3_from_y_rotation(angle, transpose=transpose)
 
     def from_z_rotation(self, angle, transpose=False):
         """Make Matrix (3x3) from Angle (in radians) rotation in Z-axis.
@@ -2169,7 +1993,7 @@ class Matrix_3x3(Matrix):
          [        0,          0,  1]]
         if ``transpose`` is True, Return transpose of it.
         """
-        self.change_data(matrix_3x3_from_z_rotation(angle, transpose=transpose))
+        self[:, :] = matrix_3x3_from_z_rotation(angle, transpose=transpose)
 
     def from_euler(self, yaw, pitch, roll, order):
         """Make Matrix (3x3) from Euler Angles (yaw, pitch, roll).
@@ -2182,23 +2006,23 @@ class Matrix_3x3(Matrix):
         (e.g. 'xyz', 'XYZ', 'XyZ', 'ZYX', 'zyx', 'Zyx', etc...).
         or it will raise ValueError.
         """
-        self.change_data(matrix_3x3_from_euler(yaw, pitch, roll, order))
+        self[:, :] = matrix_3x3_from_euler(yaw, pitch, roll, order)
 
     def from_axis_angle(self, axis, angle):
         """Make Matrix (3x3) from Axis with Angle (in radians)."""
-        self.change_data(matrix_3x3_from_axis_angle(axis, angle))
+        self[:, :] = matrix_3x3_from_axis_angle(axis, angle)
 
     def from_quaternion(self, quaternion):
         """Make Matrix (3x3) from Quaternion (x, y, z, w)."""
-        self.change_data(matrix_3x3_from_quaternion(quaternion))
+        self[:, :] = matrix_3x3_from_quaternion(quaternion)
 
     def from_scale(self, scale_v3):
         """Make an identity Matrix with scale."""
-        self.change_data(matrix_3x3_from_scale(scale_v3))
+        self[:, :] = matrix_3x3_from_scale(scale_v3)
 
     def from_direction_scale(self, direction_v3, scale):
         """Make scaling Matrix (3x3) from direction and scale."""
-        self.change_data(matrix_3x3_from_direction_scale(direction_v3, scale))
+        self[:, :] = matrix_3x3_from_direction_scale(direction_v3, scale)
 
 
 class Matrix_4x4(Matrix):
@@ -2228,109 +2052,16 @@ class Matrix_4x4(Matrix):
             super(Matrix_4x4, self).__init__(
                 matrix_zero(specific_size))
 
-    ########## Methods
-    @classmethod
-    def look_at(cls, eye, target, up, transpose=False):
-        """Return View Matrix (4x4) according to OpenGL standards.
-
-        Warning: ``eye`` and ``target`` and ``up`` all Must be any Vector3(x, y, z).
-
-        Note: if ``transpose`` is False (default),
-        Return Matrix according to OpenGL standards.
-        if ``transpose`` is True, Return transpose of it.
-        """
-        return cls(matrix_4x4_look_at(eye, target, up, transpose=transpose))
-
-    @classmethod
-    def orthogonal_projection_bounds(cls, left, right, bottom, top, near, far,
-                                     transpose=False):
-        """Return Orthogonal Projection Matrix (4x4) with specified bounds.
-
-        Warning: ``left`` Must be Less Than ``right``,
-        ``bottom`` Must be Less Than ``top``,
-        ``near`` Must be Less Than ``far``, Or it will raise ValueError.
-
-        Note: if ``transpose`` is False (default), result will be:
-        A = 2 / (right - left); B = 2 / (top - bottom);
-        C = -2 / (far - near); D = (right + left) / (right - left);
-        E = (top + bottom) / (top - bottom); F = (far + near) / (far - near);
-         [[A, 0, 0, 0],
-         [0, B, 0, 0],
-         [0, 0, C, 0],
-         [D, E, F, 1]]
-        if ``transpose`` is True, transpose of it.
-        """
-        return cls(matrix_4x4_orthogonal_projection_bounds(
-            left, right, bottom, top, near, far, transpose=transpose))
-
-    @classmethod
-    def perspective_projection_bounds(cls, left, right, bottom, top, near, far,
-                                      transpose=False):
-        """Return Perspective Projection Matrix (4x4) with specified bounds.
-
-        Warning: ``left`` Must be Less Than ``right``,
-        ``bottom`` Must be Less Than ``top``,
-        ``near`` Must be Less Than ``far``, Or it will raise ValueError.
-
-        Note: if ``transpose`` is False (default), result will be:
-        A = 2 * near / (right - left); B = 2 * near / (top - bottom);
-        C = (right + left) / (right - left); D = (top + bottom) / (top - bottom);
-        E = -(far + near) / (far - near); F = -(2 * far * near) / (far - near);
-         [[A, 0, 0, 0],
-         [0, B, 0, 0],
-         [C, D, E, -1],
-         [0, 0, F, 0]]
-        if ``transpose`` is True, transpose of it.
-        """
-        return cls(matrix_4x4_perspective_projection_bounds(
-            left, right, bottom, top, near, far, transpose=transpose))
-
-    @classmethod
-    def perspective_projection(cls, angle, aspect, near, far, transpose=False):
-        """Return Perspective Projection Matrix (4x4).
-
-        Warning: ``near`` Must be Less Than ``far``. Or it will raise ValueError.
-
-        Note: ``angle`` in radians.
-
-        Note: if ``transpose`` is False (default), result will be:
-        A = 1 / (tan(angle/2) * aspect); B = 1 / tan(angle/2);
-        C = 1/(2*near * tan(angle/2) * aspect); D = 1 / (2 * near * tan(angle / 2));
-        E = -(far + near) / (far - near); F = -(2 * far * near) / (far - near);
-         [[A, 0, 0, 0],
-         [0, B, 0, 0],
-         [C, D, E, -1],
-         [0, 0, F, 0]]
-        if ``transpose`` is True, transpose of it.
-        """
-        return cls(matrix_4x4_perspective_projection(
-            angle, aspect, near, far, transpose=transpose))
-
-    @classmethod
-    def from_translation(cls, translation_v3, transpose=False
-                         ):
-        """Return an identity Matrix (4x4) with the translation.
-
-        Note: if ``transpose`` is False (default), result will be:
-         [[1, 0, 0, 0],
-         [0, 1, 0, 0],
-         [0, 0, 1, 0],
-         [translation[0], translation[1], translation[2], 1]]
-        if ``transpose`` is True, just transpose of it :].
-        """
-        return cls(matrix_4x4_from_translation(
-            translation_v3, transpose=transpose))
-
-    def look_at_it(self, eye, target, up, transpose=False):                                                                                                                                            # look at me :]. I am here ^-^
+    #--------- Methods
+    def look_at(self, eye, target, up, transpose=False):                                                                                                                                            # look at me :]. I am here ^-^
         """Make View Matrix (4x4) according to OpenGL standards.
 
         Note: if ``transpose`` is True, Return transpose of OpenGL standards.
         """
-        self.change_data(matrix_4x4_look_at(
-            eye, target, up, transpose=transpose))
+        self[:, :] = matrix_4x4_look_at(eye, target, up, transpose=transpose)
 
-    def orthogonal_projection_bounds_it(self, left, right, bottom, top,
-                                        near, far, transpose=False):
+    def from_orthogonal_projection_bounds(self, left, right, bottom, top,
+                                          near, far, transpose=False):
         """Make Orthogonal Projection Matrix (4x4) with specified bounds.
 
         Warning: ``left`` Must be Less Than ``right``,
@@ -2347,11 +2078,11 @@ class Matrix_4x4(Matrix):
          [D, E, F, 1]]
         if ``transpose`` is True, transpose of it.
         """
-        self.change_data(matrix_4x4_orthogonal_projection_bounds(
-            left, right, bottom, top, near, far, transpose=transpose))
+        self[:, :] = matrix_4x4_orthogonal_projection_bounds(
+            left, right, bottom, top, near, far, transpose=transpose)
 
-    def perspective_projection_bounds_it(self, left, right, bottom, top, near, far,
-                                         transpose=False):
+    def from_perspective_projection_bounds(self, left, right, bottom, top, near, far,
+                                           transpose=False):
         """Make perspective projection Matrix (4x4) using the specified bounds.
 
         Warning: left Must be Less Than right, bottom Must be Less Than top,
@@ -2367,10 +2098,10 @@ class Matrix_4x4(Matrix):
          [0, 0, F, 0]]
         if ``transpose`` is True, transpose of it.
         """
-        self.change_data(matrix_4x4_perspective_projection_bounds(
-            left, right, bottom, top, near, far, transpose=transpose))
+        self[:, :] = matrix_4x4_perspective_projection_bounds(
+            left, right, bottom, top, near, far, transpose=transpose)
 
-    def perspective_projection_it(self, angle, aspect, near, far, transpose=False):
+    def from_perspective_projection(self, angle, aspect, near, far, transpose=False):
         """Make perspective projection Matrix (4x4).
 
         Warning: near Must be Less Than far. Or it will raise ValueError.
@@ -2387,10 +2118,10 @@ class Matrix_4x4(Matrix):
          [0, 0, F, 0]]
         if ``transpose`` is True, transpose of it.
         """
-        self.change_data(matrix_4x4_perspective_projection(
-            angle, aspect, near, far, transpose=transpose))
+        self[:, :] = matrix_4x4_perspective_projection(
+            angle, aspect, near, far, transpose=transpose)
 
-    def from_translation_it(self, translation_v3, transpose=False):
+    def from_translation(self, translation_v3, transpose=False):
         """Make identity Matrix (4x4) with the translation.
 
         Note: if ``transpose`` is False (default), result will be:
@@ -2400,5 +2131,5 @@ class Matrix_4x4(Matrix):
          [translation[0], translation[1], translation[2], 1]]
         if ``transpose`` is True, just transpose of it.
         """
-        self.change_data(matrix_4x4_from_translation(
-            translation_v3, transpose=transpose))
+        self[:, :] = matrix_4x4_from_translation(
+            translation_v3, transpose=transpose)
