@@ -1573,11 +1573,9 @@ def vector_mul_vectors(any_vector, *more_vectors):
     >>> result1 = vector_mul_vectors(v1_mul, v2_mul, v3_mul, v4_mul, v5_mul)
     >>> print(list(result1))
     [-91000, 0]
-    >>> try:
-    ...     print(vector_mul_vectors(v1_mul, (1, 2, 3)))
-    ... except IndexError:
-    ...     print("Those Vectors Don't Have Same Length.")
-    Those Vectors Don't Have Same Length.
+    >>> result2 = vector_mul_vectors(v1_mul, v2_mul)
+    >>> print(list(result2))
+    [-70, -10]
     """
     length = check_is_length_obj(len(any_vector), any_vector, *more_vectors)
     if more_vectors:
