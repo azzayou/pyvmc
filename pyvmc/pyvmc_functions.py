@@ -563,10 +563,10 @@ def ulp(x):
     exp = 1
     if x >= 1:
         while (x >= 2) and (exp < sys.float_info.max_exp):
-            x /= 2; exp += 1
+            x, exp = x / 2, exp + 1
     else:
         while (x < 1) and (exp > sys.float_info.min_exp):
-            x *= 2; exp -= 1
+            x, exp = x * 2, exp - 1
     return pow(2, exp - sys.float_info.mant_dig)
 
 
@@ -578,19 +578,18 @@ def dist(p, q):
 
     Info: added for backwork compatibility.
     """
-    def func_sub_sq():
-        iter_p, iter_q = iter(p), iter(q)
-        while True:
-            x1, x2 = next(iter_p, None), next(iter_q, None)
+    def func_strict_zip(iter1, iter2):
+        iterators = (iter(iter1), iter(iter2))
+        next_items = tuple(next(it, None) for it in iterators)
+        while all((x is not None) for x in next_items):
             #---- check
-            if (x1 is None) and (x2 is None):
-                break
-            elif (x1 is None) or (x2 is None):
+            if None in next_items:
                 message = "both points must have the same number of dimensions"
                 raise ValueError(message)
             #---- end check
-            yield pow(x1 - x2, 2)
-    return sum(func_sub_sq()) ** 0.5
+            yield next_items
+            next_items = tuple(next(it, None) for it in iterators)
+    return sum(pow(x1 - x2, 2) for x1, x2 in func_strict_zip(p, q)) ** 0.5
 
 
 @_math_backwork
@@ -609,12 +608,14 @@ def comb(n, k):
     if n < 0 or k < 0:
         raise ValueError("Expect both n and k be Positive or Zero (>=0).")
     #---- end check
-    if n < k:
+    elif n < k:
         return 0
     result = n
-    for i in range(1, min(k, n - k)):
-        result *= (n - i) // (i + 1)
-    return result
+    i, i_max = 1, min(k, n - k)
+    while i < i_max:
+        result *= (n - i) / (i + 1)
+        i += 1
+    return int(result)
 
 
 @_math_backwork
@@ -629,12 +630,12 @@ def gcd(*integers):
     """
     if not integers:
         return 0
+    #---- check
+    elif any(not isinstance(x, int) for x in integers):
+        raise TypeError("Expect integers Only.")
+    #---- end check
     result = integers[0]
     for n in integers[1:]:
-        #---- check
-        if not (isinstance(n, int) and isinstance(result, int)):
-            raise TypeError("Expect integers Only.")
-        #---- end check
         while n:
             result, n = n, result % n
     return abs(result)
@@ -654,9 +655,7 @@ def isqrt(n):
     Info: added for backwork compatibility.
     """
     #---- check
-    if not isinstance(n, int):
-        raise TypeError("Expect n to be integer.")
-    if n < 0:
+    if (not isinstance(n, int)) or n < 0:
         raise ValueError("Expect n to be Positive or Zero integer (>=0).")
     #---- end check
     result = n ** 0.5
@@ -678,12 +677,12 @@ def lcm(*integers):
     """
     if not integers:
         return 1
+    #---- check
+    elif any(not isinstance(x, int) for x in integers):
+        raise TypeError("Expect integers Only.")
+    #---- end check
     result = integers[0]
     for n in integers[1:]:
-        #---- check
-        if not (isinstance(n, int) and isinstance(result, int)):
-            raise TypeError("Expect integers Only.")
-        #---- end check
         copy_n = n
         copy_result = result
         while n:
@@ -743,8 +742,10 @@ def erf(x):
           8.44319781003968454, 3.90225704029924078, 6.36161630953880464,
           4.03296893109262491, 5.13578530585681539, 4.11240942957450885,
           4.48640329523408675)
-    for i in range(0, len(P1), 2):
+    i, i_max = 0, len(P1)
+    while i < i_max:
         result *= (x_sq + P1[i]*x + P1[i+1]) / (x_sq + P2[i]*x + P2[i+1])
+        i += 2
     result *= math.exp(-x_sq)
     if is_neg:
         return result - 1  # same as: 1 - (2 - result)
@@ -771,8 +772,10 @@ def erfc(x):
           8.44319781003968454, 3.90225704029924078, 6.36161630953880464,
           4.03296893109262491, 5.13578530585681539, 4.11240942957450885,
           4.48640329523408675)
-    for i in range(0, len(P1), 2):
+    i, i_max = 0, len(P1)
+    while i < i_max:
         result *= (x_sq + P1[i]*x + P1[i+1]) / (x_sq + P2[i]*x + P2[i+1])
+        i += 2
     result *= math.exp(-x_sq)
     if is_neg:
         return 2 - result
@@ -801,9 +804,11 @@ def gamma(x):
     A = 13  # using `13` instead because it gives more accurate result.
     k_factor = 1.0
     result = 2.5066282746310005  # this is accurate value of: (2 * pi) ** 0.5
-    for k in range(1, A):
+    k = 1
+    while k < A:
         result += math.exp(A - k) * pow(A - k, k - 0.5) / (k_factor * (x + k))
         k_factor *= -k
+        k += 1
     result *= math.exp(-(x + A)) * pow(x + A, x + 0.5) / x
     return result
 
