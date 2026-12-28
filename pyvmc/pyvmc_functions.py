@@ -233,10 +233,6 @@ class map(object):
         >>> list(map(lambda x1, x2: x1 + x2, [-9, 2.5, 10], range(4)))
         [-9, 3.5, 12]
         """
-        #---- check
-        if not callable(func):
-            raise TypeError("func Must be a Callable.")
-        #---- end check
         instance = object.__new__(cls)
         instance.__func = func
         instance.__iterators = [iter(item) for item in iterables]
