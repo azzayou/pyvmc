@@ -5,6 +5,9 @@ Functions for most Operation and Comparison for Vectors and Matrices.
 also for Backwork Compatibility of math function and builtins classes.
 and for checks and collision detection. and more...
 
+Info: for Enable or Disable Backwork compatibility please check functions:
+`_math_backwork` and `_builtin_backwork`.
+
 Info: Quaternion order is (x, y, z, w).
 
 Info: Euler angles Support Tait–Bryan Angles Only (no repeat axis)
