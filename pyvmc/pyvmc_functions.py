@@ -2106,7 +2106,7 @@ def is_vector_close_vector(v1, v2, rel_tol=1e-09, abs_tol=0.0):
     """Return True if All value in First Vector are Close To Second Vector.
     Otherwise, Return False.
 
-    Warning: in case vector doesn't have same length. it will raise ValueError.
+    Warning: if both Vectors don't have same length. it will raise ValueError.
     """
     def func_strict_zip(iter1, iter2):
         iterators = (iter(iter1), iter(iter2))
