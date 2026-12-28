@@ -2,11 +2,11 @@
 # -*- coding: utf-8 -*-
 """
 Functions for most Operation and Comparison for Vectors and Matrices.
-also for Backwork Compatibility of math function and builtins classes.
+also for Backwards-Compatibility of math function and builtins classes.
 and for checks and collision detection. and more...
 
-Info: for Enable or Disable Backwork compatibility please check functions:
-`_math_backwork` and `_builtin_backwork`.
+Info: for Enable or Disable Backwards-Compatibility please check functions:
+`_math_backward_compatibility` and `_builtin_backward_compatibility`.
 
 Info: Quaternion order is (x, y, z, w).
 
@@ -44,7 +44,7 @@ except ImportError:  # fall back to Python 2
     Sequence = collections_module.Sequence
     Iterable = collections_module.Iterable
 
-# classes only for backwork compatibility: zip, map, enumerate, range, sentinel
+# classes only for backwards-compatibility: zip, map, enumerate, range, sentinel
 # functions.
 
 Numbers_Tuple = (float, int)
@@ -123,8 +123,8 @@ def check_is_square_matrix(any_matrix):
     return num_row
 
 
-#--------------------------- Backwork Compatibility ----------------------------
-def _builtin_backwork(type_or_class):
+#--------------------------- Backwards-Compatibility ----------------------------
+def _builtin_backward_compatibility(type_or_class):
     """Return builtin class (has same name of giving argument) if it has all
     functionality in new Python implementation.
     Otherwise, Return giving argument (class/type).
@@ -166,7 +166,7 @@ def _builtin_backwork(type_or_class):
     return type_or_class
 
 
-@_builtin_backwork
+@_builtin_backward_compatibility
 class zip(object):
     _NOT_BUILTIN = object()
     """DON'T MODIFY THIS VALUE. THIS FOR CHECK ONLY."""
@@ -180,7 +180,7 @@ class zip(object):
         If `strict` is true and one of the arguments is exhausted before the others,
         raise a ValueError.
 
-        Info: added for backwork compatibility.
+        Info: added for backwards-compatibility.
 
         Examples:
 
@@ -188,31 +188,32 @@ class zip(object):
         [('a', 0, 0), ('b', 1, 1), ('c', 2, 2)]
         """
         instance = object.__new__(cls)
-        instance.__iterators = [iter(item) for item in iterables]
+        instance.__iterators = tuple(iter(item) for item in iterables)
         instance.__strict = kwargs.get("strict", False)
         return instance
 
     def __iter__(self):
         stop = object()
-        while True:
-            tuple_items = tuple(next(item, stop) for item in self.__iterators)
-            if stop in tuple_items:
-                if self.__strict:
-                    raise ValueError(EM_NOT_SAME_LENGTH)
-                break
+        tuple_items = tuple(next(item, stop) for item in self.__iterators)
+        while all((x is not stop) for x in tuple_items):
+            #---- check
+            if self.__strict and (stop in tuple_items):
+                raise ValueError("Not all arguments have same length.")
+            #---- end check
             yield tuple_items
+            tuple_items = tuple(next(item, stop) for item in self.__iterators)
 
     def __next__(self):
         stop = object()
         tuple_items = tuple(next(item, stop) for item in self.__iterators)
         if stop in tuple_items:
             if self.__strict:
-                raise ValueError(EM_NOT_SAME_LENGTH)
+                raise ValueError("Not all arguments have same length.")
             raise StopIteration
         return tuple_items
 
 
-@_builtin_backwork
+@_builtin_backward_compatibility
 class map(object):
     _NOT_BUILTIN = object()
     """DON'T MODIFY THIS VALUE. THIS FOR CHECK ONLY."""
@@ -224,7 +225,7 @@ class map(object):
         If `strict` is true and one of the arguments is exhausted before the others,
         raise a ValueError.
 
-        Info: added for backwork compatibility.
+        Info: added for backwards-compatibility.
 
         Examples:
 
@@ -235,19 +236,20 @@ class map(object):
         """
         instance = object.__new__(cls)
         instance.__func = func
-        instance.__iterators = [iter(item) for item in iterables]
+        instance.__iterators = tuple(iter(item) for item in iterables)
         instance.__strict = kwargs.get("strict", False)
         return instance
 
     def __iter__(self):
         stop = object()
-        while True:
-            tuple_items = tuple(next(item, stop) for item in self.__iterators)
-            if stop in tuple_items:
-                if self.__strict:
-                    raise ValueError("Not all arguments have same length.")
-                break
+        tuple_items = tuple(next(item, stop) for item in self.__iterators)
+        while all((x is not stop) for x in tuple_items):
+            #---- check
+            if self.__strict and (stop in tuple_items):
+                raise ValueError("Not all arguments have same length.")
+            #---- end check
             yield self.__func(*tuple_items)
+            tuple_items = tuple(next(item, stop) for item in self.__iterators)
 
     def __next__(self):
         stop = object()
@@ -259,7 +261,7 @@ class map(object):
         return self.__func(*tuple_items)
 
 
-@_builtin_backwork
+@_builtin_backward_compatibility
 class enumerate(object):
     _NOT_BUILTIN = object()
     """DON'T MODIFY THIS VALUE. THIS FOR CHECK ONLY."""
@@ -273,7 +275,7 @@ class enumerate(object):
         enumerate is useful for obtaining an indexed list:
         (0, seq[0]), (1, seq[1]), (2, seq[2]), ...
 
-        Info: added for backwork compatibility.
+        Info: added for backwards-compatibility.
 
         Examples:
 
@@ -300,7 +302,7 @@ class enumerate(object):
         return current_count, next(self.__iterator)
 
 
-@_builtin_backwork
+@_builtin_backward_compatibility
 class range(object):
     _NOT_BUILTIN = object()
     """DON'T MODIFY THIS VALUE. THIS FOR CHECK ONLY."""
@@ -315,7 +317,7 @@ class range(object):
         the valid indices for a list of 4 elements. When step is given,
         it specifies the increment (or decrement).
 
-        Info: added for backwork compatibility.
+        Info: added for backwards-compatibility.
         """
         if stop is range._NOT_BUILTIN:
             start, stop = 0, start
@@ -377,28 +379,16 @@ class range(object):
         return max((self.stop - self.start + step_1) // self.step, 0)
 
     def __iter__(self):
-        if self.step > 0:
-            counter = self.start
-            while counter < self.stop:
-                yield counter
-                counter += self.step
-        else:
-            counter = self.start
-            while counter > self.stop:
-                yield counter
-                counter += self.step
+        counter = self.start
+        while (counter < self.stop if self.step > 0 else counter > self.stop):
+            yield counter
+            counter += self.step
 
     def __reversed__(self):
-        if self.step > 0:
-            counter = self.stop
-            while counter > self.start:
-                counter -= self.step
-                yield counter
-        else:
-            counter = self.stop
-            while counter < self.start:
-                counter -= self.step
-                yield counter
+        counter = self.stop
+        while (counter > self.start if self.step > 0 else counter < self.start):
+            counter -= self.step
+            yield counter
 
     def __contains__(self, value):
         if isinstance(value, int):
@@ -430,7 +420,7 @@ if hasattr(range, "_NOT_BUILTIN"):
     Sequence.register(range)
 
 
-@_builtin_backwork
+@_builtin_backward_compatibility
 class sentinel(object):
     _NOT_BUILTIN = object()
     """DON'T MODIFY THIS VALUE. THIS FOR CHECK ONLY."""
@@ -438,13 +428,13 @@ class sentinel(object):
     def __new__(cls, name, *args, **kwargs):
         """Create a unique sentinel object with the given name.
 
-        Info: added for backwork compatibility.
+        Info: added for backwards-compatibility.
         """
         repr_str = kwargs.get("repr", name)
         #---- check
         if not isinstance(name, str):
             raise TypeError("name Must be a string.")
-        if not isinstance(repr_str, str):
+        elif not isinstance(repr_str, str):
             raise TypeError("repr Must be a string.")
         #---- end check
         instance = object.__new__(cls)
@@ -465,7 +455,7 @@ class sentinel(object):
         return self
 
 
-def _math_backwork(func):
+def _math_backward_compatibility(func):
     """Return math function (has same name of giving argument) if it has all
     functionality in new Python implementation.
     Otherwise, Return giving argument (Function).
@@ -479,7 +469,7 @@ def _math_backwork(func):
     if it's value is None, or it's not defined. function will behave normally.
     """
     #---- check
-    if not isinstance(func, type(_math_backwork)):  # FunctionType
+    if not isinstance(func, type(_math_backward_compatibility)):  # FunctionType
         raise TypeError("Expect Function type/class Not %s" % type(func))
     #---- end check
     function_name = func.__name__
@@ -495,7 +485,7 @@ def _math_backwork(func):
     return func
 
 
-@_math_backwork
+@_math_backward_compatibility
 def isclose(a, b, rel_tol=1e-09, abs_tol=0.0):
     """Determine whether two floating-point numbers are close in value.
     Return True if ``a`` is close in value to ``b``, and False otherwise.
@@ -512,7 +502,7 @@ def isclose(a, b, rel_tol=1e-09, abs_tol=0.0):
     That is, NaN is not close to anything, even itself.
     inf and -inf are only close to themselves.
 
-    Info: added for backwork compatibility and for PEP 485.
+    Info: added for backwards-compatibility and for PEP 485.
     """
     if math.isnan(a) or math.isnan(b):
         return False
@@ -521,40 +511,40 @@ def isclose(a, b, rel_tol=1e-09, abs_tol=0.0):
     return abs(a - b) <= max(rel_tol * max(abs(a), abs(b)), abs_tol)
 
 
-@_math_backwork
+@_math_backward_compatibility
 def cbrt(x):
     """Return the cube root of x.
 
-    Info: added for backwork compatibility.
+    Info: added for backwards-compatibility.
     """
     return pow(x, 1 / 3)
 
 
-@_math_backwork
+@_math_backward_compatibility
 def exp2(x):
     """Return 2 raised to the power of x.
 
-    Info: added for backwork compatibility.
+    Info: added for backwards-compatibility.
     """
     return pow(2, x)
 
 
-@_math_backwork
+@_math_backward_compatibility
 def isfinite(x):
     """Return True if x is neither an infinity nor a NaN, otherwise False.
 
-    Info: added for backwork compatibility.
+    Info: added for backwards-compatibility.
     """
     return not (math.isinf(x) or math.isnan(x))
 
 
-@_math_backwork
+@_math_backward_compatibility
 def ulp(x):
     """Return the value of the least significant bit of the float x.
 
     info: ULP stands for “Unit in the Last Place”.
 
-    Info: added for backwork compatibility.
+    Info: added for backwards-compatibility.
     """
     x = abs(x)
     if math.isnan(x) or math.isinf(x):
@@ -570,13 +560,13 @@ def ulp(x):
     return pow(2, exp - sys.float_info.mant_dig)
 
 
-@_math_backwork
+@_math_backward_compatibility
 def dist(p, q):
     """Return the Euclidean distance between two points p and q,
     each given as a sequence (or iterable) of coordinates.
     The two points must have the same dimension.
 
-    Info: added for backwork compatibility.
+    Info: added for backwards-compatibility.
     """
     def func_strict_zip(iter1, iter2):
         iterators = (iter(iter1), iter(iter2))
@@ -592,7 +582,7 @@ def dist(p, q):
     return sum(pow(x1 - x2, 2) for x1, x2 in func_strict_zip(p, q)) ** 0.5
 
 
-@_math_backwork
+@_math_backward_compatibility
 def comb(n, k):
     """Return the number of ways to choose k items from n items without
     repetition and without order.
@@ -602,7 +592,7 @@ def comb(n, k):
     Raises TypeError if either of the arguments are not integers.
     Raises ValueError if either of the arguments are negative.
 
-    Info: added for backwork compatibility.
+    Info: added for backwards-compatibility.
     """
     #---- check
     if n < 0 or k < 0:
@@ -618,7 +608,7 @@ def comb(n, k):
     return int(result)
 
 
-@_math_backwork
+@_math_backward_compatibility
 def gcd(*integers):
     """Return the greatest common divisor of the specified integer arguments.
     If any of the arguments is nonzero,then the returned value is the largest
@@ -626,7 +616,7 @@ def gcd(*integers):
     If all arguments are zero, then the returned value is 0.
     gcd() without arguments returns 0.
 
-    Info: added for backwork compatibility.
+    Info: added for backwards-compatibility.
     """
     if not integers:
         return 0
@@ -641,7 +631,7 @@ def gcd(*integers):
     return abs(result)
 
 
-@_math_backwork
+@_math_backward_compatibility
 def isqrt(n):
     """Return the integer square root of the nonnegative integer n.
     This is the floor of the exact square root of n,
@@ -652,7 +642,7 @@ def isqrt(n):
     or in other words the ceiling of the exact square root of n. For positive n,
     this can be computed using a = 1 + isqrt(n - 1).
 
-    Info: added for backwork compatibility.
+    Info: added for backwards-compatibility.
     """
     #---- check
     if (not isinstance(n, int)) or n < 0:
@@ -665,7 +655,7 @@ def isqrt(n):
     return int(result)
 
 
-@_math_backwork
+@_math_backward_compatibility
 def lcm(*integers):
     """Return the least common multiple of the specified integer arguments.
     If all arguments are nonzero, then the returned value is the smallest
@@ -673,7 +663,7 @@ def lcm(*integers):
     If any of the arguments is zero, then the returned value is 0.
     lcm() without arguments returns 1.
 
-    Info: added for backwork compatibility.
+    Info: added for backwards-compatibility.
     """
     if not integers:
         return 1
@@ -691,7 +681,7 @@ def lcm(*integers):
     return abs(result)
 
 
-@_math_backwork
+@_math_backward_compatibility
 def perm(n, k=None):
     """Return the number of ways to choose k items from n items without
     repetition and with order.
@@ -703,7 +693,7 @@ def perm(n, k=None):
     Raises TypeError if either of the arguments are not integers.
     Raises ValueError if either of the arguments are negative.
 
-    Info: added for backwork compatibility.
+    Info: added for backwards-compatibility.
     """
     if k is None:
         k = n
@@ -720,13 +710,13 @@ def perm(n, k=None):
     return result
 
 
-@_math_backwork
+@_math_backward_compatibility
 def erf(x):
     """Return the error function at x.
 
     Info: https://en.wikipedia.org/wiki/Error_function
 
-    Info: added for backwork compatibility.
+    Info: added for backwards-compatibility.
     """
     # Info: https://en.wikipedia.org/wiki/Error_function#Bounds_and_numerical_approximations
     # use same method to calculate ``erfc`` then convert it to ``erf``:
@@ -752,13 +742,13 @@ def erf(x):
     return 1 - result
 
 
-@_math_backwork
+@_math_backward_compatibility
 def erfc(x):
     """Return Complementary error function at x.
 
     Info: https://en.wikipedia.org/wiki/Error_function#Complementary_error_function
 
-    Info: added for backwork compatibility.
+    Info: added for backwards-compatibility.
     """
     # Info: https://en.wikipedia.org/wiki/Error_function#Approximation_with_elementary_functions
     is_neg = (x < 0)
@@ -782,13 +772,13 @@ def erfc(x):
     return result
 
 
-@_math_backwork
+@_math_backward_compatibility
 def gamma(x):
     """Return Gamma function at x.
 
     Info: https://en.wikipedia.org/wiki/Gamma_function
 
-    Info: added for backwork compatibility.
+    Info: added for backwards-compatibility.
     """
     if float(x).is_integer():
         if x <= 0:
@@ -813,14 +803,14 @@ def gamma(x):
     return result
 
 
-@_math_backwork
+@_math_backward_compatibility
 def lgamma(x):
     """Return the natural logarithm of the absolute value of
     the Gamma function at x.
 
     Info: https://en.wikipedia.org/wiki/Gamma_function#Log-gamma_function
 
-    Info: added for backwork compatibility.
+    Info: added for backwards-compatibility.
     """
     #---- check
     if x <= 0:
@@ -2187,7 +2177,7 @@ def is_vector_inf(any_vector, is_any=False):
 def dot_product_vectors(any_vector, *more_vectors):
     """Return Dot Product between Vectors (Must have same length).
 
-    Warning: in case vector doesn't have same length. it will raise IndexError.
+    Warning: if both Vectors don't have same length. it will raise ValueError.
 
     Examples:
 
