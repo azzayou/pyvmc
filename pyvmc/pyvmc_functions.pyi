@@ -609,8 +609,8 @@ def string_format_vector(any_vector: _IterableNumbers, format_spec: str
 pass  # placeholder
 
 #----------------------------- Vector3 Functions -------------------------------
-def vector3_cross_product_vectors(v: _AnyVector, u: _AnyVector
-                                  ) -> _Tuple3Numbers: ...
+def vector3_cross_product_vector(v: _AnyVector, u: _AnyVector
+                                 ) -> _Tuple3Numbers: ...
 
 
 def axis_angle_from_quaternion(quaternion: _AnyVector4) -> _AxisAngle: ...

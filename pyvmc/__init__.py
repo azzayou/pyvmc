@@ -1002,7 +1002,7 @@ class Vector(FixList):
         >>> print(result3, type(result3).__name__)
         [x=-64, y=97, z=-13] Vector3
         """
-        return Vector3(vector3_cross_product_vectors(self, vector))
+        return Vector3(vector3_cross_product_vector(self, vector))
 
     def dot_product(self, *any_vectors):
         """Return Dot Product between Vectors (Must have same length).

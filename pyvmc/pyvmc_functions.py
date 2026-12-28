@@ -2511,7 +2511,7 @@ def string_format_vector(any_vector, format_spec):
 pass  # placeholder
 
 #----------------------------- Vector3 Functions -------------------------------
-def vector3_cross_product_vectors(v, u):
+def vector3_cross_product_vector(v, u):
     """Return Cross Product between 2 Vectors {1, 2, 3}-Dimension.
 
     Warning: if Vectors don't have same length. it will raise IndexError.
@@ -2524,13 +2524,13 @@ def vector3_cross_product_vectors(v, u):
     Examples:
 
     >>> v1_cross, v2_cross = [10], [-2]
-    >>> print(vector3_cross_product_vectors(v1_cross, v2_cross))
+    >>> print(vector3_cross_product_vector(v1_cross, v2_cross))
     (0, 0, 0)
     >>> v3_cross, v4_cross = (1, 2), (10, 7)
-    >>> print(vector3_cross_product_vectors(v3_cross, v4_cross))
+    >>> print(vector3_cross_product_vector(v3_cross, v4_cross))
     (0, 0, -13)
     >>> v5_cross, v6_cross = (1, 2, 10), (10, 7, 3)
-    >>> print(vector3_cross_product_vectors(v5_cross, v6_cross))
+    >>> print(vector3_cross_product_vector(v5_cross, v6_cross))
     (-64, 97, -13)
     """
     length = check_is_length_obj(len(v), u)
@@ -2543,8 +2543,8 @@ def vector3_cross_product_vectors(v, u):
                 (v[2] * u[0]) - (v[0] * u[2]),
                 (v[0] * u[1]) - (v[1] * u[0]))
     else:
-        raise ValueError(
-            "Expected Vectors be either {1-2-3}-Dimension. got: %i" % length)
+        raise ValueError("Expected Vectors be either {1-2-3}-Dimension. got: %i"
+                         % length)
 
 
 def axis_angle_from_quaternion(quaternion):
