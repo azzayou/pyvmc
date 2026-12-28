@@ -1472,7 +1472,7 @@ def vector_add_vectors(any_vector, *more_vectors):
     ...     print("Those Vectors Don't Have Same Length >:C")
     Those Vectors Don't Have Same Length >:C
     """
-    length = check_is_length_obj(len(any_vector), any_vector, *more_vectors)
+    length = check_is_length_obj(len(any_vector), *more_vectors)
     if more_vectors:
         return iter(any_vector[i] + sum(v[i] for v in more_vectors) for i in range(length))
     return iter(any_vector)
@@ -1518,7 +1518,7 @@ def vector_sub_vectors(any_vector, *more_vectors):
     ...     print("Those Vectors Don't Have Same Length.")
     Those Vectors Don't Have Same Length.
     """
-    length = check_is_length_obj(len(any_vector), any_vector, *more_vectors)
+    length = check_is_length_obj(len(any_vector), *more_vectors)
     if more_vectors:
         return iter(any_vector[i] - sum(v[i] for v in more_vectors) for i in range(length))
     return iter(any_vector)
@@ -1577,15 +1577,13 @@ def vector_mul_vectors(any_vector, *more_vectors):
     >>> print(list(result2))
     [-70, -10]
     """
-    length = check_is_length_obj(len(any_vector), any_vector, *more_vectors)
-    if more_vectors:
-        def func_mul(index):
-            result = 1
-            for v in more_vectors:
-                result *= v[index]
-            return result
-        return iter(any_vector[i] * func_mul(i) for i in range(length))
-    return iter(any_vector)
+    check_is_length_obj(len(any_vector), *more_vectors)
+    def func_mul(index):
+        result = 1
+        for v in more_vectors:
+            result *= v[index]
+        return result
+    return iter(x * func_mul(i) for i, x in enumerate(any_vector))
 
 
 def vector_mul_values(any_vector, values):
@@ -1903,124 +1901,118 @@ def vector_divmod_value(any_vector, value, reverse=False):
 
 
 #---------------- Compassion With Vector
-def is_vector_lt_vector(v1, v2):
-    """Return True if All values in First Vector are Less Than Second Vector,
-    Otherwise False.
+def is_vector_lt_vector(a, b):
+    """Return True if Vector `a` is Less Than Vector `b`.
+    Otherwise, Return False.
 
     Warning: in case vector doesn't have same length. it will raise ValueError.
     """
-    def func_lt():
-        iter_v1, iter_v2 = iter(v1), iter(v2)
-        while True:
-            x1, x2 = next(iter_v1, None), next(iter_v2, None)
+    def func_strict_zip(iter1, iter2):
+        iterators = (iter(iter1), iter(iter2))
+        next_items = tuple(next(x, None) for x in iterators)
+        while all((x is not None) for x in next_items):
             #---- check
-            if (x1 is None) and (x2 is None):
-                break
-            elif (x1 is None) or (x2 is None):
+            if None in next_items:
                 raise ValueError(EM_NOT_SAME_LENGTH)
-            #---- check
-            yield x1 < x2
-    return all(func_lt())
+            #---- end check
+            yield next_items
+            next_items = tuple(next(x, None) for x in iterators)
+    return all(x1 < x2 for x1, x2 in func_strict_zip(a, b))
 
 
 def is_vector_le_vector(v1, v2):
-    """Return True if All values in First Vector are Less Than Or Equal To
-    Second Vector, Otherwise False.
+    """Return True if Vector `a` is Less Than Or Equal To Vector `b`.
+    Otherwise, Return False.
 
-    Warning: in case vector doesn't have same length. it will raise ValueError.
+    Warning: if both Vectors don't have same length. it will raise ValueError.
     """
-    def func_le():
-        iter_v1, iter_v2 = iter(v1), iter(v2)
-        while True:
-            x1, x2 = next(iter_v1, None), next(iter_v2, None)
+    def func_strict_zip(iter1, iter2):
+        iterators = (iter(iter1), iter(iter2))
+        next_items = tuple(next(x, None) for x in iterators)
+        while all((x is not None) for x in next_items):
             #---- check
-            if (x1 is None) and (x2 is None):
-                break
-            elif (x1 is None) or (x2 is None):
+            if None in next_items:
                 raise ValueError(EM_NOT_SAME_LENGTH)
-            #---- check
-            yield x1 <= x2
-    return all(func_le())
+            #---- end check
+            yield next_items
+            next_items = tuple(next(x, None) for x in iterators)
+    return all(x1 <= x2 for x1, x2 in func_strict_zip(v1, v2))
 
 
 def is_vector_eq_vector(v1, v2):
-    """Return True if All values in First Vector are Equal To Second Vector.
+    """Return True if Vector `a` is Equal To Vector `b`.
     Otherwise, Return False.
 
-    Warning: in case vectors doesn't have same length. it will raise ValueError.
+    Warning: if both Vectors don't have same length. it will raise ValueError.
     """
-    def func_eq():
-        iter_v1, iter_v2 = iter(v1), iter(v2)
-        while True:
-            x1, x2 = next(iter_v1, None), next(iter_v2, None)
+    def func_strict_zip(iter1, iter2):
+        iterators = (iter(iter1), iter(iter2))
+        next_items = tuple(next(x, None) for x in iterators)
+        while all((x is not None) for x in next_items):
             #---- check
-            if (x1 is None) and (x2 is None):
-                break
-            elif (x1 is None) or (x2 is None):
+            if None in next_items:
                 raise ValueError(EM_NOT_SAME_LENGTH)
-            #---- check
-            yield x1 == x2
-    return all(func_eq())
+            #---- end check
+            yield next_items
+            next_items = tuple(next(x, None) for x in iterators)
+    return all(x1 == x2 for x1, x2 in func_strict_zip(v1, v2))
 
 
 def is_vector_ne_vector(v1, v2):
-    """Return True if All values in First Vector are Not Equal To Second Vector.
+    """Return True if Vector `a` is Not Equal To Vector `b`.
     Otherwise, Return False.
 
-    Warning: in case vectors doesn't have same length. it will raise ValueError.
+    Warning: if both Vectors don't have same length. it will raise ValueError.
     """
-    def func_ne():
-        iter_v1, iter_v2 = iter(v1), iter(v2)
-        while True:
-            x1, x2 = next(iter_v1, None), next(iter_v2, None)
+    def func_strict_zip(iter1, iter2):
+        iterators = (iter(iter1), iter(iter2))
+        next_items = tuple(next(x, None) for x in iterators)
+        while all((x is not None) for x in next_items):
             #---- check
-            if (x1 is None) and (x2 is None):
-                break
-            elif (x1 is None) or (x2 is None):
+            if None in next_items:
                 raise ValueError(EM_NOT_SAME_LENGTH)
-            #---- check
-            yield x1 != x2
-    return all(func_ne())
+            #---- end check
+            yield next_items
+            next_items = tuple(next(x, None) for x in iterators)
+    return all(x1 != x2 for x1, x2 in func_strict_zip(v1, v2))
 
 
 def is_vector_gt_vector(v1, v2):
-    """Return True if All values in First Vector are Greater Than Second Vector.
+    """Return True if Vector `a` is Greater Than Vector `b`.
     Otherwise, Return False.
 
-    Warning: in case vectors doesn't have same length. it will raise ValueError.
+    Warning: if both Vectors don't have same length. it will raise ValueError.
     """
-    def func_gt():
-        iter_v1, iter_v2 = iter(v1), iter(v2)
-        while True:
-            x1, x2 = next(iter_v1, None), next(iter_v2, None)
+    def func_strict_zip(iter1, iter2):
+        iterators = (iter(iter1), iter(iter2))
+        next_items = tuple(next(x, None) for x in iterators)
+        while all((x is not None) for x in next_items):
             #---- check
-            if (x1 is None) and (x2 is None):
-                break
-            elif (x1 is None) or (x2 is None):
+            if None in next_items:
                 raise ValueError(EM_NOT_SAME_LENGTH)
-            #---- check
-            yield x1 > x2
-    return all(func_gt())
+            #---- end check
+            yield next_items
+            next_items = tuple(next(x, None) for x in iterators)
+    return all(x1 > x2 for x1, x2 in func_strict_zip(v1, v2))
 
 
 def is_vector_ge_vector(v1, v2):
-    """Return True if All values in First Vector are Greater Than Or Equal To
-    Second Vector. Otherwise, Return False.
+    """Return True if Vector `a` is Greater Than Or Equal To Vector `b`.
+    Otherwise, Return False.
 
-    Warning: in case vectors doesn't have same length. it will raise ValueError.
+    Warning: if both Vectors don't have same length. it will raise ValueError.
     """
-    def func_ge():
-        iter_v1, iter_v2 = iter(v1), iter(v2)
-        while True:
-            x1, x2 = next(iter_v1, None), next(iter_v2, None)
+    def func_strict_zip(iter1, iter2):
+        iterators = (iter(iter1), iter(iter2))
+        next_items = tuple(next(x, None) for x in iterators)
+        while all((x is not None) for x in next_items):
             #---- check
-            if (x1 is None) and (x2 is None):
-                break
-            elif (x1 is None) or (x2 is None):
+            if None in next_items:
                 raise ValueError(EM_NOT_SAME_LENGTH)
-            #---- check
-            yield x1 >= x2
-    return all(func_ge())
+            #---- end check
+            yield next_items
+            next_items = tuple(next(x, None) for x in iterators)
+    return all(x1 >= x2 for x1, x2 in func_strict_zip(v1, v2))
 
 
 #----------------- Compassion With Value
@@ -2116,18 +2108,18 @@ def is_vector_close_vector(v1, v2, rel_tol=1e-09, abs_tol=0.0):
 
     Warning: in case vector doesn't have same length. it will raise ValueError.
     """
-    def func_isclose():
-        iter_v1, iter_v2 = iter(v1), iter(v2)
-        while True:
-            x1, x2 = next(iter_v1, None), next(iter_v2, None)
+    def func_strict_zip(iter1, iter2):
+        iterators = (iter(iter1), iter(iter2))
+        next_items = tuple(next(x, None) for x in iterators)
+        while all((x is not None) for x in next_items):
             #---- check
-            if (x1 is None) and (x2 is None):
-                break
-            elif (x1 is None) or (x2 is None):
+            if None in next_items:
                 raise ValueError(EM_NOT_SAME_LENGTH)
-            #---- check
-            yield isclose(x1, x2, rel_tol=rel_tol, abs_tol=abs_tol)
-    return all(func_isclose())
+            #---- end check
+            yield next_items
+            next_items = tuple(next(x, None) for x in iterators)
+    return all(isclose(x1, x2, rel_tol=rel_tol, abs_tol=abs_tol)
+               for x1, x2 in func_strict_zip(v1, v2))
 
 
 def is_vector_close_value(any_vector, value, rel_tol=1e-09, abs_tol=0.0):
@@ -2192,10 +2184,8 @@ def is_vector_inf(any_vector, is_any=False):
 
 
 #----------------------- Math Operations
-def dot_product_vectors(*any_vectors):
+def dot_product_vectors(any_vector, *more_vectors):
     """Return Dot Product between Vectors (Must have same length).
-
-    Warning: if not argument is giving. it will raise ValueError
 
     Warning: in case vector doesn't have same length. it will raise IndexError.
 
@@ -2203,21 +2193,20 @@ def dot_product_vectors(*any_vectors):
 
     >>> v1 = (7, 9)
     >>> v2 = (0.5, 2)
-    >>> print(dot_product_vectors(v1, v2))
-    21.5
-    >>> v1 = [1, -90, 6]  # works with any Sequence
-    >>> v2 = (10, 0.5, 7)
-    >>> print(dot_product_vectors(v1, v2))
+    >>> v3 = (8, -3)
+    >>> print(dot_product_vectors(v1, v2, v3))
+    -26.0
+    >>> v4 = [1, -90, 6]  # works between any Sequence
+    >>> v5 = (10, 0.5, 7)
+    >>> print(dot_product_vectors(v4, v5))
     7.0
     """
     #---- check
-    if not any_vectors:
-        raise ValueError("Expect at least one argument. got nothing.")
-    length = check_is_length_obj(len(any_vectors[0]), *any_vectors)
+    length = check_is_length_obj(len(any_vector), *more_vectors)
     #---- end check
     def func_mul(index):
-        result = 1
-        for v in any_vectors:
+        result = any_vector[index]
+        for v in more_vectors:
             result *= v[index]
         return result
     return sum(func_mul(i) for i in range(length))
@@ -3542,9 +3531,7 @@ def cofactor_matrix(any_matrix, row, column):
     -19
     """
     #---- check
-    if not (isinstance(row, int) and isinstance(column, int)):
-        raise TypeError("Expect Only integers.")
-    elif row < 0 or column < 0:
+    if any((not isinstance(x, int)) or x < 0 for x in (row, column)):
         raise ValueError("Expect Only Positive integers (>=0).")
     #---- end check
     sub_matrix = [[c for j, c in enumerate(r) if j != column]
@@ -3641,7 +3628,7 @@ def matrix_identity(n):
     [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
     """
     #---- check
-    if n <= 0 or not isinstance(n, int):
+    if (not isinstance(n, int)) or n <= 0:
         raise ValueError("Expect a Positive integer (>0), got: %s" % n)
     #---- end check
     range_n = range(n)
