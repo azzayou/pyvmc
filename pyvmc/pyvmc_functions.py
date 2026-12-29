@@ -2175,7 +2175,7 @@ def is_vector_inf(any_vector, is_any=False):
 
 #----------------------- Math Operations
 def dot_product_vectors(any_vector, *more_vectors):
-    """Return Dot Product between Vectors (Must have same length).
+    """Return Dot Product between Vectors.
 
     Warning: if all Vectors don't have same length. it will raise ValueError.
 
@@ -2186,7 +2186,7 @@ def dot_product_vectors(any_vector, *more_vectors):
     >>> v3 = (8, -3)
     >>> print(dot_product_vectors(v1, v2, v3))
     -26.0
-    >>> v4 = [1, -90, 6]  # works between any Sequence
+    >>> v4 = [1, -90, 6]  # works between any Iterable
     >>> v5 = (10, 0.5, 7)
     >>> print(dot_product_vectors(v4, v5))
     7.0
@@ -2860,15 +2860,14 @@ def quaternion_multiply(q1, q2):
             (w1 * w2) - (x1 * x2) - (y1 * y2) - (z1 * z2))
 
 
-def quaternion_mul_quaternions(*quaternions):
+def quaternion_mul_quaternions(*quaternions, start=(0, 0, 0, 1)):
     """Return Multiplication between Quaternions (a.k.a. Vector4) as Tuple.
-
-    Note: if ``quaternions`` is empty. Return identity of Quaternion as Tuple.
+    if ``quaternions`` is empty. Return `start`.
 
     Examples:
 
     >>> quaternion1 = (1, 0.4, 1, 0.6)
-    >>> quaternion2 = [0.8, 2, 7, 1]  # work with any Sequence of Number
+    >>> quaternion2 = [0.8, 2, 7, 1]  # work with any Sequence
     >>> quaternion3 = (0.2, -0.01, 0.5, -1)
     >>> print(quaternion_mul_quaternions(quaternion1, quaternion2, quaternion3))
     (-6.111199999999999, 4.916, -9.9828, 4.058)
@@ -2880,7 +2879,7 @@ def quaternion_mul_quaternions(*quaternions):
     >>> print(quaternion_mul_quaternions(quaternion1, quaternion4))
     (1.0, 0.4, 1.0, 0.6)
     """
-    result = (0, 0, 0, 1)  # quaternion identity (x=0, y=0, z=0, w=1)
+    result = start
     for q in quaternions:
         result = quaternion_multiply(result, q)
     return result
