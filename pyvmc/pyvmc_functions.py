@@ -2177,7 +2177,7 @@ def is_vector_inf(any_vector, is_any=False):
 def dot_product_vectors(any_vector, *more_vectors):
     """Return Dot Product between Vectors (Must have same length).
 
-    Warning: if both Vectors don't have same length. it will raise ValueError.
+    Warning: if all Vectors don't have same length. it will raise ValueError.
 
     Examples:
 
@@ -2191,15 +2191,23 @@ def dot_product_vectors(any_vector, *more_vectors):
     >>> print(dot_product_vectors(v4, v5))
     7.0
     """
-    #---- check
-    length = check_is_length_obj(len(any_vector), *more_vectors)
-    #---- end check
-    def func_mul(index):
-        result = any_vector[index]
-        for v in more_vectors:
-            result *= v[index]
+    def func_strict_zip(*iters):
+        iterators = tuple(iter(it) for it in iters)
+        next_items = tuple(next(x, None) for x in iterators)
+        while all((x is not None) for x in next_items):
+            #---- check
+            if None in next_items:
+                raise ValueError(EM_NOT_SAME_LENGTH)
+            #---- end check
+            yield next_items
+            next_items = tuple(next(x, None) for x in iterators)
+    def func_mul(*numbers):
+        result = 1
+        for n in numbers:
+            result *= n
         return result
-    return sum(func_mul(i) for i in range(length))
+    return sum(func_mul(*v)
+               for v in func_strict_zip(any_vector, *more_vectors))
 
 
 def distance_vectors_sq(from_v1, to_v2):
