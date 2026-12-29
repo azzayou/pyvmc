@@ -1,14 +1,13 @@
 # PyVMC (stand for Python Vectors Matrices Colors)
 
-## **WARNING: THIS PROJECT RIGHT NOW IN DEVELOPMENT STATE !!!**
+> **WARNING:** THIS PROJECT RIGHT NOW IN DEVELOPMENT STATE !!!
 
- This module Provide most function necessarily for 2D/3D Graphics for Vector,
-Matrix and Color (why not :]) and mathematical calculation. also collision 
-detection.
+#### Provide:
+- Functions for most Operation and Comparison for Vectors and Matrices.
+- Function for Backwork Compatibility for math function and builtins classes.
+- Functions for checks and collision detection. and more...
 
-**either using classes or using functions directory.**
-
-**AND DON'T HAVE ANY DEPENDENCY**
+#### WITHOUT ANY DEPENDENCY.
 
 # Credit
 
@@ -16,5 +15,7 @@ detection.
 Matrix/Array.
 
 - [Pyrr](https://github.com/adamlwgriffiths/Pyrr) and
-[Raylib](https://www.raylib.com/cheatsheet/cheatsheet.html#colors): 
+[Raylib](https://www.raylib.com/cheatsheet/cheatsheet.html#colors):
 inspiration :].
+
+- And Thanks get involve in to this Project :]
