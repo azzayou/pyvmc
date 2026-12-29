@@ -1052,36 +1052,32 @@ def permutations(iterable, algorithm=2):
         pool = list(iterable)
         length = len(pool)
         result.append(pool.copy())
-        c = [0] * length
         b = list(range(length))
-        while True:
-            k = 1
-            while c[k-1] == k:
-                c[k-1] = 0
-                k += 1
-            if k == length:
-                break
+        c, k = [0] * length, 1
+        while k < length:
             c[k-1] += 1
             pool[0], pool[b[k]] = pool[b[k]], pool[0]
             b[1:k] = reversed(b[1:k])
             result.append(pool.copy())
+            k = 1
+            while c[k-1] == k:
+                c[k-1] = 0
+                k += 1
     elif algorithm == 5:  # Zaks' prefix reversal algorithm
         # like Ehrlich's algorithm But: for each step pool is reversed directly
         pool = list(iterable)
         length = len(pool)
         result.append(pool.copy())
-        c = [0] * length
-        while True:
-            k = 1
-            while c[k-1] == k:
-                c[k-1] = 0
-                k += 1
-            if k == length:
-                break
+        c, k = [0] * length, 1
+        while k < length:
             c[k-1] += 1
             pool[0], pool[k] = pool[k], pool[0]
             pool[1:k] = reversed(pool[1:k])
             result.append(pool.copy())
+            k = 1
+            while c[k-1] == k:
+                c[k-1] = 0
+                k += 1
     elif algorithm == 6: pass  # TODO add Sawada-Williams' algorithm
     elif algorithm == 7: pass  # TODO add Corbett's algorithm
     elif algorithm == 8: pass  # TODO add Single-track ordering
