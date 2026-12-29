@@ -4,6 +4,7 @@
 #--- Import Python Library
 from collections.abc import Sequence, Iterable, Iterator, Sized, Callable
 from typing import (Any, Optional, Literal, Union, Final, TypeVar, Type,
+                    SupportsFloat, SupportsIndex, SupportsInt,
                     Tuple, List, Dict, Protocol, Generic, overload, final)
 from types import FunctionType, ModuleType
 
@@ -13,8 +14,10 @@ Iterable = Iterable
 collections_module: ModuleType
 builtins_module: ModuleType
 #----------------------------- TypeAlias
-_Numbers = Union[float, int]
-_AnyIndex = Union[slice, int]
+_Numbers = Union[SupportsFloat, SupportsInt, SupportsIndex]
+_Int = Union[SupportsIndex, SupportsInt]
+_Float = Union[SupportsIndex, SupportsFloat]
+_AnyIndex = Union[slice, SupportsIndex]
 _AnyOrSequence = Union[Any, Sequence[Any]]
 _2Int = Union[Sequence[int], Tuple[int, int]]
 _Tuple2Index = Tuple[_AnyIndex, _AnyIndex]
@@ -49,7 +52,7 @@ _AnyMatrix = Sequence[Sequence[_Numbers]]
 _AnyMatrix_3x3 = Union[_AnyMatrix, Sequence[_Tuple3Numbers]]
 _AnyMatrix_4x4 = Union[_AnyMatrix, Sequence[_Tuple4Numbers]]
 
-#--------------------------- GenericType
+#--------------------------------- GenericType ---------------------------------
 _T = TypeVar("_T")
 _T1 = TypeVar("_T1")
 _T2 = TypeVar("_T2")
@@ -58,14 +61,32 @@ _S = TypeVar("_S")
 _T_co = TypeVar("_T_co", covariant=True)
 _T_contra = TypeVar("_T_contra", contravariant=True)
 
+class _SupportsAdd(Protocol[_T_contra, _T_co]):
+    def __add__(self, other: _T_contra, /) -> _T_co: ...
+
 
 class _SupportsSub(Protocol[_T_contra, _T_co]):
-    def __sub__(self, x: _T_contra, /) -> _T_co: ...
-    def __neg__(self, x: _T_contra, /) -> _T_co: ...
+    def __sub__(self, other: _T_contra, /) -> _T_co: ...
 
 
 class _SupportsMul(Protocol[_T_contra, _T_co]):
-    def __mul__(self, x: _T_contra, /) -> _T_co: ...
+    def __mul__(self, other: _T_contra, /) -> _T_co: ...
+
+
+class _SupportsLT(Protocol[_T_contra]):
+    def __lt__(self, other: _T_contra, /) -> bool: ...
+
+
+class _SupportsLE(Protocol[_T_contra]):
+    def __le__(self, other: _T_contra, /) -> bool: ...
+
+
+class _SupportsGT(Protocol[_T_contra]):
+    def __gt__(self, other: _T_contra, /) -> bool: ...
+
+
+class _SupportsGE(Protocol[_T_contra]):
+    def __ge__(self, other: _T_contra, /) -> bool: ...
 
 
 class _SupportsComparison(Protocol[_T_contra]):
@@ -75,12 +96,19 @@ class _SupportsComparison(Protocol[_T_contra]):
     def __gt__(self, other: _T_contra, /) -> bool: ...
     def __ge__(self, other: _T_contra, /) -> bool: ...
 
-
+_Addable_T = TypeVar("_Addable_T", bound=_SupportsAdd)
 _Subtractable_T = TypeVar("_Subtractable_T", bound=_SupportsSub)
 _Multiplicable_T = TypeVar("_Multiplicable_T", bound=_SupportsMul)
-_Comparable_T = TypeVar("_Comparable_T", bound=_SupportsComparison)
 
-#---------------------------------------
+_ComparableLT_T = TypeVar("_ComparableLT_T", bound=_SupportsComparison)
+_ComparableLE_T = TypeVar("_ComparableLE_T", bound=_SupportsComparison)
+_ComparableGT_T = TypeVar("_ComparableGT_T", bound=_SupportsComparison)
+_ComparableGE_T = TypeVar("_ComparableGE_T", bound=_SupportsComparison)
+_Comparable_T = TypeVar("_Comparable_T", bound=_SupportsComparison)
+_SequenceComparable_T = TypeVar("_SequenceComparable_T",
+                                bound=Sequence[_SupportsComparison])
+
+#-------------------------------------------------------------------------------
 Numbers_Tuple: Final[Tuple[Type[float], Type[int]]]
 AnyIndex_Tuple: Final[Tuple[Type[int], Type[slice]]]
 EulerAnglesOrders: Final[List[_EulerAnglesOrdersUpper]]
@@ -254,22 +282,22 @@ def isfinite(x: _Numbers) -> bool: ...
 def ulp(x: _Numbers) -> _Numbers: ...
 
 
-def dist(p: _IterableNumbers, q: _IterableNumbers) -> _Numbers: ...
+def dist(p: Iterable[_Numbers], q: Iterable[_Numbers]) -> _Numbers: ...
 
 
-def comb(n: int, k: int) -> int: ...
+def comb(n: _Int, k: _Int) -> int: ...
 
 
-def gcd(*integers: int) -> int: ...
+def gcd(*integers: _Int) -> int: ...
 
 
-def isqrt(n: int) -> int: ...
+def isqrt(n: _Int) -> int: ...
 
 
-def lcm(*integers: int) -> int: ...
+def lcm(*integers: _Int) -> int: ...
 
 
-def perm(n: int, k: Optional[int] = None) -> int: ...
+def perm(n: _Int, k: Optional[_Int] = None) -> int: ...
 
 
 def erf(x: _Numbers) -> _Numbers: ...
@@ -297,8 +325,8 @@ def degrees(x: _Multiplicable_T) -> _Multiplicable_T: ...
 def radians(x: _Multiplicable_T) -> _Multiplicable_T: ...
 
 
-def clamp(value: _Numbers, max_value: _Numbers, min_value: _Numbers
-          ) -> _Numbers: ...
+def clamp(value: _Comparable_T, max_value: _Comparable_T,
+          min_value: _Comparable_T) -> _Comparable_T: ...
 
 
 def lerp(a: _Numbers, b: _Numbers, factor: _Numbers) -> _Numbers: ...
@@ -314,14 +342,6 @@ def remap(value: _Numbers, from_range: _AnyVector2, to_range: _AnyVector2
 def permutations(iterable: Iterable[_T],
                  algorithm: Literal[1, 2, 3, 4, 5, 6, 7, 8, 9, 10] = 2
                  ) -> Iterable[List[_T]]: ...
-
-
-def sub_values(iterable: Iterable[_Subtractable_T], start: _Numbers = 0
-               ) -> _Subtractable_T: ...
-
-
-def mul_values(iterable: Iterable[_Multiplicable_T], start: _Numbers = 1
-               ) -> _Multiplicable_T: ...
 
 
 def int_from_str(str_or_bytes: Union[str, bytes], base: int,
@@ -436,23 +456,26 @@ def vector_divmod_value(any_vector: _AnyVector, value: _Numbers,
 
 
 #---------------- Compassion With Vector
-# TODO ADD TYPE GENERIC
-def is_vector_lt_vector(a: _IterableNumbers, b: _IterableNumbers) -> bool: ...
+def is_vector_lt_vector(a: Iterable[_ComparableLT_T],
+                        b: Iterable[_ComparableLT_T]) -> bool: ...
 
 
-def is_vector_le_vector(a: _IterableNumbers, b: _IterableNumbers) -> bool: ...
+def is_vector_le_vector(a: Iterable[_ComparableLE_T],
+                        b: Iterable[_ComparableLE_T]) -> bool: ...
 
 
-def is_vector_eq_vector(a: _IterableNumbers, b: _IterableNumbers) -> bool: ...
+def is_vector_eq_vector(a: Iterable[object], b: Iterable[object]) -> bool: ...
 
 
-def is_vector_ne_vector(a: _IterableNumbers, b: _IterableNumbers) -> bool: ...
+def is_vector_ne_vector(a: Iterable[object], b: Iterable[object]) -> bool: ...
 
 
-def is_vector_gt_vector(a: _IterableNumbers, b: _IterableNumbers) -> bool: ...
+def is_vector_gt_vector(a: Iterable[_ComparableGT_T],
+                        b: Iterable[_ComparableGT_T]) -> bool: ...
 
 
-def is_vector_ge_vector(a: _IterableNumbers, b: _IterableNumbers) -> bool: ...
+def is_vector_ge_vector(a: Iterable[_ComparableGE_T],
+                        b: Iterable[_ComparableGE_T]) -> bool: ...
 
 
 #----------------- Compassion With Value
@@ -573,7 +596,8 @@ def vector_clamp_values(any_vector: _IterableNumbers,
 
 
 def vector_clamp_vectors(any_vector: _AnyVector,
-                         min_vector: _AnyVector, max_vector: _AnyVector
+                         min_vector: _SequenceComparable_T,
+                         max_vector: _SequenceComparable_T
                          ) -> _IteratorNumbers: ...
 
 
@@ -764,12 +788,14 @@ def matrix_clamp_values(any_matrix: _IterableIterableNumbers,
 
 
 def matrix_clamp_vectors(any_matrix: _AnyMatrix,
-                         min_vector: _AnyVector, max_vector: _AnyVector
+                         min_vector: _SequenceComparable_T,
+                         max_vector: _SequenceComparable_T
                          ) -> _IteratorListNumbers: ...
 
 
 def matrix_clamp_matrices(any_matrix: _AnyMatrix,
-                          min_matrix: _AnyMatrix, max_matrix: _AnyMatrix
+                          min_matrix: Sequence[_SequenceComparable_T],
+                          max_matrix: Sequence[_SequenceComparable_T]
                           ) -> _IteratorListNumbers: ...
 
 

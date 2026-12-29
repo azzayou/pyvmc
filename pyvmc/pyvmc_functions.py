@@ -722,7 +722,7 @@ def erf(x):
     # use same method to calculate ``erfc`` then convert it to ``erf``:
     # erfc(x) = 1 - erf(x)  <=> erf(x) = 1 - erfc(x)
     is_neg = (x < 0)
-    x, x_sq = abs(x), x*x
+    x, x_sq = abs(x), x * x
     result = 0.56418958354775629 / (x + 2.06955023132914151)
     P1 = (2.71078540045147805, 5.80755613130301624, 3.47469513777439592,
           12.0740203640631411, 4.00561509202259545, 9.30596659485887898,
@@ -752,7 +752,7 @@ def erfc(x):
     """
     # Info: https://en.wikipedia.org/wiki/Error_function#Approximation_with_elementary_functions
     is_neg = (x < 0)
-    x, x_sq = abs(x), x*x
+    x, x_sq = abs(x), x * x
     result = 0.56418958354775629 / (x + 2.06955023132914151)
     P1 = (2.71078540045147805, 5.80755613130301624, 3.47469513777439592,
           12.0740203640631411, 4.00561509202259545, 9.30596659485887898,
@@ -780,12 +780,14 @@ def gamma(x):
 
     Info: added for backwards-compatibility.
     """
-    if float(x).is_integer():
+    x = float(x)
+    if x.is_integer():
+        #---- check
         if x <= 0:
             raise ValueError("Expect a Noninteger or Positive integer (>0),"
                              " got: %s" % str(x))
-        factorial_result = 1
-        x = int(x)
+        #---- end check
+        factorial_result, x = 1, int(x)
         while x:
             factorial_result *= x
             x -= 1
@@ -1086,27 +1088,6 @@ def permutations(iterable, algorithm=2):
     else:
         raise ValueError("Expect integer between [1, 10], got: %s" % algorithm)
     return iter(result)
-
-
-def sub_values(iterable, start=0):
-    """Return Subtraction between first number with reset numbers of iterable.
-    if iterable is empty. Return `start` value (default: 0).
-    """
-    iterator = iter(iterable)
-    result = next(iterator, start)
-    for n in iterator:
-        result -= n
-    return result
-
-
-def mul_values(iterable, start=1):
-    """Return Multiplication between `start` value (default: 1)
-    with numbers of iterable. if iterable is empty. Return `start`.
-    """
-    result = start
-    for n in iterable:
-        result *= n
-    return result
 
 
 def int_from_str(str_or_bytes, base, default_int_max_str=1000):

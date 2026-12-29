@@ -4,6 +4,7 @@
 #--- Import Python Library
 from collections.abc import Iterator, Sequence, Iterable
 from typing import (Any, Final, TypeVar, Literal, Optional, Union,
+                    SupportsFloat, SupportsIndex, SupportsInt,
                     Tuple, List, Dict, Protocol, overload, final)
 from types import NotImplementedType
 import copy
@@ -16,7 +17,7 @@ from .pyvmc_functions import *
 copy = copy
 re = re
 #----------------------------- TypeAlias
-_Numbers = Union[float, int]
+_Numbers = Union[SupportsFloat, SupportsIndex, SupportsInt]
 _AnyIndex = Union[slice, int]
 StrOrBytes = Union[str, bytes]
 _4StrOr4Bytes = Union[
@@ -56,7 +57,7 @@ _Matrix = Sequence[_Vector]
 _Matrix_3x3 = Union[_Matrix, Sequence[_Vector3]]
 # _Matrix_4x4 = Union[_Matrix, Sequence[_Vector4]]  # not used
 
-#--------------------------- GenericType
+#--------------------------------- GenericType ---------------------------------
 _FixListSelf = TypeVar("_FixListSelf", bound="FixList")
 
 _ColorSelf = TypeVar("_ColorSelf", bound="Color")
@@ -84,8 +85,10 @@ class _SupportsComparison(Protocol[_T_contra]):
     def __ge__(self, other: _T_contra, /) -> bool: ...
 
 _Comparable_T = TypeVar("_Comparable_T", bound=_SupportsComparison)
+_SequenceComparable_T = TypeVar("_SequenceComparable_T",
+                                bound=Sequence[_SupportsComparison])
 
-#---------------------------------------
+#-------------------------------------------------------------------------------
 __author__: Final[str]
 __copyright__: Final[str]
 __licence__: Final[str]
@@ -364,8 +367,8 @@ class Vector(FixList[_Numbers]):
     def clamp_values(self, min_value: _Comparable_T, max_value: _Comparable_T
                      ) -> None: ...
 
-    def clamp_vectors(self, min_vector: Sequence[_Comparable_T],
-                      max_vector: Sequence[_Comparable_T]) -> None: ...
+    def clamp_vectors(self, min_vector: _SequenceComparable_T,
+                      max_vector: _SequenceComparable_T) -> None: ...
 
     def normalize(self) -> None: ...
 
@@ -739,11 +742,11 @@ class Matrix(FixList):
     def clamp_values(self, min_value: _Comparable_T, max_value: _Comparable_T
                      ) -> None: ...
 
-    def clamp_vectors(self, min_vector: Sequence[_Comparable_T],
-                      max_vector: Sequence[_Comparable_T]) -> None: ...
+    def clamp_vectors(self, min_vector: _SequenceComparable_T,
+                      max_vector: _SequenceComparable_T) -> None: ...
 
-    def clamp_matrices(self, min_matrix: Sequence[Sequence[_Comparable_T]],
-                       max_matrix: Sequence[Sequence[_Comparable_T]]
+    def clamp_matrices(self, min_matrix: Sequence[_SequenceComparable_T],
+                       max_matrix: Sequence[_SequenceComparable_T]
                        ) -> None: ...
 
     def identity(self) -> None: ...
