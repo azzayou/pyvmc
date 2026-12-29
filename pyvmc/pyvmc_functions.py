@@ -2589,22 +2589,25 @@ def axis_angle_from_euler(yaw, pitch, roll, order):
     # Doubles conversion: Euler Angles -> Quaternion -> Axis angle
     order = check_is_order_euler_supported(order.upper())
     yaw, pitch, roll = (yaw % tau) / 2, (pitch % tau) / 2, (roll % tau) / 2
-    qx = lambda a: (math.sin(a), 0, 0, math.cos(a))
-    qy = lambda b: (0, math.sin(b), 0, math.cos(b))
-    qz = lambda c: (0, 0, math.sin(c), math.cos(c))
-    # TODO add lambda function for multiplication between 3 quaternion directly
+    # get function from ``math``
+    cos, sin = math.cos, math.sin
+    func_mul_quaternion = lambda a, b, c: (  # x, y, z
+        (sin(a) * cos(b) * cos(c)) + (cos(a) * sin(b) * sin(c)),
+        (cos(a) * sin(b) * cos(c)) - (sin(a) * cos(b) * sin(c)),
+        (sin(a) * sin(b) * cos(c)) + (cos(a) * cos(b) * sin(c)),
+        (cos(a) * cos(b) * cos(c)) - (sin(a) * sin(b) * sin(c)))
     if order == "XYZ":
-        x, y, z, w = quaternion_mul_quaternions(qx(yaw), qy(pitch), qz(roll))
+        x, y, z, w = func_mul_quaternion(yaw, pitch, roll)
     elif order == "XZY":
-        x, y, z, w = quaternion_mul_quaternions(qx(yaw), qz(pitch), qy(roll))
+        x, y, z, w = func_mul_quaternion(yaw, roll, pitch)
     elif order == "YXZ":
-        x, y, z, w = quaternion_mul_quaternions(qy(yaw), qx(pitch), qz(roll))
+        x, y, z, w = func_mul_quaternion(pitch, yaw, roll)
     elif order == "YZX":
-        x, y, z, w = quaternion_mul_quaternions(qy(yaw), qz(pitch), qx(roll))
+        x, y, z, w = func_mul_quaternion(roll, yaw, pitch)
     elif order == "ZXY":
-        x, y, z, w = quaternion_mul_quaternions(qz(yaw), qx(pitch), qy(roll))
+        x, y, z, w = func_mul_quaternion(pitch, roll, yaw)
     else:  # order == "ZYX"
-        x, y, z, w = quaternion_mul_quaternions(qz(yaw), qy(pitch), qx(roll))
+        x, y, z, w = func_mul_quaternion(roll, pitch, yaw)
     axis, w = (x, y, z), max(-1, min(w, 1))
     angle = 2 * math.acos(w)
     num_sq = 1 - pow(w, 2)
@@ -2908,22 +2911,25 @@ def quaternion_from_euler(yaw, pitch, roll, order):
     """
     order = check_is_order_euler_supported(order.upper())
     yaw, pitch, roll = (yaw % tau) / 2, (pitch % tau) / 2, (roll % tau) / 2
-    qx = lambda angle: (math.sin(angle), 0, 0, math.cos(angle))
-    qy = lambda angle: (0, math.sin(angle), 0, math.cos(angle))
-    qz = lambda angle: (0, 0, math.sin(angle), math.cos(angle))
-    # TODO add lambda function for multiplication between 3 quaternion directly
+    # get function from ``math``
+    cos, sin = math.cos, math.sin
+    func_mul_quaternion = lambda x, y, z: (
+        (sin(x) * cos(y) * cos(z)) + (cos(x) * sin(y) * sin(z)),
+        (cos(x) * sin(y) * cos(z)) - (sin(x) * cos(y) * sin(z)),
+        (sin(x) * sin(y) * cos(z)) + (cos(x) * cos(y) * sin(z)),
+        (cos(x) * cos(y) * cos(z)) - (sin(x) * sin(y) * sin(z)))
     if order == "XYZ":
-        return quaternion_mul_quaternions(qx(yaw), qy(pitch), qz(roll))
+        return func_mul_quaternion(yaw, pitch, roll)
     elif order == "XZY":
-        return quaternion_mul_quaternions(qx(yaw), qz(pitch), qy(roll))
+        return func_mul_quaternion(yaw, roll, pitch)
     elif order == "YXZ":
-        return quaternion_mul_quaternions(qy(yaw), qx(pitch), qz(roll))
+        return func_mul_quaternion(pitch, yaw, roll)
     elif order == "YZX":
-        return quaternion_mul_quaternions(qy(yaw), qz(pitch), qx(roll))
+        return func_mul_quaternion(roll, yaw, pitch)
     elif order == "ZXY":
-        return quaternion_mul_quaternions(qz(yaw), qx(pitch), qy(roll))
+        return func_mul_quaternion(pitch, roll, yaw)
     else:  # ZYX
-        return quaternion_mul_quaternions(qz(yaw), qy(pitch), qx(roll))
+        return func_mul_quaternion(roll, pitch, yaw)
 
 
 def quaternion_from_matrix_3x3(any_matrix_3x3):
