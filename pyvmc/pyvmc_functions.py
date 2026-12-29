@@ -33,7 +33,7 @@ import math  # for: cos, acos, sin, asin, tan, atan2, copysign, isinf, isnan,
 try:  # use `__import__` for avoid warning from type checkers and IDEs
     builtins_module = __import__("builtins")
 except ImportError:  # fall back to Python 2
-    builtins_module = __import__("__builtins__")
+    builtins_module = __import__("__builtin__")
 
 try:  # use `__import__` for avoid warning from type checkers and IDEs
     collections_module = __import__("collections.abc")
