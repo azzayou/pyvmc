@@ -1091,11 +1091,8 @@ def permutations(iterable, algorithm=2):
         indices[0], indices[1] = indices[1], indices[0]  # Tau
         while k:
             result.append([pool[i-1] for i in indices])
-            k, i = k - 1, 0
-
-            while indices[i] != length:
-                i += 1
-
+            k -= 1
+            i = indices.index(length)
             if i == 0:
                 r = indices[2]
             elif i == (length - 1):
