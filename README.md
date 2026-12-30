@@ -18,4 +18,4 @@ Matrix/Array.
 [Raylib](https://www.raylib.com/cheatsheet/cheatsheet.html#colors):
 inspiration :].
 
-- And Thanks get involve in to this Project :]
+- And Thanks to ANYONE who get involve in to this Project :]
