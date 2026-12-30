@@ -971,32 +971,33 @@ def permutations(iterable, algorithm=2):
     [4, 3, 2, 1]  |  [2, 1, 3, 4]  |  [2, 3, 4, 1]
     >>> ehrlichs = permutations(items, algorithm=4)
     >>> zaks = permutations(items, algorithm=5)
-    >>> for ehrlich, zak in zip(ehrlichs, zaks):
-    ...     print(ehrlich, " | ", zak)
-    [1, 2, 3, 4]  |  [1, 2, 3, 4]
-    [2, 1, 3, 4]  |  [2, 1, 3, 4]
-    [3, 1, 2, 4]  |  [3, 1, 2, 4]
-    [1, 3, 2, 4]  |  [1, 3, 2, 4]
-    [2, 3, 1, 4]  |  [2, 3, 1, 4]
-    [3, 2, 1, 4]  |  [3, 2, 1, 4]
-    [4, 2, 1, 3]  |  [4, 1, 2, 3]
-    [1, 2, 4, 3]  |  [1, 4, 2, 3]
-    [2, 1, 4, 3]  |  [2, 4, 1, 3]
-    [4, 1, 2, 3]  |  [4, 2, 1, 3]
-    [1, 4, 2, 3]  |  [1, 2, 4, 3]
-    [2, 4, 1, 3]  |  [2, 1, 4, 3]
-    [3, 4, 1, 2]  |  [3, 4, 1, 2]
-    [4, 3, 1, 2]  |  [4, 3, 1, 2]
-    [1, 3, 4, 2]  |  [1, 3, 4, 2]
-    [3, 1, 4, 2]  |  [3, 1, 4, 2]
-    [4, 1, 3, 2]  |  [4, 1, 3, 2]
-    [1, 4, 3, 2]  |  [1, 4, 3, 2]
-    [2, 4, 3, 1]  |  [2, 3, 4, 1]
-    [3, 4, 2, 1]  |  [3, 2, 4, 1]
-    [4, 3, 2, 1]  |  [4, 2, 3, 1]
-    [2, 3, 4, 1]  |  [2, 4, 3, 1]
-    [3, 2, 4, 1]  |  [3, 4, 2, 1]
-    [4, 2, 3, 1]  |  [4, 3, 2, 1]
+    >>> sawada = permutations(items, algorithm=6)
+    >>> for ehrlich, zak, saw in zip(ehrlichs, zaks, sawada):
+    ...     print(ehrlich, " | ", zak, " | ", saw)
+    [1, 2, 3, 4]  |  [1, 2, 3, 4]  |  [3, 4, 2, 1]
+    [2, 1, 3, 4]  |  [2, 1, 3, 4]  |  [4, 2, 1, 3]
+    [3, 1, 2, 4]  |  [3, 1, 2, 4]  |  [2, 4, 1, 3]
+    [1, 3, 2, 4]  |  [1, 3, 2, 4]  |  [4, 1, 3, 2]
+    [2, 3, 1, 4]  |  [2, 3, 1, 4]  |  [1, 3, 2, 4]
+    [3, 2, 1, 4]  |  [3, 2, 1, 4]  |  [3, 2, 4, 1]
+    [4, 2, 1, 3]  |  [4, 1, 2, 3]  |  [2, 3, 4, 1]
+    [1, 2, 4, 3]  |  [1, 4, 2, 3]  |  [3, 4, 1, 2]
+    [2, 1, 4, 3]  |  [2, 4, 1, 3]  |  [4, 1, 2, 3]
+    [4, 1, 2, 3]  |  [4, 2, 1, 3]  |  [1, 2, 3, 4]
+    [1, 4, 2, 3]  |  [1, 2, 4, 3]  |  [2, 1, 3, 4]
+    [2, 4, 1, 3]  |  [2, 1, 4, 3]  |  [1, 3, 4, 2]
+    [3, 4, 1, 2]  |  [3, 4, 1, 2]  |  [3, 1, 4, 2]
+    [4, 3, 1, 2]  |  [4, 3, 1, 2]  |  [1, 4, 2, 3]
+    [1, 3, 4, 2]  |  [1, 3, 4, 2]  |  [4, 2, 3, 1]
+    [3, 1, 4, 2]  |  [3, 1, 4, 2]  |  [2, 4, 3, 1]
+    [4, 1, 3, 2]  |  [4, 1, 3, 2]  |  [4, 3, 1, 2]
+    [1, 4, 3, 2]  |  [1, 4, 3, 2]  |  [3, 1, 2, 4]
+    [2, 4, 3, 1]  |  [2, 3, 4, 1]  |  [1, 2, 4, 3]
+    [3, 4, 2, 1]  |  [3, 2, 4, 1]  |  [2, 1, 4, 3]
+    [4, 3, 2, 1]  |  [4, 2, 3, 1]  |  [1, 4, 3, 2]
+    [2, 3, 4, 1]  |  [2, 4, 3, 1]  |  [4, 3, 2, 1]
+    [3, 2, 4, 1]  |  [3, 4, 2, 1]  |  [3, 2, 1, 4]
+    [4, 2, 3, 1]  |  [4, 3, 2, 1]  |  [2, 3, 1, 4]
     """
     result = []
     if algorithm == 1:  # Lexicographic ordering
@@ -1080,7 +1081,35 @@ def permutations(iterable, algorithm=2):
             while c[k-1] == k:
                 c[k-1] = 0
                 k += 1
-    elif algorithm == 6: pass  # TODO add Sawada-Williams' algorithm
+    elif algorithm == 6:  # Sawada-Williams' algorithm
+        # Info: http://socs.uoguelph.ca/~sawada/papers/sigmaTauCycle.pdf
+        pool = list(iterable)
+        n = len(pool)
+        indices = [0]  # NOTE: index 0 of this list untouch. FIXME USE FULL LIST
+        indices.extend(n - i + 1 for i in range(1, n + 1))
+
+        k = math.factorial(n)
+        indices[1], indices[2] = indices[2], indices[1]  # Tau
+        while k:
+            result.append([pool[i-1] for i in indices[1:]])
+            k, i = k - 1, 1
+
+            while indices[i] != n:
+                i += 1
+
+            if i == 1:
+                r = indices[3]
+            elif i == n:
+                r = indices[1]
+            else:
+                r = indices[i + 1]
+
+            if all((indices[i] == n - i + 1) for i in range(1, n + 1)):
+                indices.append(indices.pop(1))  # Sigma
+            elif (r < n - 1 and indices[2] == r + 1) or (r == n - 1 and indices[2] == 2):
+                indices[1], indices[2] = indices[2], indices[1]  # Tau
+            else:
+                indices.append(indices.pop(1))  # Sigma
     elif algorithm == 7: pass  # TODO add Corbett's algorithm
     elif algorithm == 8: pass  # TODO add Single-track ordering
     elif algorithm == 9: pass  # TODO add Single-track Gray code
@@ -1101,17 +1130,17 @@ def int_from_str(str_or_bytes, base, default_int_max_str=1000):
 
     Examples:
 
-    >>> int_from_str("\x3f", base=16)  # Unicode
+    >>> int_from_str("\x3f", base=16)
     63
-    >>> int_from_str("B", base=16)  # Unicode
+    >>> int_from_str("B", base=16)
     11
-    >>> int_from_str("\x42", base=16)  # Unicode
+    >>> int_from_str("\x42", base=16)
     11
     >>> int_from_str("\xee\xff", base=16)  # equivalent to 0xeeff
     61183
-    >>> int_from_str(b"i", base=16)  # Unicode
+    >>> int_from_str(b"i", base=16)
     105
-    >>> int_from_str(b"\x69", base=16)  # Unicode
+    >>> int_from_str(b"\x69", base=16)
     105
     >>> int_from_str(b"\x72\x47", base=16)  # equivalent to 0x7247
     29255
