@@ -1086,9 +1086,9 @@ def permutations(iterable, algorithm=2):
         pool = list(iterable)
         length = len(pool)
         indices = list(range(length, 0, -1))
-
         k = math.factorial(length)
-        indices[0], indices[1] = indices[1], indices[0]  # Tau
+        if len(indices) >= 2:
+            indices[0], indices[1] = indices[1], indices[0]  # Tau
         while k:
             result.append([pool[i-1] for i in indices])
             k -= 1
@@ -1099,7 +1099,6 @@ def permutations(iterable, algorithm=2):
                 r = indices[0]
             else:
                 r = indices[i + 1]
-
             if all((indices[i] == length - i) for i in range(length)):
                 indices.append(indices.pop(0))  # Sigma
             elif (r < length - 1 and indices[1] == r + 1) or (r == length - 1 and indices[1] == 2):
