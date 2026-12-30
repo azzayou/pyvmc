@@ -1084,32 +1084,31 @@ def permutations(iterable, algorithm=2):
     elif algorithm == 6:  # Sawada-Williams' algorithm
         # Info: http://socs.uoguelph.ca/~sawada/papers/sigmaTauCycle.pdf
         pool = list(iterable)
-        n = len(pool)
-        indices = [0]  # NOTE: index 0 of this list untouch. FIXME USE FULL LIST
-        indices.extend(n - i + 1 for i in range(1, n + 1))
+        length = len(pool)
+        indices = list(range(length, 0, -1))
 
-        k = math.factorial(n)
-        indices[1], indices[2] = indices[2], indices[1]  # Tau
+        k = math.factorial(length)
+        indices[0], indices[1] = indices[1], indices[0]  # Tau
         while k:
-            result.append([pool[i-1] for i in indices[1:]])
-            k, i = k - 1, 1
+            result.append([pool[i-1] for i in indices])
+            k, i = k - 1, 0
 
-            while indices[i] != n:
+            while indices[i] != length:
                 i += 1
 
-            if i == 1:
-                r = indices[3]
-            elif i == n:
-                r = indices[1]
+            if i == 0:
+                r = indices[2]
+            elif i == (length - 1):
+                r = indices[0]
             else:
                 r = indices[i + 1]
 
-            if all((indices[i] == n - i + 1) for i in range(1, n + 1)):
-                indices.append(indices.pop(1))  # Sigma
-            elif (r < n - 1 and indices[2] == r + 1) or (r == n - 1 and indices[2] == 2):
-                indices[1], indices[2] = indices[2], indices[1]  # Tau
+            if all((indices[i] == length - i) for i in range(length)):
+                indices.append(indices.pop(0))  # Sigma
+            elif (r < length - 1 and indices[1] == r + 1) or (r == length - 1 and indices[1] == 2):
+                indices[0], indices[1] = indices[1], indices[0]  # Tau
             else:
-                indices.append(indices.pop(1))  # Sigma
+                indices.append(indices.pop(0))  # Sigma
     elif algorithm == 7: pass  # TODO add Corbett's algorithm
     elif algorithm == 8: pass  # TODO add Single-track ordering
     elif algorithm == 9: pass  # TODO add Single-track Gray code
