@@ -998,6 +998,33 @@ def permutations(iterable, algorithm=2):
     [2, 3, 4, 1]  |  [2, 4, 3, 1]  |  [4, 3, 2, 1]
     [3, 2, 4, 1]  |  [3, 4, 2, 1]  |  [3, 2, 1, 4]
     [4, 2, 3, 1]  |  [4, 3, 2, 1]  |  [2, 3, 1, 4]
+    >>> corbetts = permutations(items, algorithm=7)
+    >>> for corb in corbetts:
+    ...     print(corb)
+    [4, 3, 2, 1]
+    [3, 2, 1, 4]
+    [2, 1, 4, 3]
+    [1, 4, 3, 2]
+    [4, 1, 3, 2]
+    [1, 3, 2, 4]
+    [3, 2, 4, 1]
+    [2, 4, 1, 3]
+    [4, 2, 1, 3]
+    [2, 1, 3, 4]
+    [1, 3, 4, 2]
+    [3, 4, 2, 1]
+    [4, 2, 3, 1]
+    [2, 3, 1, 4]
+    [3, 1, 4, 2]
+    [1, 4, 2, 3]
+    [4, 1, 2, 3]
+    [1, 2, 3, 4]
+    [2, 3, 4, 1]
+    [3, 4, 1, 2]
+    [4, 3, 1, 2]
+    [3, 1, 2, 4]
+    [1, 2, 4, 3]
+    [2, 4, 3, 1]
     """
     result = []
     if algorithm == 1:  # Lexicographic ordering
@@ -1106,7 +1133,35 @@ def permutations(iterable, algorithm=2):
                 indices[0], indices[1] = indices[1], indices[0]  # Tau
             else:
                 indices.append(indices.pop(0))  # Sigma
-    elif algorithm == 7: pass  # TODO add Corbett's algorithm
+    elif algorithm == 7:  # Corbett's algorithm
+        # Info: https://www.math.mcgill.ca/~haron/Papers/Conference/CorbettFinal.pdf
+        # Note: there no code source it for implementation of this algorithm.
+        # except for `StaircaseLoopless` and `CorbettLoopless`(this I am using)
+        pool = list(iterable)
+        if not pool:
+            return iter([])
+        pool.reverse()
+        length = len(pool)
+        def corbett_loopless(n):
+            """Return Corbett's Hamilton sequence using `CorbettLoopless`."""
+            r = [(n - (j - 1) // 2 if j%2 else (j // 2) + 1)
+                 for j in range(n+1)]
+            f = list(range(1, n + 1))
+            a = [0] * n
+            while True:
+                j = f[0]
+                yield r[j]
+                if j == n:
+                    break
+                f[0] = 1
+                a[j] += 1
+                if a[j] == n - j:
+                    a[j] = 0
+                    f[j - 1] = f[j]
+                    f[j] = j + 1
+        for index in corbett_loopless(length):
+            result.append(pool.copy())
+            pool = pool[1:index] + pool[0:1] + pool[index:]
     elif algorithm == 8: pass  # TODO add Single-track ordering
     elif algorithm == 9: pass  # TODO add Single-track Gray code
     elif algorithm == 10: pass  # TODO add Nested swaps generating algorithm
