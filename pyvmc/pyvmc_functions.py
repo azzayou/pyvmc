@@ -1087,7 +1087,7 @@ def permutations(iterable, algorithm=2):
         length = len(pool)
         indices = list(range(length, 0, -1))
         k = math.factorial(length)
-        if len(indices) < 2:
+        if length < 2:
             return iter(pool.copy())
         indices[0], indices[1] = indices[1], indices[0]  # Tau
         while k:
