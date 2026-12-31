@@ -1085,10 +1085,10 @@ def permutations(iterable, algorithm=2):
         # Info: http://socs.uoguelph.ca/~sawada/papers/sigmaTauCycle.pdf
         pool = list(iterable)
         length = len(pool)
+        if length < 2:
+            return iter(pool)
         indices = list(range(length, 0, -1))
         k = math.factorial(length)
-        if length < 2:
-            return iter(pool.copy())
         indices[0], indices[1] = indices[1], indices[0]  # Tau
         while k:
             result.append([pool[i-1] for i in indices])
