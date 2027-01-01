@@ -787,11 +787,7 @@ def gamma(x):
             raise ValueError("Expect a Noninteger or Positive integer (>0),"
                              " got: %s" % str(x))
         #---- end check
-        factorial_result, x = 1, int(x)
-        while x:
-            factorial_result *= x
-            x -= 1
-        return factorial_result
+        return math.factorial(int(x))
     # Info: https://rosettacode.org/wiki/Gamma_function#C
     A = 13  # using `13` instead because it gives more accurate result.
     k_factor = 1.0
