@@ -711,6 +711,51 @@ def perm(n, k=None):
 
 
 @_math_backward_compatibility
+def signbit(x):
+    """Return True if the sign of x is negative and False otherwise.
+
+    This is useful to detect the sign bit of zero, infinity and NaN.
+    """
+    import struct  # for: pack
+    return struct.pack('>f', x)[0] > 127
+
+
+@_math_backward_compatibility
+def prod(iterable, start=1):
+    """Calculate the product of all the elements in the input iterable.
+    The default start value for the product is 1.
+
+    When the iterable is empty, return the start value.
+    This function is intended specifically for use with numeric values and may
+    reject non-numeric types.
+    """
+    for n in iterable:
+        start *= n
+    return start
+
+
+@_math_backward_compatibility
+def sumprod(p, q):
+    """Return the sum of products of values from two iterables p and q.
+
+    For float and mixed int/float inputs,
+    the intermediate products and sums are computed with extended precision.
+    """
+    def func_strict_zip(iter1, iter2):
+        iterators = (iter(iter1), iter(iter2))
+        next_items = tuple(next(it, None) for it in iterators)
+        while all((x is not None) for x in next_items):
+            #---- check
+            if None in next_items:
+                message = "both points must have the same number of dimensions"
+                raise ValueError(message)
+            #---- end check
+            yield next_items
+            next_items = tuple(next(it, None) for it in iterators)
+    return sum(x1 * x2 for x1, x2 in func_strict_zip(p, q))
+
+
+@_math_backward_compatibility
 def erf(x):
     """Return the error function at x.
 
